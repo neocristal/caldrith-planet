@@ -6,8 +6,26 @@ Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių prik
 
 ---
 
+## Ekrano vaizdai
+
+| | |
+|---|---|
+| ![Pasaulio vaizdas su fiziniu reljefu ir vandenynų srovėmis](docs/screenshots/070_p1.webp) | ![Gaublys su mėnuliais Aelira ir Morrhūna, diena ir naktis](docs/screenshots/114_sk2.webp) |
+| Pasaulio vaizdas: fizinis reljefas ir vandenynų srovės | Gaublys: mėnuliai, diena ir naktis |
+| ![Kelių tinklas, sienos, rėmelis ir kartušas](docs/screenshots/036_g2.webp) | ![Valstybės ir karo zonos](docs/screenshots/060_s_1.webp) |
+| Kelių tinklas, sienos, kartušas, legenda | Valstybės ir karo zonos (zebra) |
+| ![Aplinkos ikonos žemyne](docs/screenshots/054_r3.webp) | ![Gamta ir ženklai pagal mastelį](docs/screenshots/103_fin_15.webp) |
+| Aplinkos ikonos | Gamta pagal klimatą, ženklai pagal mastelį |
+| ![Miestų ikonos vasarą](docs/screenshots/056_m1.webp) | ![Miestų ikonos žiemą](docs/screenshots/057_m2.webp) |
+| Miestai vasarą | Tie patys miestai žiemą |
+| ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
+| Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
+
+Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/screenshots/README.md).
+
 ## Turinys
 
+- [Ekrano vaizdai](#ekrano-vaizdai)
 - [Greitas paleidimas](#greitas-paleidimas)
 - [Planeta ir mastelis](#planeta-ir-mastelis)
 - [Vaizdai](#vaizdai)
@@ -243,6 +261,8 @@ data/
   engarde_world.geojson visas pasaulis GeoJSON (gaublio koordinatės)
   engarde_world.svg     visas pasaulis SVG
   engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
+docs/
+  screenshots/          visi kūrimo metu padaryti ekrano vaizdai (webp) su aprašymais
 source/
   caldrith_scan_2000px.jpg   skenuoto žemėlapio kopija (2000 px)
   icon_sheets/*.webp         originalūs ikonų lapai
