@@ -534,12 +534,12 @@ function nameCurrent(pts, temp, used) {
 function genCurrents() {
   const w = PH.Wg, h = PH.Hg, T = PH.type || (PH.type = buildMask()), sea = (i, j) => j >= 2 && j < h - 2 && T[j * w + ((i % w) + w) % w] === 0;
   const latOf = j => 90 - (j + 0.5) * 180 / h, zonal = la => Math.abs(la) < 27 ? -1 : 1;
-  const used = new Uint8Array(w * h), mark = (i, j) => { for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) { const jj = j + b; if (jj >= 0 && jj < h) used[jj * w + ((i + a) % w + w) % w] = 1; } };
+  const used = new Uint8Array(w * h), mark = (i, j) => { for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const jj = j + b; if (jj >= 0 && jj < h) used[jj * w + ((i + a) % w + w) % w] = 1; } };
   const lines = [];
-  for (const L0 of [13, -13, 44, -44, -58]) for (let lo = -170; lo < 180; lo += 55) {
+  for (const L0 of [8, -8, 20, -20, 36, -36, 50, -50, -62]) for (let lo = -175; lo < 180; lo += 38) {
     const ph = Math.random() * 6.28;
     let i = Math.floor((lo + 180) / 360 * w), j = Math.floor((90 - L0) / 180 * h);
-    if (!sea(i, j) || used[j * w + i] || !sea(i + 3, j) || !sea(i - 3, j)) continue;
+    if (!sea(i, j) || used[j * w + i] || !sea(i + 2, j) || !sea(i - 2, j)) continue;
     const pts = []; let prev = null;
     for (let step = 0; step < 900; step++) {
       const la = latOf(j), s = zonal(la), pole = la >= 0 ? -1 : 1;
@@ -553,7 +553,7 @@ function genCurrents() {
       if (step % 3 === 0) pts.push([i, j, t]); prev = t;
     }
     for (const q of pts) mark(q[0], q[1]);
-    if (pts.length > 12) lines.push(pts);
+    if (pts.length > 8) lines.push(pts);
   }
   // į žemėlapio koordinates; suskaidoma į šiltas ir šaltas atkarpas; išlyginama
   const names = new Set(S.feats.filter(f => f.l === 'currents' && f.n).map(f => f.n)); let made = 0;
@@ -578,15 +578,20 @@ function drawCurrents(L, feats) {
     const col = f.temp ? CUR[f.temp][1] : L.stroke, q = f.p.map(scr); if (!q.some(v => v[2])) continue;
     ctx.save(); ctx.setLineDash([]); ctx.lineCap = ctx.lineJoin = 'round';
     ctx.beginPath(); let pen = false, lx = 0; for (const v of q) { if (!v[2]) { pen = false; continue; } pen && Math.abs(v[0] - lx) < jump ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1]); pen = true; lx = v[0]; }
-    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4.5; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
-    arrowsFor([f], { stroke: col, w: 2 });
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 3.4; ctx.stroke();
+    {                                      // ryškios užpildytos rodyklės kas ~70 px – rodo tekėjimo kryptį
+      let acc = 35, pv = null;
+      for (const v of q) { if (!v[2]) { pv = null; continue; } if (pv && Math.abs(v[0] - pv[0]) < jump) { const dx = v[0] - pv[0], dy = v[1] - pv[1], d = Math.hypot(dx, dy); acc += d;
+        if (acc > 70 && d > 0.5) { acc = 0; const ux = dx / d, uy = dy / d, a = 13, b = 7.5; ctx.beginPath(); ctx.moveTo(v[0] + ux * 4, v[1] + uy * 4); ctx.lineTo(v[0] - ux * a - uy * b, v[1] - uy * a + ux * b); ctx.lineTo(v[0] - ux * a * 0.6, v[1] - uy * a * 0.6); ctx.lineTo(v[0] - ux * a + uy * b, v[1] - uy * a - ux * b); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke(); } }
+        pv = v; }
+    }
     let sl = 0; for (let k = 1; k < q.length; k++) if (q[k][2] && q[k - 1][2] && Math.abs(q[k][0] - q[k - 1][0]) < jump) sl += Math.hypot(q[k][0] - q[k - 1][0], q[k][1] - q[k - 1][1]);
     if (f.n && q.length > 3 && sl > ctx.measureText(f.n).width * 1.3 + 60) {             // pavadinimas palei srovę, tik jei telpa
       const a = q[Math.floor(q.length / 2) - 1], b = q[Math.floor(q.length / 2) + 1];
       if (a[2] && b[2] && Math.abs(a[0] - b[0]) < jump) {
         let ang = Math.atan2(b[1] - a[1], b[0] - a[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
         ctx.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ctx.rotate(ang); ctx.font = 'italic 600 11px Georgia,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(f.n, 0, -4); ctx.fillStyle = col; ctx.fillText(f.n, 0, -4);
+        ctx.font = 'italic 700 12px Georgia,serif'; const tg = f.temp === 'cold' ? ' · šalta' : f.temp === 'warm' ? ' · šilta' : ''; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(f.n + tg, 0, -7); ctx.fillStyle = col; ctx.fillText(f.n + tg, 0, -7);
       }
     }
     ctx.restore();
@@ -952,6 +957,11 @@ function uiPal() {
 const PT_RANK = { capital: 0, city: 1, fortress: 1, town: 2, temple: 2, port: 2, lighthouse: 2, post: 2, bridge: 2, ferry: 2 }, PT_KM = [1e9, 220, 90, 45];
 /* Nutolinus teptuko ženklai išretinami ekrane: paliekamas tik tas, kuris neužlipa ant jau paliktų (pirmenybė – retinimo rangas).
    Kiekvienas brūkšnys (masyvas) išlaiko bent vieną ženklą, kad būtų matyti, jog ten miškas, kalnai ar pelkė. */
+/* Rodomas ženklo dydis: tikrasis (f.u), bet ne mažesnis už įskaitomą (KMIN) ir ne didesnis už tą,
+   kuris dar telpa ant jo sausumos (f.fm – apskaičiuojama dedant). Taip žemynuose ženklai matomi ir nutolinus,
+   o mažose salose mažėja kartu su sala. */
+const KMIN = 0.5;
+function dispK(f, s) { const k = Math.max(f.u * s, KMIN), cap = (f.fm || f.u * 1.6) * s; const d = Math.min(k, cap, 5); return d < 0.2 ? 0 : d; }
 const K0 = 0.85, kSmall = k => K0 * Math.max(0.5, Math.pow(k / K0, 0.3));
 let KEEP = new Set();
 function declutter() {
@@ -960,8 +970,8 @@ function declutter() {
   for (const f of S.feats) {
     if (!f.u || f.t !== 'pt' || !vis[f.l]) continue;
     const q = scr(f.p[0]); if (!q[2] || q[0] < -30 || q[1] < -30 || q[0] > cw + 30 || q[1] > ch + 30) continue;
-    const k = f.u * q[3]; if (k >= K0) continue;
-    const e = { x: q[0], y: q[1], r: f.r != null ? f.r : (f.id * 0.6180339887) % 1, id: f.id, d: 26 * k }, g = f.g || f.id;
+    if (f.u * q[3] >= K0) continue; const k = dispK(f, q[3]); if (!k) continue;
+    const e = { x: q[0], y: q[1], r: f.r != null ? f.r : (f.id * 0.6180339887) % 1, id: f.id, d: 27 * k }, g = f.g || f.id;
     c.push(e); if (!first[g] || e.r < first[g].r) first[g] = e;
   }
   for (const g in first) first[g].pri = 1;
@@ -978,10 +988,9 @@ function ptK(f, s) {
   if (!(s > 0)) return 0;
   const on = f.id === sel;
   if (f.u) {
-    const k = f.u * s;                     // tikrasis dydis – keičiasi kartu su žemėlapiu (proporcijos išlaikomos)
-    if (k < 0.18) return 0;                // per smulkus – nepiešiamas
-    if (k < K0) return on || KEEP.has(f.id) ? k : 0;
-    return Math.min(k, 5);
+    const k = dispK(f, s); if (!k) return 0;
+    if (f.u * s < K0) return on || KEEP.has(f.id) ? k : 0;
+    return k;
   }
   const kmpp = kmPerUnit() / s, rank = f.ic && f.ic.startsWith('sym:') ? (PT_RANK[f.ic.slice(4)] != null ? PT_RANK[f.ic.slice(4)] : 3) : 1;
   if (kmpp > PT_KM[rank] && !on && tool !== 'pt') return 0;
@@ -1538,7 +1547,7 @@ cv.addEventListener('pointerup', e => {
       }
     }
     const f = { id: S.nid++, l: actLay, t: tool, p: [pt], n: tool === 'text' ? 'Užrašas' : '' };
-    if (tool === 'pt') { f.ic = 'sym:' + curSym; if (typeof placeU !== 'undefined' && placeU) { f.u = placeU; f.r = Math.random(); f.v = Math.floor(Math.random() * 12); } }
+    if (tool === 'pt') { f.ic = 'sym:' + curSym; if (typeof placeU !== 'undefined' && placeU) { f.u = placeU; f.fm = fitMax(buildOcc(), pt[0], pt[1], placeU, curSym); f.r = Math.random(); f.v = Math.floor(Math.random() * 12); } }
     if (tool === 'text') f.s = Math.round(16 / (view === 'flat' ? fs : view === 'world' ? wpx * 57.29578 * kRad() : gR * kRad()));
     S.feats.push(f); sel = f.id; selV = -1; if (tool === 'text') setTool('sel'); uiProps(); changed();
     if (moved) { $('hint').textContent = moved; flashHint(); }
@@ -1705,6 +1714,7 @@ const IMG_KIND = {};
 const sizeKind = sym => { if (SIZE_KM[sym]) return sym; const k = IMG_KIND['img_' + String(sym).replace(/^img_/, '')] || IMG_KIND[sym]; return k && SIZE_KM[k] ? k : null; };
 const uForKm = km => km / (26 * kmPerUnit());
 const kmOfU = u => u * 26 * kmPerUnit();
+function fitMax(O, x, y, u, sym) { const sea = SEAK.has(String(sym).replace(/^img_.*/, '')) || SEAK.has(sizeKind(sym) || ''); for (const sc of [6, 3.5, 2, 1.3]) if (sea ? !O.seaFits(x, y, 13 * u * sc) : !O.fits(x, y, 13 * u * sc)) return u * sc; return u; }
 function fitU(O, x, y, u, sym) { for (const sc of [1, 0.75, 0.55, 0.4]) if (!O.check(x, y, 13 * u * sc, sym)) return u * sc; return 0; }
 /* ---------- vietos patikra: kur jau yra ežerai, jūra, upės, keliai ir kiti ženklai ---------- */
 const SEAK = new Set('ship reef fish monster waves whirlpool island'.split(' '));                       // tik vandenyje
@@ -1733,7 +1743,7 @@ function buildOcc() {
   const seaFits = (x, y, r) => { for (let k = 0; k < 8; k++) { const a = k * 0.785; if (!water(x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85)) return true; } return false; };
   const fits = (x, y, r) => { for (let k = 0; k < 8; k++) { const a = k * 0.785; if (water(x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85)) return true; } return false; };
   return {
-    add, water, fits,
+    add, water, fits, seaFits,
     // grąžina kliūties pavadinimą arba '' – jei vieta laisva
     check(x, y, r, kind) {
       const sea = SEAK.has(kind), shore = SHOREK.has(kind), w = water(x, y);
@@ -1765,7 +1775,7 @@ function makeScatter(path, sym, gid) {
   const s0 = Math.max(3, iconPx * (1.3 - dens * 0.08));       // tarpai pagal ženklo dydį ekrane – tankis nekeičia proporcijų
   const nz = noise2(Math.max(45, R * 1.6)), tries = Math.min(9000, (len * 2 * R + Math.PI * R * R) / (s0 * s0) * 7), acc = [];
   const O = buildOcc(), rM = 13 * u0 * 0.85; scatterBlocked = {};
-  if (iconPx < 2.5) { scatterBlocked.small = 1; return 0; }
+  if (iconPx < 0.6) { scatterBlocked.small = 1; return 0; }
   for (let k = 0; k < tries && acc.length < 700; k++) {
     const c = P[Math.floor(Math.random() * P.length)], a = Math.random() * 6.2832, rr = R * Math.sqrt(Math.random()), x = c[0] + rr * Math.cos(a), y = c[1] + rr * Math.sin(a);
     const dn = 0.12 + 0.88 * Math.pow(nz(x, y), 1.6), sp = Math.min(3.2 * s0, s0 / Math.sqrt(dn)) * (0.8 + 0.4 * Math.random());
@@ -1787,7 +1797,7 @@ function makeScatter(path, sym, gid) {
   let made = 0;
   for (const q of acc) {
     const m = toMap(q[0], q[1]); if (!m) continue; const sc = scr(m)[3]; if (!(sc > 0)) continue;
-    S.feats.push({ id: S.nid++, l: 'relief', t: 'pt', p: [[Math.round(m[0]), Math.round(m[1])]], n: '', ic: 'sym:' + sym, v: Math.floor(Math.random() * 12), r: +q[2].toFixed(3), u: u0 * (0.85 + 0.3 * Math.random()), g: gid }); made++;
+    S.feats.push({ id: S.nid++, l: 'relief', t: 'pt', p: [[Math.round(m[0]), Math.round(m[1])]], n: '', ic: 'sym:' + sym, v: Math.floor(Math.random() * 12), r: +q[2].toFixed(3), u: u0 * (0.85 + 0.3 * Math.random()), g: gid }); { const nf = S.feats[S.feats.length - 1]; nf.fm = fitMax(O, nf.p[0][0], nf.p[0][1], nf.u, sym); } made++;
   }
   return made;
 }
@@ -1840,7 +1850,7 @@ function genNature(opts) {
   }
   // senųjų ženklų teptuko maniera: masyvai su rangu išretinimui
   let n = 0;
-  for (const [x, y, kind, , uu] of out) S.feats.push({ id: S.nid++, l: 'nature', t: 'pt', p: [[Math.round(x), Math.round(y)]], n: '', ic: 'sym:' + kind, v: Math.floor(Math.random() * 12), r: +Math.random().toFixed(3), u: uu, g: 'auto' }), n++;
+  for (const [x, y, kind, , uu] of out) { S.feats.push({ id: S.nid++, l: 'nature', t: 'pt', p: [[Math.round(x), Math.round(y)]], n: '', ic: 'sym:' + kind, v: Math.floor(Math.random() * 12), r: +Math.random().toFixed(3), u: uu, g: 'auto' }); const nf = S.feats[S.feats.length - 1]; nf.fm = fitMax(O, x, y, uu, kind); n++; }
   let nr = 0;
   if (roads) {
     // gyvenvietės (sugeneruoti kaimai + jau esantys miestai) sujungiamos su artimiausiomis tame pačiame žemyne
@@ -2246,6 +2256,15 @@ new ResizeObserver(() => { if ($('cityView').classList.contains('on')) drawCity(
 $('hintBtn').onclick = () => setHintOpen(!$('hint').classList.contains('open'));
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint();
 try { setHintOpen(localStorage.getItem(KEY + '_hint') === '1'); } catch (e) { setHintOpen(false); }
+if (!S.fixCur) setTimeout(() => {      // vieną kartą: jei srovių dar nėra – sugeneruojamos, kad būtų matomos iš karto
+  S.fixCur = 1;
+  if (!S.feats.some(f => f.l === 'currents')) { PH.type = buildMask(); const n = genCurrents(); if (n) { uiLayers(); $('hint').textContent = 'Sugeneruotos vandenynų srovės: ' + n + ' (raudonos – šiltos, mėlynos – šaltos, rodyklės – kryptis).'; flashHint(7000); } }
+  changed();
+}, 700);
+if (!S.fixF) setTimeout(() => {          // vieną kartą: kiekvienam ženklui – kiek daugiausia jis gali padidėti, kad tilptų ant savo sausumos
+  const O = buildOcc(); for (const f of S.feats) if (f.t === 'pt' && f.u && f.ic && !f.fm) f.fm = fitMax(O, f.p[0][0], f.p[0][1], f.u, f.ic.slice(4));
+  S.fixF = 1; changed();
+}, 1500);
 if (!S.fixK) setTimeout(() => {          // vieną kartą: jau sudėtų gamtos ženklų dydis suvienodinamas pagal tikrąjį dydį km ir pritaikomas, kad tilptų
   const O = buildOcc(); let n = 0;
   for (const f of S.feats) {

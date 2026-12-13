@@ -195,6 +195,7 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 
 ## Mastelis ir retinimas
 
+- **Matomumas ir proporcijos kartu**: ženklas ekrane nebūna mažesnis už įskaitomą dydį (žemynuose matomas ir nutolinus), bet nebūna didesnis už sausumą, ant kurios stovi – ant mažų salų jis mažėja kartu su sala.
 - **Ženklų dydis pagal mastelį**: gamtos ir jūros ženklai turi tikrąjį dydį kilometrais (skersmuo), kuris nepriklauso nuo to, kiek buvo priartinta dedant – teptuku, žymekliu ar generatoriumi. Pvz. kalnai ~140 km, ledynas ~160 km, miškas ~80 km, kalvos ~90 km, pelkė ~80 km, ežeras ~50 km, laivas ~35 km. Pažymėjus ženklą, laukas „Dydis, km“ leidžia jį pakeisti. Jei ženklas šiame mastelyje būtų mažesnis nei keli pikseliai, teptukas paprašo priartinti. Gyvenvietės ir orientyrai lieka sutartiniais ženklais (pastovaus dydžio ekrane), kaip įprasta kartografijoje.
 - **Proporcijos išlaikomos**: dekoratyviniai ženklai (miškai, kalnai, pelkės, jūros ženklai) turi tikrąjį dydį ir keičiasi kartu su žemėlapiu; per smulkūs nepiešiami. Dedant tikrinama, ar visas ženklo plotas telpa ant sausumos (jūros ženklai – vandenyje); jei ne, ženklas sumažinamas arba nededamas. Seniau sudėti per dideli ženklai vieną kartą automatiškai sumažinami.
 

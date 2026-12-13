@@ -2,6 +2,12 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.3.3] – 2026-12-13
+
+### Pataisyta
+- Ženklai nebedingsta nutolinus: rodomi ne mažesni už įskaitomą dydį, bet ne didesni už sausumą, ant kurios stovi (kiekvienam ženklui apskaičiuojamas didžiausias telpantis dydis).
+- Vandenynų srovės: sugeneruojamos automatiškai, jei jų dar nėra; daugiau srovių ir arčiau žemynų; storesnė linija, didelės užpildytos krypties rodyklės, užrašai „šilta“ / „šalta“.
+
 ## [1.3.2] – 2026-12-13
 
 ### Pakeista
