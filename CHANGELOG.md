@@ -1,0 +1,94 @@
+# Pakeitimų žurnalas
+
+Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
+
+## [1.0.0] – 2026-12-13
+
+Pirmoji vieša versija repozitorijoje.
+
+### Pridėta
+- **Valstybės**: atskiras sluoksnis, kiekviena valstybė su savo spalva ir pavadinimu ploto centre; juoda brūkšnio–taško siena; spalva ir siena tik sausumoje; taškai prilimpa prie kranto ir kaimynų sienų.
+- **Karo zonos**: zebra žymėjimas – raudona užimta, žalia atgauta, mėlyna vyksta mūšiai; būklė keičiama pažymėjus; visos būklės legendoje.
+- **Miestų ikonos**: 267 piešinių ikonos (97 objektai) su vasaros, rudens ir žiemos variantais; sostinė, miestas, miestelis, kaimas, uostas, šventykla, tvirtovė, bokštas, postas, malūnas, kalvė, tiltas ir griuvėsiai piešiami šiais piešiniais; 8 paletės skyriai „Miestai: …“.
+- Sostinė ir miestai piešiami stambiau už kaimus.
+- Papildomi vasaros kvartalai žiemą ir rudenį rodomi artimiausio kvartalo variantu.
+- Legenda susiskleidžia ir išsiskleidžia paspaudus antraštę.
+- Dokumentacija: `README.md`, `CHANGELOG.md`, `ROADMAP.md`; projekto struktūra `app/`, `tools/`, `data/`, `source/`.
+
+## [0.9.0] – 2026-12-13
+
+### Pridėta
+- **Aplinkos ikonos**: 153 piešinių ikonos (25 rūšys) iš dviejų lapų, atlasas `atlas.webp`; jos pakeičia linijinius ženklus paletėje, teptuke, generatoriuje ir legendoje; variantai parenkami atsitiktinai.
+- Naujos rūšys: bangos, sūkurys, sala, uolos ir skardžiai, plokščiakalnis ir kanjonas.
+- Generatorius: jūros ženklai (bangos, laivai, salelės, uolos, sūkuriai, pabaisos), dykumose plokščiakalniai ir griuvėsiai, miškuose retkarčiais paslaptingas miškas.
+- Perjungiklis „Spalvotos piešinių ikonos“ – grįžti prie linijinių ženklų.
+- `slice_icons.py`: lapų karpymas pagal tuščias eilutes ir stulpelius, fono nuėmimas, webp; `make_atlas.py`.
+
+### Pakeista
+- Pirmi du aplinkos lapai nenaudoti: vienas karpant suliejo kelias ikonas, kitas yra beveik jo kopija.
+
+## [0.8.0] – 2026-12-13
+
+### Pridėta
+- **Vietos patikra**: prieš dedant tikrinama, kur jau yra ežerai, jūra, upės, keliai ir kiti ženklai; nieko nededama vienas ant kito. Žymeklis ant užimtos vietos perkeliamas į artimiausią laisvą.
+- Upės ir keliai nuvalo savo vagą nuo dekoratyvinių ženklų.
+- **Jūros srovės** ir **vėjai** su krypties rodyklėmis, **požeminės upės**.
+- **Kelionės trukmė pagal reljefą** matuojant (kelias, lygumos, kalvos, miškas, dykuma, kalnai, ledynai, pelkė, jūra).
+- **Pasaulio vaizdas** (lygiakraštė projekcija) – numatytasis; paskutinis vaizdas prisimenamas.
+- Ikonų paruošimo įrankis ir ikonų įkėlimas iš `icons/manifest.json`.
+
+## [0.7.0] – 2026-12-13
+
+### Pridėta
+- **Gamta pagal klimatą**: ledynai, tundra, taiga, mišrūs miškai, laukai, savanos, dykumos, atogrąžų miškai pagal platumą; klimato slankiklis ±20 %; kaimai ir keliai tarp jų.
+- Ledyno, tundros, atogrąžų miško ir savanos ženklai.
+- Patarimų langelis paslėptas po apvaliu „?“ mygtuku; veiksmų rezultatai rodomi trumpam.
+
+### Pakeista
+- Nutolinus teptuko ženklai išretinami pagal vietą ekrane – nebeužlipa vienas ant kito, bet kiekvienas masyvas išlaiko bent vieną ženklą.
+- Prie ženklų nebeprirašomas jų rūšies pavadinimas (seni automatiniai užrašai nuimti).
+
+## [0.6.0] – 2026-12-13
+
+### Pridėta
+- **Kelių tinklas**: galai prilimpa prie gyvenviečių ir kelių (sankryžos), tiltai ir brastos kertant upes; takai, jūrų maršrutai, sienos.
+- 28 nauji ženklai: kelrodis, brasta, perkėla, pasienio postas, švyturys, laivas, rifai, žvejyba, jūrų pabaisa, apleista šachta, skaldykla, lentpjūvė, malūnas, kalvė, druska, rudens ir žiemos miškai, paslaptingas miškas, išdeginta žemė, krioklys, oazė, potvynis, akmenų ratas, anomalija ir kt.
+- Rėmelis ir kartušas, metų laikai, „Terra incognita“, kelionės trukmė matuojant.
+- Paletė suskirstyta skyriais.
+
+## [0.5.0] – 2026-12-13
+
+### Pridėta
+- Pergamento spalvos sausumai ir jūrai, pakrantės šešėlis, jūros spalvos pasirinkimas.
+- Ženklų dydis ir matomumas pagal mastelį; svarbesni lieka matomi ilgiau.
+- Ženklai perpiešti senųjų žemėlapių maniera su variantais (kalnai, kalvos, miškai, pelkės, dykumos).
+
+### Pataisyta
+- Du persidengę sugeneruoti masyvai sulieti į vieną.
+
+## [0.4.0] – 2026-12-13
+
+### Pridėta
+- **Teptukas**: masyvų barstymas (atsitiktinis tankis), upės su vingiais ir intakais, keliai.
+- Kartografijos įrankiai: atstumo matavimas, laipsnių ir šešiakampių tinkleliai, legenda, kompasas, PNG.
+- 29 sutartiniai ženklai ir upių bei kelių sluoksniai.
+
+## [0.3.0] – 2026-12-12
+
+### Pridėta
+- Redagavimas ant gaublio.
+- Sugeneruoti žemynai ir salos tolimojoje planetos pusėje.
+- Šiaurinio žemyno nukirstas kraštas pakeistas natūraliu krantu.
+- Visos planetos apskritimas plokščiame vaizde.
+- Atsisiuntimas per platformos išsaugojimą.
+
+### Pataisyta
+- Žymeklių koordinatės (0–100) išdėstytos per visą lapą.
+
+## [0.1.0] – 2026-12-12
+
+### Pridėta
+- Skenuoto žemėlapio vektorizavimas: sausuma, ežerai, sienos, upės, kalnai, 41 pavadinimas.
+- Redaktorius: sluoksniai, taškų tampymas, teritorijos, linijos, užrašai, žymekliai, atšaukimas.
+- Gaublys (planeta 30 % didesnė už Žemę), mastelis kilometrais.
+- Eksportas: projektas, GeoJSON, Leaflet `data.json`, SVG; importas.

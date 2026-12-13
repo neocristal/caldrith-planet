@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version='0.6' generator='engarde-px2osm'>
+<node id='-1' action='modify' visible='true' lat='0.0135722' lon='0.0339305'><tag k="name" v="Eruskul Fortress"/><tag k="fantasy:type" v="city"/><tag k="fantasy:color" v="black"/></node>
+<node id='-2' action='modify' visible='true' lat='0.0542888' lon='0.0081433'><tag k="name" v="Mūšis prie Britalijos"/><tag k="fantasy:type" v="war"/><tag k="fantasy:icon" v="⚔️"/><tag k="fantasy:color" v="red"/></node>
+<node id='-3' action='modify' visible='true' lat='0.0549674' lon='0.052253'><tag k="name" v="Valstiečių sukilimas"/><tag k="fantasy:type" v="rebellion"/><tag k="fantasy:icon" v="✊"/><tag k="fantasy:color" v="darkred"/></node>
+<node id='-4' action='modify' visible='true' lat='0.0339305' lon='0.0597177'><tag k="name" v="Didysis potvynis"/><tag k="fantasy:type" v="flood"/><tag k="fantasy:icon" v="🌊"/><tag k="fantasy:color" v="cyan"/></node>
+<node id='-5' action='modify' visible='true' lat='0.0339305' lon='0.0203583'><tag k="name" v="Pastebėtas Hidra"/><tag k="fantasy:type" v="monster"/><tag k="fantasy:icon" v="🐉"/><tag k="fantasy:color" v="purple"/></node>
+<node id='-6' action='modify' visible='true' lat='0.0067861' lon='0.0305375'><tag k="name" v="Paslėptas lobis"/><tag k="fantasy:type" v="loot"/><tag k="fantasy:icon" v="💰"/><tag k="fantasy:color" v="gold"/></node>
+<node id='-7' action='modify' visible='true' lat='0.0135722' lon='0.0162866'><tag k="name" v="Siaubingas drakonas"/><tag k="fantasy:type" v="monster"/><tag k="fantasy:icon" v="🐉"/><tag k="fantasy:color" v="purple"/></node>
+<node id='-8' action='modify' visible='true' lat='4.6983578' lon='3.934582'/>
+<node id='-9' action='modify' visible='true' lat='4.6956433' lon='3.9260993'/>
+<node id='-10' action='modify' visible='true' lat='4.691911' lon='3.922876'/>
+<node id='-11' action='modify' visible='true' lat='4.6851249' lon='3.9206705'/>
+<node id='-12' action='modify' visible='true' lat='4.679696' lon='3.918465'/>
+<node id='-13' action='modify' visible='true' lat='4.6763029' lon='3.9165988'/>
+<node id='-14' action='modify' visible='true' lat='4.6751154' lon='3.9091341'/>
+<node id='-15' action='modify' visible='true' lat='4.6739278' lon='3.9025176'/>
+<node id='-16' action='modify' visible='true' lat='4.6703651' lon='3.8989549'/>
+<node id='-17' action='modify' visible='true' lat='4.6615432' lon='3.8959012'/>
+<node id='-18' action='modify' visible='true' lat='4.6574715' lon='3.8950529'/>
+<node id='-19' action='modify' visible='true' lat='4.6515337' lon='3.8908116'/>
+<node id='-20' action='modify' visible='true' lat='4.6442386' lon='3.8865703'/>
+<node id='-21' action='modify' visible='true' lat='4.6342291' lon='3.8824986'/>
+<node id='-22' action='modify' visible='true' lat='4.6291395' lon='3.8806325'/>
+<node id='-23' action='modify' visible='true' lat='4.6233713' lon='3.8787663'/>
+<node id='-24' action='modify' visible='true' lat='4.6165852' lon='3.8797842'/>
+<node id='-25' action='modify' visible='true' lat='4.6087812' lon='3.8794449'/>
+<node id='-26' action='modify' visible='true' lat='4.6019951' lon='3.8799539'/>
+<node id='-27' action='modify' visible='true' lat='4.5982628' lon='3.8835166'/>
+<node id='-28' action='modify' visible='true' lat='4.5975841' lon='3.8909813'/>
+<node id='-29' action='modify' visible='true' lat='4.6001289' lon='3.8962405'/>
+<node id='-30' action='modify' visible='true' lat='4.6064061' lon='3.9001425'/>
+<node id='-31' action='modify' visible='true' lat='4.6106474' lon='3.9033659'/>
+<node id='-32' action='modify' visible='true' lat='4.6140404' lon='3.9077769'/>
+<node id='-33' action='modify' visible='true' lat='4.6147191' lon='3.9125271'/>
+<node id='-34' action='modify' visible='true' lat='4.6162459' lon='3.9203312'/>
+<node id='-35' action='modify' visible='true' lat='4.6198086' lon='3.9244028'/>
+<node id='-36' action='modify' visible='true' lat='4.6232017' lon='3.9294924'/>
+<node id='-37' action='modify' visible='true' lat='4.6296485' lon='3.9327158'/>
+<node id='-38' action='modify' visible='true' lat='4.6303271' lon='3.9381447'/>
+<node id='-39' action='modify' visible='true' lat='4.6267644' lon='3.942386'/>
+<node id='-40' action='modify' visible='true' lat='4.6243893' lon='3.9486631'/>
+<node id='-41' action='modify' visible='true' lat='4.6220141' lon='3.9547706'/>
+<node id='-42' action='modify' visible='true' lat='4.6186211' lon='3.9607085'/>
+<node id='-43' action='modify' visible='true' lat='4.6153977' lon='3.9644408'/>
+<node id='-44' action='modify' visible='true' lat='4.6106474' lon='3.9690214'/>
+<node id='-45' action='modify' visible='true' lat='4.6094598' lon='3.9742807'/>
+<node id='-46' action='modify' visible='true' lat='4.6116653' lon='3.9790309'/>
+<node id='-47' action='modify' visible='true' lat='4.6148887' lon='3.9837812'/>
+<node id='-48' action='modify' visible='true' lat='4.6155673' lon='3.9912459'/>
+<node id='-49' action='modify' visible='true' lat='4.6150584' lon='3.9978624'/>
+<node id='-50' action='modify' visible='true' lat='4.6164156' lon='4.0036306'/>
+<node id='-51' action='modify' visible='true' lat='4.6209962' lon='4.0071933'/>
+<node id='-52' action='modify' visible='true' lat='4.6284609' lon='4.0099077'/>
+<node id='-53' action='modify' visible='true' lat='4.6374525' lon='4.0117739'/>
+<node id='-54' action='modify' visible='true' lat='4.639658' lon='4.0127918'/>
+<node id='-55' action='modify' visible='true' lat='4.6467834' lon='4.0151669'/>
+<node id='-56' action='modify' visible='true' lat='4.6525516' lon='4.0175421'/>
+<node id='-57' action='modify' visible='true' lat='4.6649362' lon='4.018051'/>
+<node id='-58' action='modify' visible='true' lat='4.6734188' lon='4.0160152'/>
+<node id='-59' action='modify' visible='true' lat='4.6819015' lon='4.0085505'/>
+<node id='-60' action='modify' visible='true' lat='4.686991' lon='4.0017644'/>
+<node id='-61' action='modify' visible='true' lat='4.6927592' lon='3.9910763'/>
+<node id='-62' action='modify' visible='true' lat='4.6976792' lon='3.9861564'/>
+<node id='-63' action='modify' visible='true' lat='4.695813' lon='3.9790309'/>
+<node id='-64' action='modify' visible='true' lat='4.699715' lon='3.9712269'/>
+<node id='-65' action='modify' visible='true' lat='4.7002239' lon='3.9649498'/>
+<node id='-66' action='modify' visible='true' lat='4.7002239' lon='3.9566368'/>
+<node id='-67' action='modify' visible='true' lat='4.6995453' lon='3.9498507'/>
+<node id='-68' action='modify' visible='true' lat='4.6995453' lon='3.9411984'/>
+<node id='-69' action='modify' visible='true' lat='4.6986971' lon='3.9349213'/>
+<way id='-100000' action='modify' visible='true'><nd ref='-8'/><nd ref='-9'/><nd ref='-10'/><nd ref='-11'/><nd ref='-12'/><nd ref='-13'/><nd ref='-14'/><nd ref='-15'/><nd ref='-16'/><nd ref='-17'/><nd ref='-18'/><nd ref='-19'/><nd ref='-20'/><nd ref='-21'/><nd ref='-22'/><nd ref='-23'/><nd ref='-24'/><nd ref='-25'/><nd ref='-26'/><nd ref='-27'/><nd ref='-28'/><nd ref='-29'/><nd ref='-30'/><nd ref='-31'/><nd ref='-32'/><nd ref='-33'/><nd ref='-34'/><nd ref='-35'/><nd ref='-36'/><nd ref='-37'/><nd ref='-38'/><nd ref='-39'/><nd ref='-40'/><nd ref='-41'/><nd ref='-42'/><nd ref='-43'/><nd ref='-44'/><nd ref='-45'/><nd ref='-46'/><nd ref='-47'/><nd ref='-48'/><nd ref='-49'/><nd ref='-50'/><nd ref='-51'/><nd ref='-52'/><nd ref='-53'/><nd ref='-54'/><nd ref='-55'/><nd ref='-56'/><nd ref='-57'/><nd ref='-58'/><nd ref='-59'/><nd ref='-60'/><nd ref='-61'/><nd ref='-62'/><nd ref='-63'/><nd ref='-64'/><nd ref='-65'/><nd ref='-66'/><nd ref='-67'/><nd ref='-68'/><nd ref='-69'/><nd ref='-8'/><tag k='area' v='yes'/><tag k="name" v="Island of the Wind"/><tag k="fantasy:type" v="empire"/></way>
+<node id='-70' action='modify' visible='true' lat='3.7805375' lon='6.6096634'/>
+<node id='-71' action='modify' visible='true' lat='3.7788409' lon='6.610342'/>
+<node id='-72' action='modify' visible='true' lat='3.7774837' lon='6.6083062'/>
+<node id='-73' action='modify' visible='true' lat='3.7717155' lon='6.6018594'/>
+<node id='-74' action='modify' visible='true' lat='3.7625543' lon='6.5926982'/>
+<node id='-75' action='modify' visible='true' lat='3.7462676' lon='6.5753936'/>
+<node id='-76' action='modify' visible='true' lat='3.7136944' lon='6.5513029'/>
+<node id='-77' action='modify' visible='true' lat='3.6991042' lon='6.5339984'/>
+<node id='-78' action='modify' visible='true' lat='3.6817997' lon='6.5149973'/>
+<node id='-79' action='modify' visible='true' lat='3.657709' lon='6.4970141'/>
+<node id='-80' action='modify' visible='true' lat='3.6156352' lon='6.4651194'/>
+<node id='-81' action='modify' visible='true' lat='3.5599891' lon='6.4596906'/>
+<node id='-82' action='modify' visible='true' lat='3.509772' lon='6.4725841'/>
+<node id='-83' action='modify' visible='true' lat='3.814468' lon='6.6334148'/>
+<way id='-100001' action='modify' visible='true'><nd ref='-70'/><nd ref='-71'/><nd ref='-72'/><nd ref='-73'/><nd ref='-74'/><nd ref='-75'/><nd ref='-76'/><nd ref='-77'/><nd ref='-78'/><nd ref='-79'/><nd ref='-80'/><nd ref='-81'/><nd ref='-82'/><nd ref='-83'/><nd ref='-70'/><tag k='area' v='yes'/><tag k="name" v="Wind land"/><tag k="fantasy:type" v="wilds"/></way>
+</osm>

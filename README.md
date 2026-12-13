@@ -1,0 +1,260 @@
+# Caldrith planet — EnGarde vektorinis žemėlapis
+
+Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
+
+Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
+
+---
+
+## Turinys
+
+- [Greitas paleidimas](#greitas-paleidimas)
+- [Planeta ir mastelis](#planeta-ir-mastelis)
+- [Vaizdai](#vaizdai)
+- [Įrankiai](#įrankiai)
+- [Sluoksniai](#sluoksniai)
+- [Ženklai ir ikonos](#ženklai-ir-ikonos)
+- [Teptukas: reljefas, upės, keliai](#teptukas-reljefas-upės-keliai)
+- [Gamta pagal klimatą](#gamta-pagal-klimatą)
+- [Valstybės ir karo zonos](#valstybės-ir-karo-zonos)
+- [Kartografija](#kartografija)
+- [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
+- [Mastelis ir retinimas](#mastelis-ir-retinimas)
+- [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
+- [Projekto struktūra](#projekto-struktūra)
+- [Kaip perstatyti iš šaltinių](#kaip-perstatyti-iš-šaltinių)
+- [Duomenų formatas](#duomenų-formatas)
+- [Žinomi apribojimai](#žinomi-apribojimai)
+- [Licencija](#licencija)
+
+---
+
+## Greitas paleidimas
+
+Ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
+
+```bash
+cd app
+python3 -m http.server 8000
+```
+
+Tada naršyklėje atidarykite <http://localhost:8000/>.
+
+## Planeta ir mastelis
+
+| Parametras | Reikšmė |
+|---|---|
+| Spindulys | 8 282 km (Žemė × 1,3) |
+| Pusiaujo ilgis | 52 039 km |
+| Originalaus lapo aukštis | 150° lanko (≈ 21 683 km), keičiama skiltyje „Planeta“ |
+| Vienas originalo pikselis (14 736 px plotis) | ≈ 1,55 km |
+
+Lapas uždedamas ant rutulio azimutine vienodų atstumų projekcija, lapo centras – 0° ilgumos, 0° platumos. Visi plotai ir ilgiai skaičiuojami ant rutulio (didžiųjų apskritimų atstumai, sferinis plotas).
+
+## Vaizdai
+
+- **Pasaulis** (numatytasis) – lygiakraštė projekcija: ilguma horizontaliai −180…180°, platuma vertikaliai. Žemynai, kertantys 180° dienovidinį, rodomi abiejuose kraštuose; ašigalį dengiantys plotai užbaigiami teisingai.
+- **Žemėlapis** – originalaus lapo vaizdas; brūkšninis rėmas rodo lapą, aplink jį – visa planeta (apskritimas, kurio kraštas – priešingas taškas).
+- **Gaublys** – sukamas rutulys su laipsnių tinkleliu.
+
+Visuose trijuose vaizduose galima redaguoti. Paskutinis pasirinktas vaizdas prisimenamas.
+
+## Įrankiai
+
+| Įrankis | Klavišas | Ką daro |
+|---|---|---|
+| Žymėti | V | Pažymėti objektą, tampyti taškus, dvigubas spustelėjimas ant kraštinės – naujas taškas, Delete – šalinti. Shift + tempimas perkelia visą objektą (plokščiame vaizde). |
+| Teritorija | P | Daugiakampis: spustelėkite taškus, Enter arba dvigubas spustelėjimas – baigti, Esc – atšaukti. |
+| Linija | L | Laužtė. |
+| Užrašas | T | Tekstas su dydžiu ir posūkiu. |
+| Žymeklis | M | Pasirinktas ženklas į spustelėtą vietą (galima dėti kelis iš eilės). |
+| Teptukas | B | Tempiant išbarsto ženklus arba nutiesia upę, kelią, taką, sieną, srovę, vėją, požeminę upę. Žemėlapį stumti – dešiniu pelės klavišu. |
+| Matuoti | R | Atstumas planetos paviršiumi ir kelionės trukmė pagal reljefą. |
+
+Atšaukti – Ctrl+Z, grąžinti – Ctrl+Y. Patarimai slepiasi po apvaliu „?“ mygtuku.
+
+## Sluoksniai
+
+Kiekvienas sluoksnis turi pavadinimą, linijos ir užpildo spalvas, užpildo permatomumą, linijos storį, matomumą ir užraktą. Juos galima kurti, pervadinti, perstumti aukštyn ir žemyn, šalinti. Nauji objektai piešiami į pažymėtą sluoksnį.
+
+Pradiniai sluoksniai: Sausuma, Naujos žemės (sugeneruotos), Ežerai ir vidaus jūros, Sienos/upės/kalnai (iš skeno), Valstybės, Karo zonos, Upės, Keliai, Takai, Jūrų maršrutai, Sienos ir ribos, Jūros srovės, Vėjai, Požeminės upės, Smulkios detalės, Reljefas, Gamta (sugeneruota), Terra incognita, Vandenų pavadinimai, Kraštų pavadinimai, Mano objektai.
+
+## Ženklai ir ikonos
+
+**Linijiniai (vektoriniai) ženklai** – 60+ senųjų žemėlapių stiliaus ženklų, suskirstytų skyriais: gyvenvietės, keliai ir ribos, jūra, ūkis ir ištekliai, reljefas, augalija ir klimatas, vandenys, nuotykiai ir orientyrai.
+
+**Spalvotos piešinių ikonos** (`app/icons/`):
+
+- **Aplinka** – 153 ikonos, 25 rūšys (`atlas.webp`): bangos, laivai, pabaisos, sūkuriai, salos, uolos jūroje, miškai, spygliuočiai, atogrąžų miškai, krūmynai, kalnai, ugnikalniai, ledynai, plokščiakalniai ir kanjonai, kalvos, urvai, dykumos, oazės, pelkės, ežerai ir kt.
+- **Miestai** – 267 ikonos, 97 skirtingi objektai su **vasaros, rudens ir žiemos** variantais (`city_atlas.webp`): kvartalai, namai, pastatai (bažnyčios, karčemos, malūnai, kalvės…), aikštės, mūro sienos, palisados, griuvėsiai, gatvių dalys.
+
+Kiekviena ikona priskirta rūšiai, todėl ji automatiškai tampa tos rūšies variantu – pavyzdžiui, „Kalnai“ piešiami vienu iš 13 kalnų piešinių, „Sostinė“ – įtvirtintu miestu, „Kaimas“ – trobele. Variantas parenkamas pagal objektą, todėl masyvai neatrodo vienodi. Kiekvieną ikoną galima pasirinkti ir atskirai iš išskleidžiamų paletės skyrių „Aplinka: …“ ir „Miestai: …“.
+
+Pakeitus metų laiką, miestų ikonos persijungia į rudens arba žiemos variantą. Skiltyje „Kartografija“ galima grįžti prie linijinių ženklų.
+
+Ženklai **nepasirašomi automatiškai** – ką jie reiškia, rodo legenda. Pavadinimą galima įrašyti pažymėjus ženklą.
+
+## Teptukas: reljefas, upės, keliai
+
+- **Masyvai** (miškas, kalnai, kalvos, pelkė, dykuma…) – tempiant ženklai išsibarsto atsitiktinai: kur tankiau, kur rečiau, pakraščiuose retėja. Plotis ir tankis keičiami slankikliais.
+- **Upė** – tempiama nuo ištakų iki žiočių, vaga išsivingiuoja pati. Nuo šalia esančių kalnų, ugnikalnių, šaltinių, kalvų, miškų, pelkių ir ežerų atsiranda iki 6 intakų, įtekančių pasroviui.
+- **Kelias / takas** – galai prilimpa prie gyvenviečių ir kitų objektų bei prie jau nutiestų kelių (susidaro sankryža). Kertant upę kelias gauna tiltą, takas – brastą.
+- **Jūrų maršrutas** prilimpa prie uostų ir švyturių; **siena (riba)**, **jūros srovė** ir **vėjas** (su krypties rodyklėmis), **požeminė upė**.
+- Upės ir keliai nuvalo savo vagą: ant jos užlipę dekoratyviniai ženklai nuimami.
+
+## Gamta pagal klimatą
+
+Mygtukas „Išdėstyti gamtą“ užpildo visas sausumas pagal platumą, kaip Žemėje:
+
+| Juosta | Kas dedama |
+|---|---|
+| prie ašigalių | ledynai, tundra |
+| subpoliarinė | tundra, žiemos miškas |
+| taiga | spygliuočiai, laukai, pelkės |
+| vidutinė | miškai (retkarčiais paslaptingi), laukai, kalvos |
+| subtropikai | savanos, laukai, kalvos, dykumos |
+| dykumų | dykumos, plokščiakalniai, oazės, griuvėsiai |
+| pusiaujas | atogrąžų miškai, pelkės, savanos |
+
+Slankiklis „Klimatas“ (−20 %…+20 %) pastumia juostas į šaltesnę arba šiltesnę pusę. Pasirinktinai sugeneruojami kaimai ir miesteliai su keliais tarp jų (taip pat ir iki jūsų miestų) bei jūros ženklai. Išdėstoma pagal tikrąjį plotą planetoje, todėl tolimoji pusė neperkraunama. Viskas dedama į atskirą sluoksnį ir pašalinama vienu mygtuku.
+
+## Valstybės ir karo zonos
+
+- **Valstybės** – atskiras sluoksnis. Mygtukas „+ Nauja valstybė“, tada taškai aplink teritoriją. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl bendros sienos sutampa. Kiekviena valstybė turi savo spalvos atspalvį ir pavadinimą ploto centre. **Valstybės siena žymima juoda** brūkšnio–taško linija. Spalva ir siena rodomos tik sausumoje.
+- **Karo zonos** – atskiras sluoksnis, zona žymima **zebra** (įstrižomis juostomis):
+  - **raudona** – užimta;
+  - **žalia** – atgauta;
+  - **mėlyna** – vyksta mūšiai.
+
+  Būklę galima keisti pažymėjus zoną. Legendoje rodomos visos valstybės ir karo zonų būklės.
+
+## Kartografija
+
+- Kompaso rožė, rėmelis su kampų ornamentais ir kartušas su žemėlapio pavadinimu.
+- Mastelio liniuotė kilometrais ir santykinis mastelis (pvz. 1 : 15 mln.).
+- Laipsnių tinklelis su skaičiais; šešiakampių tinklelis (50 px, toks pat kaip pradiniame Leaflet žemėlapyje, apačioje rodomas Q/R numeris).
+- Automatinė legenda iš panaudotų ženklų ir matomų sluoksnių; paspaudus jos antraštę, legenda susiskleidžia ir išsiskleidžia.
+- Metų laikas (vasara, ruduo, žiema) – keičiasi sausumos ir medžių atspalviai bei miestų ikonos.
+- Pergamento paletė; jūros spalva keičiama.
+- „Terra incognita“ – štrichuotas neištirtų plotų sluoksnis.
+- **Kelionės trukmė**: matuojant maršrutas skaidomas kas ~20 km ir kiekvienoje vietoje nustatoma danga (kelias, lyguma, kalvos, miškas, dykuma, kalnai, ledynai, pelkė, jūra). Greičiai km per dieną (pėsčiomis / raitomis): keliu 30/50, lygumomis 25/40, kalvomis 20/30, mišku 18/24, dykuma 15/22, kalnais 12/14, ledynais 10/10, pelkėmis 8/8, jūra laivu 120.
+
+## Vietos patikra (niekas neužlipa ant kito)
+
+Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir jūra, upės, keliai ir takai, kiti ženklai.
+
+- Sausumos ženklai nededami į vandenį, ant upės, kelio ar kito ženklo; jūros ženklai (laivai, uolos, salos, bangos, pabaisos) – tik vandenyje; pakrantės objektai (uostas, švyturys, tiltas, brasta, malūnas…) – prie vandens.
+- Teptukas užpildo tik laisvas vietas ir praneša, kas buvo praleista.
+- Žymeklis, padėtas ant užimtos vietos, perkeliamas į artimiausią laisvą vietą.
+- Generatorius tikrina viską iš karto.
+
+## Mastelis ir retinimas
+
+- Teptuko ir sugeneruoti ženklai priartinus didėja lėčiau nei žemėlapis, o nutolinus nemažėja iki taškelių: ekrane paliekami tik neužlipantys vienas ant kito, bet kiekvienas masyvas išlaiko bent vieną ženklą.
+- Pavieniai ženklai dingsta pagal svarbą: pirmiausia kaimai, paskui miesteliai, tada miestai; sostinė matoma visada. Sostinė ir miestai piešiami stambiau už kaimus.
+
+## Išsaugojimas, eksportas, importas
+
+- Pakeitimai saugomi naršyklės `localStorage` (tik toje naršyklėje).
+- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, SVG; **PNG** – dabartinio vaizdo paveikslas.
+- **Importas**: projekto JSON, GeoJSON, Leaflet `data.json`.
+
+## Projekto struktūra
+
+```
+app/
+  index.html            sukompiliuotas redaktorius (vienas failas)
+  app_template.html     redaktoriaus šaltinis (į jį įstatomi duomenys)
+  icons/
+    atlas.webp          aplinkos ikonų atlasas
+    city_atlas.webp     miestų ikonų atlasas
+    manifest.json       ikonų sąrašas: rūšis, metų laikas, vieta atlase
+    aplinka/*.webp      153 atskiros aplinkos ikonos
+    miestai/*.webp      267 atskiros miestų ikonos (_v vasara, _r ruduo, _z žiema)
+tools/
+  vectorize.py          skenas -> vektoriai (krantai, ežerai, linijos)
+  build.py              vektoriai + pavadinimai + data.json -> app/index.html
+  slice_icons.py        ikonų lapų karpymas, fono šalinimas, webp
+  make_atlas.py         aplinkos ikonų priskyrimas rūšims ir atlasas
+  make_city_atlas.py    miestų ikonų sezonų susiejimas ir atlasas
+  map_gen.py            pradinis Leaflet žemėlapio generatorius (originalas)
+  px_to_osm.py          pikseliai -> GeoJSON / OSM (originalas)
+data/
+  world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
+  data.json             pradiniai taškai ir zonos (Leaflet eksportas)
+  engarde_world.geojson visas pasaulis GeoJSON (gaublio koordinatės)
+  engarde_world.svg     visas pasaulis SVG
+  engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
+source/
+  caldrith_scan_2000px.jpg   skenuoto žemėlapio kopija (2000 px)
+  icon_sheets/*.webp         originalūs ikonų lapai
+  leaflet_index_original.html pradinis Leaflet žemėlapis
+```
+
+## Kaip perstatyti iš šaltinių
+
+Reikia Python 3 su `numpy`, `scipy`, `opencv-python-headless`, `scikit-image`, `Pillow`, `shapely`.
+
+```bash
+pip install numpy scipy opencv-python-headless scikit-image pillow shapely
+```
+
+1. Vektorizuoti skeną (kuo didesnė raiška, tuo geriau):
+
+```bash
+python3 tools/vectorize.py source/caldrith_scan_2000px.jpg data/world_data.json
+```
+
+2. Sukarpyti ikonų lapus ir sudėti atlasus:
+
+```bash
+python3 tools/slice_icons.py source/icon_sheets/aplinka_1.webp source/icon_sheets/aplinka_2.webp --out /tmp/aplinka
+```
+
+```bash
+python3 tools/make_atlas.py /tmp/aplinka/manifest.json app/icons
+```
+
+Miestų lapams `make_city_atlas.py` naudoja keturis sukarpytus aplankus (vasara, ruduo, žiema, vasara 2). Žiemos lapą automatinis karpymas suliejo, jis karpytas pagal eilučių ribas – žr. `CHANGELOG.md`.
+
+3. Surinkti redaktorių:
+
+```bash
+cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
+```
+
+## Duomenų formatas
+
+Redaktoriaus būsena (projekto JSON):
+
+```json
+{
+  "W": 14736, "H": 13976, "ext": 150, "nid": 1700,
+  "carto": { "title": "Caldrith", "season": "", "grat": true, "hex": false, "leg": true, "rose": true, "frame": true, "art": true },
+  "layers": [ { "id": "land", "name": "Sausuma", "vis": true, "lock": false, "stroke": "#5a4630", "fill": "#f0e3bf", "fo": 1, "w": 1.2 } ],
+  "feats": [
+    { "id": 1, "l": "land", "t": "poly", "p": [[x, y], ...], "n": "" },
+    { "id": 2, "l": "user", "t": "pt", "p": [[x, y]], "n": "Vilnius", "ic": "sym:city" },
+    { "id": 3, "l": "states", "t": "poly", "p": [...], "n": "Valstybė 1", "c": "#c0563b" },
+    { "id": 4, "l": "war", "t": "poly", "p": [...], "st": "battle" }
+  ]
+}
+```
+
+- Koordinatės – originalaus 14 736 px pločio paveikslo pikseliai, `y` žemyn.
+- `t`: `poly`, `line`, `pt` (ženklas), `text` (užrašas).
+- Ženklas: `ic` = `sym:<rūšis>` arba `sym:img_<ikona>`; `u` – teptuko ženklo dydis žemėlapio vienetais, `r` – retinimo rangas, `v` – piešinio variantas, `g` – brūkšnio grupė.
+
+## Žinomi apribojimai
+
+- Vidinės linijos (sienos, upės, kalnų ženklai) skenuotoje dalyje trūkinėja – vektorizuota iš 2000 px kopijos.
+- Pavadinimai perskaityti iš skeno ranka, vietos apytikslės.
+- Duomenys saugomi tik naršyklėje; bendro redagavimo nėra.
+- SVG eksportas ženklus rašo kaip taškus su pavadinimu (be piešinių).
+- Metų laikas keičiamas visam žemėlapiui.
+
+Kas planuojama – `ROADMAP.md`, kas padaryta – `CHANGELOG.md`.
+
+## Licencija
+
+Kodas – MIT (žr. `LICENSE`). Žemėlapis, pavadinimai ir ikonų lapai priklauso projekto autoriui.
