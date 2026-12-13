@@ -195,6 +195,8 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 
 ## Mastelis ir retinimas
 
+- **Proporcijos išlaikomos**: dekoratyviniai ženklai (miškai, kalnai, pelkės, jūros ženklai) turi tikrąjį dydį ir keičiasi kartu su žemėlapiu; per smulkūs nepiešiami. Dedant tikrinama, ar visas ženklo plotas telpa ant sausumos (jūros ženklai – vandenyje); jei ne, ženklas sumažinamas arba nededamas. Seniau sudėti per dideli ženklai vieną kartą automatiškai sumažinami.
+
 - Teptuko ir sugeneruoti ženklai priartinus didėja lėčiau nei žemėlapis, o nutolinus nemažėja iki taškelių: ekrane paliekami tik neužlipantys vienas ant kito, bet kiekvienas masyvas išlaiko bent vieną ženklą.
 - Pavieniai ženklai dingsta pagal svarbą: pirmiausia kaimai, paskui miesteliai, tada miestai; sostinė matoma visada. Sostinė ir miestai piešiami stambiau už kaimus.
 

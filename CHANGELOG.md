@@ -2,6 +2,11 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.3.1] – 2026-12-13
+
+### Pakeista
+- Ženklų proporcijos: tikrasis dydis keičiantis masteliui, ženklas turi tilpti ant sausumos (jūros ženklai – vandenyje), seni per dideli ženklai sumažinami; miestų ir jūros ženklai mažesni.
+
 ## [1.3.0] – 2026-12-13
 
 ### Pridėta

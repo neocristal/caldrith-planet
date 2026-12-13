@@ -961,7 +961,7 @@ function declutter() {
     if (!f.u || f.t !== 'pt' || !vis[f.l]) continue;
     const q = scr(f.p[0]); if (!q[2] || q[0] < -30 || q[1] < -30 || q[0] > cw + 30 || q[1] > ch + 30) continue;
     const k = f.u * q[3]; if (k >= K0) continue;
-    const e = { x: q[0], y: q[1], r: f.r != null ? f.r : (f.id * 0.6180339887) % 1, id: f.id, d: 30 * kSmall(k) }, g = f.g || f.id;
+    const e = { x: q[0], y: q[1], r: f.r != null ? f.r : (f.id * 0.6180339887) % 1, id: f.id, d: 26 * k }, g = f.g || f.id;
     c.push(e); if (!first[g] || e.r < first[g].r) first[g] = e;
   }
   for (const g in first) first[g].pri = 1;
@@ -978,14 +978,14 @@ function ptK(f, s) {
   if (!(s > 0)) return 0;
   const on = f.id === sel;
   if (f.u) {
-    let k = f.u * s;
-    if (k < K0) return on || KEEP.has(f.id) ? kSmall(k) : 0;
-    if (k > 1.5) k = 1.5 * Math.pow(k / 1.5, 0.6);
-    return k;
+    const k = f.u * s;                     // tikrasis dydis – keičiasi kartu su žemėlapiu (proporcijos išlaikomos)
+    if (k < 0.18) return 0;                // per smulkus – nepiešiamas
+    if (k < K0) return on || KEEP.has(f.id) ? k : 0;
+    return Math.min(k, 5);
   }
   const kmpp = kmPerUnit() / s, rank = f.ic && f.ic.startsWith('sym:') ? (PT_RANK[f.ic.slice(4)] != null ? PT_RANK[f.ic.slice(4)] : 3) : 1;
   if (kmpp > PT_KM[rank] && !on && tool !== 'pt') return 0;
-  return (f.z || 1) * [1.6, 1.3, 1.1, 1][rank] * Math.max(0.7, Math.min(1.7, Math.pow(24 / kmpp, 0.3)));
+  return (f.z || 1) * [1.6, 1.3, 1.1, 1][rank] * Math.max(0.35, Math.min(1.7, Math.pow(24 / kmpp, 0.45)));
 }
 function drawLabel(f, L, x, y, s) {
   if (f.t === 'pt') {
@@ -1698,7 +1698,7 @@ let scatterBlocked = {};
 /* ---------- vietos patikra: kur jau yra ežerai, jūra, upės, keliai ir kiti ženklai ---------- */
 const SEAK = new Set('ship reef fish monster waves whirlpool island'.split(' '));                       // tik vandenyje
 const SHOREK = new Set('port lighthouse bridge ford ferry mill waterfall spring junction signpost flood'.split(' '));   // ir prie vandens
-const OCC_TXT = { lake: 'ežeras', sea: 'jūra', land: 'sausuma', river: 'upė', road: 'kelias', icon: 'kitas ženklas' };
+const OCC_TXT = { lake: 'ežeras', sea: 'jūra', land: 'sausuma', river: 'upė', road: 'kelias', icon: 'kitas ženklas', fit: 'per mažas žemės plotas (krantas)' };
 function curScale(q) { const v = scr(q)[3]; return v > 0 ? v : (fs || 1); }
 function buildOcc() {
   const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
@@ -1712,19 +1712,23 @@ function buildOcc() {
   const add = (x, y, r) => put(pg, x - r, y - r, x + r, y + r, { x, y, r });
   for (const f of S.feats) {
     if (!vis[f.l]) continue;
-    if (f.t === 'pt') { const q = f.p[0]; add(q[0], q[1], f.u ? 11 * f.u : 13 / curScale(q)); }
+    if (f.t === 'pt') { const q = f.p[0]; add(q[0], q[1], f.u ? 13 * f.u : 13 / curScale(q)); }
     else if (f.t === 'line' && (f.l === 'rivers' || f.l === 'roads' || f.l === 'trails')) {
       const w = f.l === 'rivers' ? 'river' : 'road';
       for (let i = 0; i < f.p.length - 1; i++) { const a = f.p[i], b = f.p[i + 1]; put(lg, Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), { a, b, w }); }
     }
   }
   const water = (x, y) => inside(waters, x, y) ? 'lake' : lands.length && !inside(lands, x, y) ? 'sea' : '';
+  const seaFits = (x, y, r) => { for (let k = 0; k < 8; k++) { const a = k * 0.785; if (!water(x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85)) return true; } return false; };
+  const fits = (x, y, r) => { for (let k = 0; k < 8; k++) { const a = k * 0.785; if (water(x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85)) return true; } return false; };
   return {
-    add, water,
+    add, water, fits,
     // grąžina kliūties pavadinimą arba '' – jei vieta laisva
     check(x, y, r, kind) {
       const sea = SEAK.has(kind), shore = SHOREK.has(kind), w = water(x, y);
       if (!shore) { if (sea && w !== 'sea' && w !== 'lake') return 'land'; if (!sea && w) return w; }
+      if (!shore && !sea && fits(x, y, r)) return 'fit';
+      if (sea && seaFits(x, y, r)) return 'fit';                     // jūros ženklas neužlipa ant kranto          // visas ženklo plotas turi būti ant sausumos
       let hit = '';
       if (near(pg, x, y, r, e => Math.hypot(e.x - x, e.y - y) < (e.r + r) * 0.8)) return 'icon';
       if (!shore && near(lg, x, y, r, e => { if (segDist(x, y, e.a, e.b)[0] < r * 0.85) { hit = e.w; return true; } return false; })) return hit;
@@ -1806,9 +1810,10 @@ function genNature(opts) {
     const ll = lonlat(px, py), kind = biome(ll[1], warm, nA(px, py), nB(px, py)); if (!kind) continue;
     const e = Math.abs(ll[1]) * (1 - warm / 100);
     if (roads && e < 50 && e > 3 && (kind === 'field' || kind === 'savanna' || kind === 'forest') && Math.random() < 0.05 && !O.check(px, py, sp * 0.45, 'village')) { vill.push([px, py, lid]); O.add(px, py, sp * 0.45); continue; }
-    const u = (0.8 + 0.3 * Math.random()) * sp / 34;
-    if (O.check(px, py, 11 * u, kind)) continue;
-    O.add(px, py, 11 * u); out.push([px, py, kind, lid, u]);
+    let u = (0.8 + 0.3 * Math.random()) * sp / 34, ok = false;
+    for (const sc of [1, 0.75, 0.55, 0.4]) { if (!O.check(px, py, 13 * u * sc, kind)) { u *= sc; ok = true; break; } }   // mažinama, kol telpa ant sausumos
+    if (!ok) continue;
+    O.add(px, py, 13 * u); out.push([px, py, kind, lid, u]);
   }
   if (opts.sea) {           // jūroje: bangos, laivai, salelės, uolos, sūkuriai, pabaisos
     const ss = sp * 4.6;
@@ -1816,8 +1821,8 @@ function genNature(opts) {
       const px = x + (Math.random() - 0.5) * ss * 0.9, py = y + (Math.random() - 0.5) * ss * 0.9, r = Math.hypot(px - W / 2, py - H / 2) * kRad();
       if (r > Math.PI * 0.97 || (r > 0.05 && Math.random() > Math.sin(r) / r) || O.water(px, py) !== 'sea') continue;
       const q = Math.random(), kind = q < 0.5 ? 'waves' : q < 0.62 ? 'ship' : q < 0.74 ? 'island' : q < 0.85 ? 'reef' : q < 0.93 ? 'whirlpool' : 'monster';
-      const u = (0.95 + 0.3 * Math.random()) * sp / 30; if (O.check(px, py, 11 * u, kind)) continue;
-      O.add(px, py, 11 * u); out.push([px, py, kind, 0, u]);
+      const u = (0.9 + 0.3 * Math.random()) * sp / 55; if (O.check(px, py, 13 * u, kind)) continue;
+      O.add(px, py, 13 * u); out.push([px, py, kind, 0, u]);
     }
   }
   // senųjų ženklų teptuko maniera: masyvai su rangu išretinimui
@@ -2226,6 +2231,15 @@ new ResizeObserver(() => { if ($('cityView').classList.contains('on')) drawCity(
 $('hintBtn').onclick = () => setHintOpen(!$('hint').classList.contains('open'));
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint();
 try { setHintOpen(localStorage.getItem(KEY + '_hint') === '1'); } catch (e) { setHintOpen(false); }
+if (!S.fixU) setTimeout(() => {          // jau sudėti dekoratyviniai ženklai, išlendantys už kranto, sumažinami, kad tilptų
+  const O = buildOcc(); let n = 0;
+  for (const f of S.feats) {
+    if (f.t !== 'pt' || !f.u || !f.ic) continue; const k = f.ic.slice(4); if (SEAK.has(k) || SHOREK.has(k)) continue;
+    const q = f.p[0]; if (!O.fits(q[0], q[1], 13 * f.u)) continue;
+    for (const sc of [0.75, 0.55, 0.4, 0.3]) if (!O.fits(q[0], q[1], 13 * f.u * sc)) { f.u *= sc; n++; break; }
+  }
+  S.fixU = 1; if (n) { changed(); $('hint').textContent = 'Proporcijos: sumažinta ženklų, kurie netilpo ant sausumos: ' + n + '.'; flashHint(6000); } else save();
+}, 400);
 new ResizeObserver(resize).observe($('stage')); resize(); fit();
 let v0 = 'world'; try { v0 = localStorage.getItem(KEY + '_view') || 'world'; } catch (e) {}
 setView(['flat', 'world', 'globe'].includes(v0) ? v0 : 'world');
