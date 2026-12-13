@@ -2,6 +2,14 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.3.4] – 2026-12-13
+
+### Pridėta
+- Šiltos ir šaltos srovės ženklai (paletė „Jūra“) ir ženkliukas kiekvienos srovės viduryje; paruošta pakeisti jūsų piešiniais (rūšys `curwarm`, `curcold`).
+
+### Pataisyta
+- Srovės nebedaro zigzagų prie krantų (sustoja grįžusios į aplankytą vietą).
+
 ## [1.3.3] – 2026-12-13
 
 ### Pataisyta
