@@ -2,6 +2,22 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.2.0] – 2026-12-13
+
+### Pridėta
+- Skaitinis mastelis (1 : …) ir projekcijos užrašas su iškraipymo paaiškinimu – žemėlapyje ir PNG.
+- Kompaso rožė rodo tikrąją šiaurę ir gaublio vaizde.
+- Apžvalgos įklija (visas pasaulis) su dabartinio vaizdo rėmu; spustelėjus – nuvažiuojama.
+- Ženklų stilius „Standartiniai sutartiniai“: sostinė – žvaigždė, miestai – juodi taškai, kalnai – rudi ^^^.
+- Sluoksnis „Gamtiniai pavadinimai“ (rudi).
+
+### Pakeista
+- Krantų, vandenynų ir ežerų ribos daug aiškesnės: tamsi kranto linija ir „vandens linijos“ palei krantą.
+- Vandenų pavadinimai mėlyni, kraštų ir valstybių – juodi.
+
+### Pataisyta
+- Po žymekliais nebeatsiranda rožinis taškelis.
+
 ## [1.1.0] – 2026-12-13
 
 ### Pridėta

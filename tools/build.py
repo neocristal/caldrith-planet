@@ -11,6 +11,7 @@ layers = [
  dict(id="detail",name="Smulkios detalės",        stroke="#a9a08c", fill="#a9a08c", fo=0,   w=1, vis=False),
  dict(id="seas",  name="Vandenų pavadinimai",     stroke="#4a6d6a", fill="#4a6d6a", fo=0,   w=1, it=True),
  dict(id="labels",name="Kraštų pavadinimai",      stroke="#3a3327", fill="#3a3327", fo=0,   w=1),
+ dict(id="physlabels", name="Gamtiniai pavadinimai (kalnai, miškai, dykumos)", stroke="#7a4a24", fill="#7a4a24", fo=0, w=1, it=True, add=7),
  dict(id="user",  name="Mano objektai",           stroke="#b02a55", fill="#d6336c", fo=0.2, w=2),
 ]
 for l in layers: l.setdefault("vis", True); l["lock"] = False

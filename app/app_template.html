@@ -126,7 +126,8 @@ footer b{color:var(--text);font-weight:500}
     <div class="row"><input type="checkbox" id="cHex"><label for="cHex" style="min-width:0;flex:1">Šešiakampių tinklelis (priartinus)</label></div>
     <div class="row"><input type="checkbox" id="cLeg"><label for="cLeg" style="min-width:0;flex:1">Legenda</label></div>
     <div class="row"><input type="checkbox" id="cRose"><label for="cRose" style="min-width:0;flex:1">Kompasas</label></div>
-    <div class="row"><input type="checkbox" id="cArt"><label for="cArt" style="min-width:0;flex:1">Spalvotos piešinių ikonos (išjungus – linijiniai ženklai)</label></div>
+    <div class="row"><label for="cSym">Ženklų stilius</label><select id="cSym"><option value="art">Spalvoti piešiniai</option><option value="line">Viduramžių linijiniai</option><option value="std">Standartiniai sutartiniai</option></select></div>
+    <div class="row"><input type="checkbox" id="cInset"><label for="cInset" style="min-width:0;flex:1">Apžvalgos įklija (visas pasaulis)</label></div>
     <div class="row"><input type="checkbox" id="cFrame"><label for="cFrame" style="min-width:0;flex:1">Rėmelis ir kartušas su pavadinimu</label></div>
     <div class="row"><label for="cSeason">Metų laikas</label><select id="cSeason"><option value="">Vasara</option><option value="autumn">Ruduo</option><option value="winter">Žiema</option></select></div>
   </section>
@@ -178,11 +179,23 @@ let fs = 1, fox = 0, foy = 0;                 // plokščio vaizdo mastelis ir p
 let glam = 0, gphi = 0, gz = 1;               // gaublio pasukimas ir artinimas
 let undoSt = [], redoSt = [], cw = 0, ch = 0, dpr = 1, saveT = 0, raf = 0;
 
-function fresh() { const st = unlabel(parchment(spreadMarkers(naturalNorth(JSON.parse(JSON.stringify(INIT)))))); st.fixM = 1; delete st.patches; return st; }
+function fresh() { const st = styleFix(unlabel(parchment(spreadMarkers(naturalNorth(JSON.parse(JSON.stringify(INIT))))))); st.fixM = 1; delete st.patches; return st; }
 /* Ženklai nebepasirašomi automatiškai: seniau pridėti pavadinimai, sutampantys su ženklo rūšimi, nuimami. */
 function unlabel(st) {
   if (st.fixNm) return st; st.fixNm = 1;
   for (const f of st.feats) if (f.t === 'pt' && f.ic && f.ic.startsWith('sym:') && SYM[f.ic.slice(4)] && f.n === SYM[f.ic.slice(4)][0]) f.n = '';
+  return st;
+}
+/* Kartografinės užrašų spalvos ir aiškesni krantai – vandenys mėlyni, politiniai pavadinimai juodi, gamtiniai rudi.
+   Seniau išsaugotame žemėlapyje keičiama tik tai, ko nekeitėte patys. */
+function styleFix(st) {
+  if (st.fixS) return st; st.fixS = 1;
+  for (const L of st.layers) {
+    if (L.id === 'seas' && ['#4a6d6a', '#3f6f8c'].includes(L.stroke)) L.stroke = L.fill = '#2f5f8f';
+    if (L.id === 'labels' && ['#3a3327', '#1b1b1b'].includes(L.stroke)) { L.stroke = L.fill = '#111111'; L.name = 'Kraštų ir valstybių pavadinimai'; }
+    if ((L.id === 'land' || L.id === 'gen') && L.stroke === '#5a4630' && L.w <= 1.2) { L.stroke = '#3b2a1a'; L.w = 1.8; }
+    if (L.id === 'water' && L.stroke === '#5f7b76' && L.w <= 1) { L.stroke = '#2f4f55'; L.w = 1.6; }
+  }
   return st;
 }
 /* Pergamento paletė: seniau išsaugotame žemėlapyje pakeičiamos tik tos sluoksnių spalvos, kurių nekeitėte. */
@@ -253,7 +266,7 @@ function load() {
     S.layers.splice(Math.min(L.add, S.layers.length), 0, JSON.parse(JSON.stringify(L)));
     for (const f of INIT.feats) if (f.l === L.id) S.feats.push(Object.assign(JSON.parse(JSON.stringify(f)), { id: S.nid++ }));
   }
-  naturalNorth(S); spreadMarkers(S); applyPatches(S); parchment(S); unlabel(S);
+  naturalNorth(S); spreadMarkers(S); applyPatches(S); parchment(S); unlabel(S); styleFix(S);
   W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id;
 }
 function save() {
@@ -310,6 +323,20 @@ function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; view ==
 const seaCol = () => (S.carto && S.carto.sea) || '#cbd3c1';
 function mix(a, b, t) { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = s => Math.round((x >> s & 255) * (1 - t) + (y >> s & 255) * t); return 'rgb(' + m(16) + ',' + m(8) + ',' + m(0) + ')'; }
 const COAST = { land: 1, gen: 1 };
+/* Aiškios kranto ribos: senųjų žemėlapių „vandens linijos“ – kelios lygiagrečios linijos vandenyje palei krantą.
+   Plačios linijos brėžiamos prieš sausumos užpildą, todėl matoma tik jų pusė vandens pusėje. */
+function coastLines(P) {
+  const sea = seaCol(), ink = '#1f3540', st = (w, c) => { ctx.lineWidth = w; ctx.strokeStyle = c; P ? ctx.stroke(P) : ctx.stroke(); };
+  ctx.save(); ctx.setLineDash([]); ctx.lineJoin = 'round';
+  st(26, mix(sea, ink, 0.12)); st(22, sea); st(16, mix(sea, ink, 0.22)); st(12, sea); st(7, mix(sea, ink, 0.4));
+  ctx.restore();
+}
+function lakeLines(P) {          // ežerų ir vidaus jūrų ribos: tos pačios linijos vandens viduje
+  const L = lay('water'), lf = (L && L.fill) || '#b9cdbf', ink = '#1f3540', st = (w, c) => { ctx.lineWidth = w; ctx.strokeStyle = c; P ? ctx.stroke(P) : ctx.stroke(); };
+  ctx.save(); ctx.setLineDash([]); ctx.lineJoin = 'round'; P ? ctx.clip(P) : ctx.clip();
+  st(16, mix(lf, ink, 0.18)); st(11, lf); st(6, mix(lf, ink, 0.38));
+  ctx.restore();
+}
 const hatchCache = {};
 function fillFor(L) {
   if (L.hatch) {                       // „terra incognita“: įstrižas štrichavimas
@@ -361,7 +388,7 @@ function drawFlat() {
       for (let i = 1; i < p.length; i++) tgt.lineTo(p[i][0] * fs + fox, p[i][1] * fs + foy);
       if (f.t === 'poly') { tgt.closePath(); anyFill = true; }
     }
-    if (anyFill) { if (COAST[L.id] && L.fo > 0) { ctx.save(); ctx.strokeStyle = 'rgba(70,90,85,.2)'; ctx.lineWidth = 7; ctx.stroke(); ctx.lineWidth = 3.5; ctx.stroke(); ctx.restore(); } if (L.fo > 0) ctx.fill(); ctx.stroke(); }
+    if (anyFill) { if (COAST[L.id] && L.fo > 0) coastLines(); if (L.fo > 0) ctx.fill(); if (L.id === 'water' && L.fo > 0) lakeLines(); ctx.stroke(); }
     if (L.dash) ctx.setLineDash(L.dash === true ? [7, 5] : L.dash);
     if (L.id === 'rivers') { ctx.lineCap = 'round'; ctx.lineWidth = L.w + 1.6; ctx.stroke(lines); ctx.lineWidth = L.w * 0.5 + 1.2; ctx.stroke(thin); ctx.strokeStyle = L.fill; ctx.lineWidth = L.w; ctx.stroke(lines); ctx.lineWidth = L.w * 0.5; ctx.stroke(thin); ctx.lineCap = 'butt'; }
     else { ctx.stroke(lines); ctx.lineWidth = L.w * 0.5; ctx.stroke(thin); }
@@ -369,7 +396,7 @@ function drawFlat() {
     if (L.arrows) arrowsFor(m[L.id], L);
     for (const f of later) { const x = f.p[0][0] * fs + fox, y = f.p[0][1] * fs + foy; if (f.t === 'pt' && (x < -60 || y < -60 || x > cw + 60 || y > ch + 60)) continue; drawLabel(f, L, x, y, fs); }
   }
-  drawCarto(); drawSel(); drawDraft(); drawFrame(); scaleBar(kmPerUnit() / fs);
+  drawCarto(); drawSel(); drawDraft(); drawInset(); drawFrame(); scaleBar(kmPerUnit() / fs);
 }
 /* ---------- sutartiniai ženklai (piešiami vektoriais, langelyje nuo -10 iki 10) ---------- */
 const INK = '#3a2a1c', STONE = '#d9d2c3', PAR = '#f3e9cf', ROOF = '#b5553c', GRN = '#c3cf9a', DGRN = '#a3b88a', WAT = '#b7d0d6', WINK = '#4f7f8c', SAND = '#ead9a4';
@@ -486,12 +513,25 @@ const SYM = {
   mesa: ['Plokščiakalnis, kanjonas', c => { pth(c, [[-10, 8], [-7, -4], [7, -4], [10, 8]], true); fst(c, '#d9b48a'); fine(c, () => seg(c, [-8, 1, 8, 1], [-9, 5, 9, 5])); }],
   note: ['Pastaba', c => { seg(c, [-5, 9, -5, -9]); pth(c, [[-5, -9], [8, -7.5], [4.5, -5], [8, -2.5], [-5, -1]], true); fst(c, ROOF); }],
 };
-const SKIN = {};          // rūšis -> piešinių (iš atlaso) variantai
+const SKIN = {};
+/* Standartiniai sutartiniai ženklai: sostinė – žvaigždė, miestai – juodi taškai, kalnai – rudi ^^^ */
+const BRN = '#7a4a24', star = (c, R, r) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; c.lineTo(q * Math.cos(a), q * Math.sin(a)); } c.closePath(); };
+const STD = {
+  capital: c => { star(c, 9, 3.8); c.fillStyle = '#111'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 0.8; c.stroke(); },
+  city: c => { c.beginPath(); c.arc(0, 0, 5, 0, 7); c.fillStyle = '#111'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(); },
+  town: c => { c.beginPath(); c.arc(0, 0, 3.6, 0, 7); c.fillStyle = '#111'; c.fill(); },
+  village: c => { c.beginPath(); c.arc(0, 0, 2.4, 0, 7); c.fillStyle = '#111'; c.fill(); },
+  fortress: c => { c.fillStyle = '#111'; c.fillRect(-4.5, -4.5, 9, 9); },
+  mountain: c => { c.strokeStyle = BRN; c.lineWidth = 1.6; c.lineJoin = 'miter'; c.beginPath(); for (const x of [-7, 0, 7]) { c.moveTo(x - 3.2, 3); c.lineTo(x, -3); c.lineTo(x + 3.2, 3); } c.stroke(); },
+  volcano: c => { c.strokeStyle = '#a3311f'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5, 4); c.lineTo(0, -4); c.lineTo(5, 4); c.stroke(); },
+  hills: c => { c.strokeStyle = BRN; c.lineWidth = 1.4; c.beginPath(); c.arc(-4, 3, 4, Math.PI, 0); c.moveTo(8, 3); c.arc(4, 3, 4, 0, Math.PI, true); c.stroke(); },
+};          // rūšis -> piešinių (iš atlaso) variantai
 function drawSym(c, key, x, y, k, v) {
   const d = SYM[key]; if (!d) return false;
   c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = INK; c.lineWidth = 1.1; c.lineJoin = c.lineCap = 'round'; c.setLineDash([]);
-  const sk = SKIN[key];
-  if (sk && sk.length && !(S && S.carto && S.carto.art === false)) sk[(v || 0) % sk.length](c); else d[1](c, (v || 0) % (d[2] || 1));
+  const sk = SKIN[key], cc = (S && S.carto) || {};
+  if (cc.std && STD[key]) STD[key](c);
+  else if (sk && sk.length && cc.art !== false && !cc.std) sk[(v || 0) % sk.length](c); else d[1](c, (v || 0) % (d[2] || 1));
   c.restore(); return true;
 }
 let curSym = 'town';
@@ -571,7 +611,7 @@ function drawLabel(f, L, x, y, s) {
     if (isSym) drawSym(ctx, f.ic.slice(4), ox, oy, 1.2 * k, f.v != null ? f.v : f.id);
     else if (f.ic) { ctx.font = Math.round(20 * k) + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#000'; ctx.fillText(f.ic, ox, oy); }
     if (f.a && (isSym || f.ic)) ctx.restore();
-    else { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = L.stroke; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (!isSym && !f.ic) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = L.stroke; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
     if (f.n && (k >= 0.95 || f.id === sel || (isSym && PT_RANK[f.ic.slice(4)] === 0))) { ctx.font = '600 12px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(f.n, x, y + 8 + 11 * k); ctx.fillStyle = '#1b2530'; ctx.fillText(f.n, x, y + 8 + 11 * k); }
     return;
   }
@@ -677,10 +717,16 @@ function drawCarto() {
     for (let d = 15; d <= 165; d += 15) { lab(d, 0, d + '° R'); lab(-d, 0, d + '° V'); if (d < 90) { lab(0, d, d + '° Š'); lab(0, -d, d + '° P'); } }
     lab(0, 0, '0°');
   }
-  if (view !== 'globe') { if (c.rose) drawRose(cw - 92, 62); drawLegend(); }
+  if (view !== 'globe') { if (c.rose) drawRose(cw - 92, 62, northAngle()); drawLegend(); }
 }
-function drawRose(x, y) {
-  ctx.save(); ctx.translate(x, y);
+function northAngle() {          // kryptis į šiaurės ašigalį nuo ekrano centro
+  if (view === 'world') return 0;
+  const m = toMap(cw / 2, ch / 2); if (!m) return 0;
+  const ll = lonlat(m[0], m[1]), a = scr(ll2xy(ll[0], Math.min(89.9, ll[1] + 0.5))), b = scr(m);
+  return Math.atan2(a[0] - b[0], -(a[1] - b[1]));
+}
+function drawRose(x, y, ang) {
+  ctx.save(); ctx.translate(x, y); ctx.setLineDash([]); if (ang) ctx.rotate(ang);
   ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4, L = i % 2 ? 13 : 24;
@@ -740,6 +786,36 @@ function drawRegions(L, feats) {
     ctx.fillStyle = st ? '#1b1b1b' : (WAR[f.st] || WAR.occupied)[1]; ctx.fillText(t, cx, cy); ctx.restore();
   }
 }
+let insetCache = null, insetKey = '', insetRect = null;
+function drawInset() {
+  insetRect = null; if (C().inset === false || cw < 640) return;
+  const w = 200, h = 100, x = 22, y = ch - 30 - 44 - h - 14;
+  const key = S.feats.length + ':' + S.ext + ':' + seaCol() + ':' + S.layers.map(l => l.vis ? 1 : 0).join('');
+  if (!insetCache || insetKey !== key) {        // perpiešiama tik pasikeitus duomenims
+    insetKey = key; insetCache = document.createElement('canvas'); insetCache.width = w * 2; insetCache.height = h * 2;
+    const c = insetCache.getContext('2d'); c.scale(2, 2); c.fillStyle = seaCol(); c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e8d6a8'; c.strokeStyle = '#5a4630'; c.lineWidth = 0.6;
+    const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
+    for (const f of S.feats) {
+      if (f.t !== 'poly' || !(f.l === 'land' || f.l === 'gen') || !vis[f.l]) continue;
+      const R = worldRing({ p: f.p.filter((_, i) => i % 3 === 0) }); if (R.length < 3) continue;
+      for (const o of [-360, 0, 360]) { c.beginPath(); R.forEach((q, i) => { const X = (q[0] + o + 180) / 360 * w, Y = (90 - q[1]) / 180 * h; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); c.fill(); c.stroke(); }
+    }
+    if (vis.states) for (const f of S.feats) { if (f.l !== 'states' || f.t !== 'poly') continue; const R = worldRing({ p: f.p.filter((_, i) => i % 2 === 0) }); c.beginPath(); R.forEach((q, i) => { const X = (q[0] + 180) / 360 * w, Y = (90 - q[1]) / 180 * h; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); c.fillStyle = rgba(f.c || STATE_COLS[0], 0.45); c.fill(); }
+  }
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x - 4, y - 18, w + 8, h + 22);
+  ctx.drawImage(insetCache, x, y, w, h); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w, h);
+  ctx.fillStyle = INK; ctx.font = '600 10px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('Apžvalga · visas pasaulis', x, y - 5);
+  // dabartinio vaizdo ribos (ekrano kraštų taškai paverčiami į ilgumą ir platumą)
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 1.6;
+  const pts = []; for (let i = 0; i <= 12; i++) pts.push([cw * i / 12, 0]); for (let i = 0; i <= 12; i++) pts.push([cw, ch * i / 12]); for (let i = 12; i >= 0; i--) pts.push([cw * i / 12, ch]); for (let i = 12; i >= 0; i--) pts.push([0, ch * i / 12]);
+  ctx.beginPath(); let lx = null;
+  for (const [sx, sy] of pts) { const m = toMap(sx, sy); if (!m) { lx = null; continue; } const ll = lonlat(m[0], m[1]), X = x + (ll[0] + 180) / 360 * w, Y = y + (90 - ll[1]) / 180 * h; lx != null && Math.abs(X - lx) < w / 2 ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); lx = X; }
+  ctx.stroke();
+  const mc = toMap(cw / 2, ch / 2); if (mc) { const ll = lonlat(mc[0], mc[1]); ctx.fillStyle = '#d6336c'; ctx.beginPath(); ctx.arc(x + (ll[0] + 180) / 360 * w, y + (90 - ll[1]) / 180 * h, 2.5, 0, 7); ctx.fill(); }
+  ctx.restore(); insetRect = [x, y, w, h];
+}
 let legRect = null;
 function drawLegend() {
   legRect = null;
@@ -795,19 +871,26 @@ function drawFrame() {
   ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x + w / 2 + 1.5, y + h / 2 + 1);
   try { ctx.letterSpacing = '0px'; } catch (e) {}
 }
-function uiCarto() { const c = C(); $('cSea').value = seaCol(); $('cTitle').value = c.title || ''; $('cArt').checked = c.art !== false; $('cFrame').checked = c.frame !== false; $('cSeason').value = c.season || ''; $('cGrat').checked = c.grat; $('cHex').checked = c.hex; $('cLeg').checked = c.leg; $('cRose').checked = c.rose; }
+function uiCarto() { const c = C(); $('cSea').value = seaCol(); $('cTitle').value = c.title || ''; $('cSym').value = c.std ? 'std' : c.art === false ? 'line' : 'art'; $('cInset').checked = c.inset !== false; $('cFrame').checked = c.frame !== false; $('cSeason').value = c.season || ''; $('cGrat').checked = c.grat; $('cHex').checked = c.hex; $('cLeg').checked = c.leg; $('cRose').checked = c.rose; }
+const PROJ = { world: 'Lygiakraštė (plate carrée) projekcija · plotai ir formos iškraipomi tolstant nuo pusiaujo, ašigaliai ištempti į linijas',
+  flat: 'Azimutinė vienodų atstumų projekcija nuo lapo centro · atstumai nuo centro tikslūs, iškraipymas didėja tolstant nuo jo',
+  globe: 'Ortografinė projekcija (gaublys) · formos tikslios centre, kraštuose suspaustos' };
 function scaleBar(kmPerPx) {
   const target = kmPerPx * 130, pow = Math.pow(10, Math.floor(Math.log10(target)));
   const km = [1, 2, 5, 10].map(m => m * pow).filter(v => v <= target).pop(), px = km / kmPerPx;
+  const n = kmPerPx * 1e5 / (2.54 / 96), ratio = '1 : ' + (Math.round(n / Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1))) * Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1))).toLocaleString('lt-LT');
   const x = 28, y = ch - 30;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x - 6, y - 20, px + 12, 30);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setLineDash([]);
+  ctx.font = '600 11px system-ui,sans-serif'; const rw = ctx.measureText(ratio).width;
+  ctx.font = '10px system-ui,sans-serif'; const pj = PROJ[view] || '', pw = Math.min(cw * 0.55, ctx.measureText(pj).width);
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x - 6, y - 34, Math.max(px + rw + 30, pw + 12), 44);
   ctx.strokeStyle = '#17212b'; ctx.lineWidth = 1.5; ctx.beginPath();
-  ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px, y); ctx.lineTo(x + px, y - 5); ctx.stroke();
-  ctx.fillStyle = '#17212b'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText(km.toLocaleString('lt-LT') + ' km', x + 4, y - 6);
-  const n = kmPerPx * 1e5 / (2.54 / 96);
-  $('sscale').textContent = '≈ 1 : ' + (n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' mln.' : Math.round(n / 1000) + ' tūkst.');
+  ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px, y); ctx.lineTo(x + px, y - 5); ctx.moveTo(x + px / 2, y); ctx.lineTo(x + px / 2, y - 3); ctx.stroke();
+  ctx.fillStyle = '#17212b'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '11px system-ui,sans-serif'; ctx.fillText('0', x - 3, y - 7); ctx.fillText(km.toLocaleString('lt-LT') + ' km', x + px - 8, y - 7);
+  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillText(ratio, x + px + 14, y);
+  ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = '#3a4650'; ctx.fillText(pj, x, y - 22, pw);
+  $('sscale').textContent = '≈ ' + ratio;
 }
 
 function drawGlobe() {
@@ -856,7 +939,7 @@ function drawGlobe() {
         for (const v of q) { if (v[2] > 0) { pen ? lines.lineTo(gcx + v[0] * gR, gcy - v[1] * gR) : lines.moveTo(gcx + v[0] * gR, gcy - v[1] * gR); pen = true; } else pen = false; }
       }
     }
-    if (any) { if (COAST[L.id] && L.fo > 0) { ctx.save(); ctx.strokeStyle = 'rgba(70,90,85,.2)'; ctx.lineWidth = 7; ctx.stroke(polys); ctx.lineWidth = 3.5; ctx.stroke(polys); ctx.restore(); } if (L.fo > 0) ctx.fill(polys); ctx.stroke(polys); }
+    if (any) { if (COAST[L.id] && L.fo > 0) coastLines(polys); if (L.fo > 0) ctx.fill(polys); if (L.id === 'water' && L.fo > 0) lakeLines(polys); ctx.stroke(polys); }
     if (L.dash) ctx.setLineDash(L.dash === true ? [7, 5] : L.dash);
     if (L.id === 'rivers') { ctx.lineCap = 'round'; ctx.lineWidth = L.w + 1.6; ctx.stroke(lines0); ctx.lineWidth = L.w * 0.5 + 1.2; ctx.stroke(thin); ctx.strokeStyle = L.fill; ctx.lineWidth = L.w; ctx.stroke(lines0); ctx.lineWidth = L.w * 0.5; ctx.stroke(thin); ctx.lineCap = 'butt'; }
     else { ctx.stroke(lines0); ctx.lineWidth = L.w * 0.5; ctx.stroke(thin); }
@@ -867,7 +950,7 @@ function drawGlobe() {
   drawCarto(); drawSel(); drawDraft();
   ctx.restore();
   ctx.beginPath(); ctx.arc(gcx, gcy, gR, 0, 7); ctx.strokeStyle = '#5d7888'; ctx.lineWidth = 1.5; ctx.stroke();
-  drawLegend(); drawFrame(); scaleBar(RKM / gR);
+  if (C().rose) drawRose(cw - 92, 62, northAngle()); drawInset(); drawLegend(); drawFrame(); scaleBar(RKM / gR);
 }
 
 /* ---------- pasaulio vaizdas: lygiakraštė projekcija (ilguma horizontaliai, platuma vertikaliai) ---------- */
@@ -911,7 +994,7 @@ function drawWorld() {
         }
       }
     }
-    if (any) { if (COAST[L.id] && L.fo > 0) { ctx.save(); ctx.strokeStyle = 'rgba(70,90,85,.2)'; ctx.lineWidth = 7; ctx.stroke(polys); ctx.lineWidth = 3.5; ctx.stroke(polys); ctx.restore(); } if (L.fo > 0) ctx.fill(polys); ctx.stroke(polys); }
+    if (any) { if (COAST[L.id] && L.fo > 0) coastLines(polys); if (L.fo > 0) ctx.fill(polys); if (L.id === 'water' && L.fo > 0) lakeLines(polys); ctx.stroke(polys); }
     if (L.dash) ctx.setLineDash(L.dash === true ? [7, 5] : L.dash);
     if (L.id === 'rivers') { ctx.lineCap = 'round'; ctx.lineWidth = L.w + 1.6; ctx.stroke(lines); ctx.lineWidth = L.w * 0.5 + 1.2; ctx.stroke(thin); ctx.strokeStyle = L.fill; ctx.lineWidth = L.w; ctx.stroke(lines); ctx.lineWidth = L.w * 0.5; ctx.stroke(thin); ctx.lineCap = 'butt'; }
     else { ctx.stroke(lines); ctx.lineWidth = L.w * 0.5; ctx.stroke(thin); }
@@ -925,7 +1008,7 @@ function drawWorld() {
   if (C().grat) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = '#9db0be'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (let lo = -180; lo <= 180; lo += 30) ctx.fillText(lo === 0 ? '0°' : Math.abs(lo) + (lo > 0 ? '° R' : '° V'), X(lo), y0 + hh + 4);
     ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(40,70,90,.85)'; for (let la = -60; la <= 60; la += 30) ctx.fillText(la === 0 ? '0°' : Math.abs(la) + (la > 0 ? '° Š' : '° P'), Math.max(x0, 20) + 4, Y(la) - 2); }
-  if (C().rose) drawRose(cw - 92, 62); drawLegend(); drawFrame(); scaleBar(RKM / (wpx * 57.29578));
+  if (C().rose) drawRose(cw - 92, 62); drawInset(); drawLegend(); drawFrame(); scaleBar(RKM / (wpx * 57.29578));
 }
 
 /* ---------- taikymas pelės ---------- */
@@ -988,6 +1071,13 @@ function hitVertex(f, x, y) {
 let drag = null;
 cv.addEventListener('pointerdown', e => {
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (insetRect && e.button === 0 && sx >= insetRect[0] && sx <= insetRect[0] + insetRect[2] && sy >= insetRect[1] && sy <= insetRect[1] + insetRect[3]) {
+    const lo = (sx - insetRect[0]) / insetRect[2] * 360 - 180, la = 90 - (sy - insetRect[1]) / insetRect[3] * 180;
+    if (view === 'world') { wcx = cw / 2 - lo * wpx; wcy = ch / 2 + la * wpx; }
+    else if (view === 'globe') { glam = lo * Math.PI / 180; gphi = Math.max(-1.55, Math.min(1.55, la * Math.PI / 180)); }
+    else { const q = ll2xy(lo, la); fox = cw / 2 - q[0] * fs; foy = ch / 2 - q[1] * fs; }
+    drag = null; draw(); return;
+  }
   if (legRect && e.button === 0 && sx >= legRect[0] && sx <= legRect[0] + legRect[2] && sy >= legRect[1] && sy <= legRect[1] + legRect[3]) { C().legMin = !C().legMin; drag = null; changed(); return; }
   cv.setPointerCapture(e.pointerId);
   drag = { sx, sy, lx: sx, ly: sy, moved: false, mode: 'pan' };
@@ -1672,7 +1762,8 @@ for (const [id, k] of [['cGrat', 'grat'], ['cHex', 'hex'], ['cLeg', 'leg'], ['cR
 $('cTitle').oninput = e => { C().title = e.target.value; changed(); };
 $('cSea').oninput = e => { C().sea = e.target.value; changed(); };
 $('cFrame').onchange = e => { C().frame = e.target.checked; changed(); };
-$('cArt').onchange = e => { C().art = e.target.checked; uiPal(); changed(); };
+$('cSym').onchange = e => { const v = e.target.value; C().art = v === 'art'; C().std = v === 'std'; uiPal(); changed(); };
+$('cInset').onchange = e => { C().inset = e.target.checked; changed(); };
 $('cSeason').onchange = e => { C().season = e.target.value; uiPal(); changed(); };
 $('bPng').onclick = () => {
   const was = sel; sel = null; view === 'flat' ? drawFlat() : view === 'world' ? drawWorld() : drawGlobe();          // be žymėjimo rėmelių

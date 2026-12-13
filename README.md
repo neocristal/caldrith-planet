@@ -141,6 +141,22 @@ Slankiklis „Klimatas“ (−20 %…+20 %) pastumia juostas į šaltesnę arba 
 - „Terra incognita“ – štrichuotas neištirtų plotų sluoksnis.
 - **Kelionės trukmė**: matuojant maršrutas skaidomas kas ~20 km ir kiekvienoje vietoje nustatoma danga (kelias, lyguma, kalvos, miškas, dykuma, kalnai, ledynai, pelkė, jūra). Greičiai km per dieną (pėsčiomis / raitomis): keliu 30/50, lygumomis 25/40, kalvomis 20/30, mišku 18/24, dykuma 15/22, kalnais 12/14, ledynais 10/10, pelkėmis 8/8, jūra laivu 120.
 
+### Atitiktis kartografijos reikalavimams
+
+| Reikalavimas | Kaip įgyvendinta |
+|---|---|
+| Mastelis | Liniuotė kilometrais ir skaitinis santykis (pvz. 1 : 24 000 000) žemėlapyje, taip pat ir PNG paveiksle |
+| Legenda | Automatinė, iš panaudotų ženklų ir sluoksnių; susiskleidžia |
+| Koordinačių sistema | Ilguma ir platuma: laipsnių tinklelis su skaičiais, žymeklio koordinatės apačioje; šešiakampių tinklelis |
+| Krypties rodyklė | Kompaso rožė, pasukta į tikrąją šiaurę (plokščiame ir gaublio vaizde šiaurė ne visada į viršų) |
+| Projekcija | Užrašas apačioje: projekcijos pavadinimas ir kaip ji iškraipo |
+| Pavadinimas | Kartušas viršuje |
+| Užrašų spalvos | Vandenys – mėlyni, kraštai ir valstybės – juodi, gamtiniai objektai – rudi (atskiras sluoksnis „Gamtiniai pavadinimai“) |
+| Ženklai | Galima rinktis: spalvoti piešiniai, viduramžių linijiniai arba **standartiniai sutartiniai** (sostinė – žvaigždė, miestai – juodi taškai, kalnai – rudi ^^^) |
+| Įklija | „Apžvalga · visas pasaulis“ – mažas viso pasaulio žemėlapis su dabartinio vaizdo rėmu; spustelėjus nuvažiuojama į tą vietą |
+| Krantai | Tamsi kranto linija ir kelios „vandens linijos“ palei jūrų, vandenynų ir ežerų krantus |
+| Paprastumas, hierarchija | Sluoksnius galima slėpti; nutolinus smulkūs ženklai dingsta pirmi, sostinė lieka |
+
 ## Vietos patikra (niekas neužlipa ant kito)
 
 Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir jūra, upės, keliai ir takai, kiti ženklai.
