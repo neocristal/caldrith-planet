@@ -2,6 +2,11 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.3.2] – 2026-12-13
+
+### Pakeista
+- Gamtos ir jūros ženklai turi tikrąjį dydį kilometrais, vienodą nepriklausomai nuo priartinimo dedant (teptukas, žymeklis, generatorius); teptuko tarpai skaičiuojami pagal ženklo dydį; laukas „Dydis, km“; jau sudėti ženklai vieną kartą suvienodinami.
+
 ## [1.3.1] – 2026-12-13
 
 ### Pakeista
