@@ -73,6 +73,8 @@ Visuose trijuose vaizduose galima redaguoti. Paskutinis pasirinktas vaizdas pris
 
 **Ikonų trynimas**: pažymėkite ikoną ir spauskite prie jos atsiradusį „🗑 Ištrinti“ arba Delete. Kelias – Shift + spustelėjimas, plotą – Ctrl (⌘) + tempimas.
 
+**Dangus**: gaublio vaizde – du mėnuliai, besisukantys priešingomis kryptimis (vienas arčiau, kitas toliau), ir saulė su diena, naktimi ir prieblanda; viską galima įjungti ir išjungti, keisti greitį (skiltis „Dangus (gaublys)“).
+
 **Gaublys**: metus gaublį jis sukasi toliau ir lėtėja iki lėto sukimosi; spustelėjus – sustoja.
 
 **Ikonų sukimas**: du kartus spustelėjus ikoną atsiranda sukimo žiedas – ↺ pasuka prieš laikrodžio rodyklę, ↻ pagal ją (po 15°, su Shift po 5°), rožinę rankenėlę galima tempti laisvai; tą patį daro klavišai `[` ir `]` bei laukas „Posūkis°“ skydelyje. Dar kartą du kartus spustelėjus – sukimo režimas baigiamas.

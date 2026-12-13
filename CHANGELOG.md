@@ -2,6 +2,13 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.7.0] – 2026-12-13
+
+### Pridėta
+- **Dangus gaublio vaizde**: du mėnuliai – Mėnulis I arčiau (≈1,4 planetos spindulio, apsisuka per 22 s, prieš laikrodžio rodyklę), Mėnulis II toliau (≈2 spinduliai, 50 s, priešinga kryptimi), pakreiptos orbitos, mėnuliai pasislepia už planetos ir apšviesti iš saulės pusės.
+- **Saulė**: toli esanti saulė, diena ir naktis ant gaublio su prieblandos juosta; para – 40 s; saulės aukštis pagal metų laiką.
+- Skiltis „Dangus (gaublys)“: įjungti / išjungti mėnulius, orbitas, saulę, judėjimą; greitis ×0,2–×6.
+
 ## [1.6.0] – 2026-12-13
 
 ### Pridėta
