@@ -54,6 +54,7 @@ footer b{color:var(--text);font-weight:500}
 #cityPills.on{display:flex}
 .pill{border-radius:999px;padding:6px 14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
 .pill.go{background:var(--accent);color:#1b1407;border-color:var(--accent)}
+.pill.del{background:#fff0f0;color:#9b1c1c;border-color:#e3a0a0}
 .pill.info{background:#fffaf0;color:#2b2015;border-color:#c9b48a}
 #cityView{position:fixed;inset:0;z-index:12;background:#1a140e;display:none;grid-template-rows:auto 1fr;grid-template-columns:1fr 320px}
 #cityView.on{display:grid}
@@ -117,7 +118,7 @@ footer b{color:var(--text);font-weight:500}
   <canvas id="cv"></canvas>
   <button id="hintBtn" aria-label="Rodyti patarimus" title="Patarimai" aria-expanded="false">?</button>
   <div id="hint" role="status"></div>
-  <div id="cityPills"><button class="pill go" id="cpGo">Eiti į miestą</button><button class="pill info" id="cpInfo">Aprašyti miestą</button></div>
+  <div id="cityPills"><button class="pill go" id="cpGo">Eiti į miestą</button><button class="pill info" id="cpInfo">Aprašyti miestą</button><button class="pill del" id="cpDel" title="Ištrinti (Delete)">🗑 Ištrinti</button></div>
   <div id="zoomb"><button id="zin" aria-label="Priartinti">+</button><button id="zout" aria-label="Nutolinti">−</button><button id="zfit" aria-label="Rodyti viską" title="Rodyti viską">⤢</button></div>
 </div>
 <aside>
@@ -635,7 +636,9 @@ function cityRec(f) {
 function stateAt(p) { for (const g of S.feats) if (g.l === 'states' && g.t === 'poly' && g.n) { let c = false; const q = g.p; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > p[1]) !== (q[j][1] > p[1]) && p[0] < (q[j][0] - q[i][0]) * (p[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; if (c) return g.n; } return ''; }
 function updatePills() {
   const box = $('cityPills'), f = sel && feat(sel);
-  if (!f || !isCity(f) || tool !== 'sel' || rotSel === f.id) { box.classList.remove('on'); return; }
+  if (!f || f.t !== 'pt' || tool !== 'sel' || rotSel === f.id || (drag && drag.mode === 'box')) { box.classList.remove('on'); return; }
+  const city = isCity(f) && SELS.size <= 1; $('cpGo').style.display = $('cpInfo').style.display = city ? '' : 'none';
+  $('cpDel').textContent = SELS.size > 1 ? '🗑 Ištrinti (' + SELS.size + ')' : '🗑 Ištrinti';
   const q = scr(f.p[0]), k = ptK(f, q[3]);
   if (!q[2] || !k || q[0] < 0 || q[1] < 0 || q[0] > cw || q[1] > ch) { box.classList.remove('on'); return; }
   box.style.left = q[0] + 'px'; box.style.top = (q[1] + 14 + 16 * k) + 'px'; box.classList.add('on');
@@ -1078,10 +1081,12 @@ function strokeScr(pts, close) {
   for (let i = 0; i < n + (close ? 1 : 0); i++) { const q = scr(pts[i % n]); if (q[2]) { pen && Math.abs(q[0] - lx) < jump ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; lx = q[0]; } else pen = false; }
   ctx.stroke();
 }
-let rotSel = null, rotUI = null;
+let rotSel = null, rotUI = null; const SELS = new Set(); let boxR = null;
 const normA = a => ((Math.round(a) % 360) + 360) % 360;
 function drawSel() {
   rotUI = null;
+  if (boxR) { ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#d6336c'; ctx.fillStyle = 'rgba(214,51,108,.08)'; ctx.lineWidth = 1.5; const x = Math.min(boxR[0], boxR[2]), y = Math.min(boxR[1], boxR[3]), w = Math.abs(boxR[2] - boxR[0]), h = Math.abs(boxR[3] - boxR[1]); ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); ctx.restore(); }
+  if (SELS.size > 1) { ctx.save(); ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); for (const id of SELS) { const g = feat(id); if (!g || g.t !== 'pt' && g.t !== 'text') continue; const b = hitBox(g); if (b) ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); } ctx.restore(); }
   const f = sel && feat(sel); if (!f) return;
   ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2; ctx.setLineDash([]);
   if (f.t === 'text' || f.t === 'pt') {
@@ -1510,8 +1515,25 @@ function hitVertex(f, x, y) {
 }
 
 let drag = null;
+/* Gaublio inercija: metus gaublį jis sukasi toliau ir palaipsniui lėtėja iki lėto pastovaus sukimosi; paspaudus – sustoja. */
+const SPIN = { vx: 0, vy: 0, on: false, raf: 0, hist: [] };
+function spinStop() { SPIN.on = false; SPIN.vx = SPIN.vy = 0; if (SPIN.raf) cancelAnimationFrame(SPIN.raf); SPIN.raf = 0; }
+function spinStart(vx, vy) {
+  spinStop(); if (Math.abs(vx) < 0.0004 && Math.abs(vy) < 0.0004) return;
+  const idle = 0.0016 * Math.sign(vx || 1); SPIN.vx = vx; SPIN.vy = vy; SPIN.on = true; let last = performance.now();
+  const step = now => {
+    if (!SPIN.on || view !== 'globe') { SPIN.raf = 0; return; }
+    const dt = Math.min(50, now - last) / 16.7; last = now;
+    glam += SPIN.vx * dt; gphi = Math.max(-1.55, Math.min(1.55, gphi + SPIN.vy * dt));
+    const f = Math.pow(0.965, dt); SPIN.vx = idle + (SPIN.vx - idle) * f; SPIN.vy *= f;      // lėtėja iki lėto sukimosi
+    draw(); SPIN.raf = requestAnimationFrame(step);
+  };
+  SPIN.raf = requestAnimationFrame(step);
+}
 cv.addEventListener('pointerdown', e => {
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (view === 'globe' && SPIN.on) { spinStop(); SPIN.caught = true; }        // pagautas – sustoja
+  SPIN.hist = [];
   if (insetRect && e.button === 0 && sx >= insetRect[0] && sx <= insetRect[0] + insetRect[2] && sy >= insetRect[1] && sy <= insetRect[1] + insetRect[3]) {
     const lo = (sx - insetRect[0]) / insetRect[2] * 360 - 180, la = 90 - (sy - insetRect[1]) / insetRect[3] * 180;
     if (view === 'world') { wcx = cw / 2 - lo * wpx; wcy = ch / 2 + la * wpx; }
@@ -1524,6 +1546,8 @@ cv.addEventListener('pointerdown', e => {
   drag = { sx, sy, lx: sx, ly: sy, moved: false, mode: 'pan' };
   if (tool === 'brush' && e.button === 0) { drag.mode = 'brush'; drag.path = [[sx, sy]]; return; }
   if (tool !== 'sel' || e.button !== 0) return;
+  if (e.ctrlKey || e.metaKey) { drag.mode = 'box'; boxR = [sx, sy, sx, sy]; return; }
+  drag.shift = e.shiftKey;
   if (rotUI && sel === rotUI.id && feat(sel)) {
     const f0 = feat(sel), hit = (p, r) => Math.hypot(sx - p[0], sy - p[1]) <= r, st = e.shiftKey ? 5 : 15;
     if (hit(rotUI.ccw, 14) || hit(rotUI.cw, 14)) { snap(); f0.a = normA((f0.a || 0) + (hit(rotUI.cw, 14) ? st : -st)); drag = null; uiProps(); changed(); return; }
@@ -1544,10 +1568,11 @@ cv.addEventListener('pointermove', e => {
   if (drag) {
     const dx = sx - drag.lx, dy = sy - drag.ly;
     if (Math.hypot(sx - drag.sx, sy - drag.sy) > 4) drag.moved = true;
-    if (drag.mode === 'brush') { const l = drag.path[drag.path.length - 1]; if (Math.hypot(sx - l[0], sy - l[1]) > 3) drag.path.push([sx, sy]); }
+    if (drag.mode === 'box') { boxR[2] = sx; boxR[3] = sy; }
+    else if (drag.mode === 'brush') { const l = drag.path[drag.path.length - 1]; if (Math.hypot(sx - l[0], sy - l[1]) > 3) drag.path.push([sx, sy]); }
     else if (drag.moved) {
       if (drag.mode === 'pan') {
-        if (view === 'globe') { glam -= dx / gR; gphi = Math.max(-1.55, Math.min(1.55, gphi + dy / gR)); } else if (view === 'world') { wcx += dx; wcy += dy; } else { fox += dx; foy += dy; }
+        if (view === 'globe') { glam -= dx / gR; gphi = Math.max(-1.55, Math.min(1.55, gphi + dy / gR)); SPIN.hist.push([performance.now(), -dx / gR, dy / gR]); if (SPIN.hist.length > 6) SPIN.hist.shift(); } else if (view === 'world') { wcx += dx; wcy += dy; } else { fox += dx; foy += dy; }
       } else {
         const f = feat(sel), m = toMap(sx, sy); if (!drag.snapped) { snap(); drag.snapped = true; }
         if (drag.mode === 'rotate') { let a = Math.atan2(sx - rotUI.cx, -(sy - rotUI.cy)) * 180 / Math.PI; if (!e.shiftKey) a = Math.round(a / 5) * 5; f.a = normA(a); }
@@ -1563,7 +1588,23 @@ cv.addEventListener('pointermove', e => {
 });
 cv.addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!d) return;
+  if (view === 'globe' && d.mode === 'pan' && d.moved) {          // metimas: greitis iš paskutinių judesių
+    const now = performance.now(), H2 = SPIN.hist.filter(h => now - h[0] < 120);
+    if (H2.length) { const t = Math.max(16, now - H2[0][0]), vx = H2.reduce((a, h) => a + h[1], 0) / t * 16.7, vy = H2.reduce((a, h) => a + h[2], 0) / t * 16.7; spinStart(vx, vy); }
+    SPIN.caught = false; return;
+  }
+  if (SPIN.caught) { SPIN.caught = false; if (!d.moved) return; }
   if (d.mode === 'brush') { brushDone(d.path); return; }
+  if (d.mode === 'box') {
+    if (Math.hypot(boxR[2] - boxR[0], boxR[3] - boxR[1]) < 4) { boxR = null; return; }
+    const x0 = Math.min(boxR[0], boxR[2]), x1 = Math.max(boxR[0], boxR[2]), y0 = Math.min(boxR[1], boxR[3]), y1 = Math.max(boxR[1], boxR[3]); boxR = null;
+    const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis && !L.lock);
+    if (!e.shiftKey) SELS.clear();
+    for (const f of S.feats) { if (f.t !== 'pt' || !vis[f.l]) continue; const q = scr(f.p[0]); if (!q[2] || q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) continue; SELS.add(f.id); }
+    sel = SELS.size ? [...SELS][0] : null; selV = -1; rotSel = null; uiProps(); draw();
+    if (SELS.size) { $('hint').textContent = 'Pažymėta: ' + SELS.size + '. Delete arba „🗑 Ištrinti“ – ištrinti visus.'; flashHint(5000); }
+    return;
+  }
   if (d.mode !== 'pan' && d.snapped) { const f = feat(sel); f.p = f.p.map(p => [Math.round(p[0]), Math.round(p[1])]); uiProps(); changed(); return; }
   if (d.moved || e.button !== 0) return;
   const m = toMap(d.sx, d.sy);
@@ -1593,7 +1634,10 @@ cv.addEventListener('pointerup', e => {
     const i = $('pName'); if (i && tool !== 'pt') { i.focus(); i.select(); }
     return;
   }
-  const f = pick(d.sx, d.sy); sel = f ? f.id : null; selV = -1; if (sel !== rotSel) rotSel = null; uiProps(); draw();
+  const f = pick(d.sx, d.sy);
+  if (d.shift && f) { if (!SELS.size && sel && sel !== f.id) SELS.add(sel); SELS.has(f.id) ? SELS.delete(f.id) : SELS.add(f.id); sel = SELS.size ? (SELS.has(f.id) ? f.id : [...SELS][0]) : null; }
+  else { SELS.clear(); sel = f ? f.id : null; if (sel) SELS.add(sel); }
+  selV = -1; if (sel !== rotSel) rotSel = null; uiProps(); draw();
 });
 cv.addEventListener('dblclick', e => {
   if (draft) { draft.p.pop(); finishDraft(); return; }
@@ -2022,8 +2066,9 @@ function finishDraft() {
   hint(); draw();
 }
 function delSel() {
+  if (SELS.size > 1) { snap(); const n = SELS.size; S.feats = S.feats.filter(g => !SELS.has(g.id)); SELS.clear(); sel = null; selV = -1; uiProps(); changed(); $('hint').textContent = 'Ištrinta objektų: ' + n + '. Ctrl+Z – grąžinti.'; flashHint(4000); return; }
   const f = sel && feat(sel); if (!f) return;
-  snap();
+  snap(); SELS.clear();
   if (selV >= 0 && f.p.length > (f.t === 'poly' ? 3 : 2)) { f.p.splice(selV, 1); selV = -1; delete f._b; }
   else { S.feats = S.feats.filter(g => g !== f); sel = null; selV = -1; }
   uiProps(); changed();
@@ -2035,7 +2080,7 @@ window.addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); undo(redoSt, undoSt); }
   else if (k === 'enter') finishDraft();
   else if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && sel && feat(sel) && feat(sel).t === 'pt') { e.preventDefault(); snap(); const f = feat(sel); f.a = normA((f.a || 0) + (e.code === 'BracketRight' ? 1 : -1) * (e.shiftKey ? 5 : 15)); uiProps(); changed(); }
-  else if (k === 'escape') { if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
+  else if (k === 'escape') { if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
   else if (k === 'backspace' && draft) { e.preventDefault(); draft.p.pop(); draw(); }
   else if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel(); }
   else if ({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k] && !e.ctrlKey && !e.metaKey) setTool({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k]);
@@ -2053,14 +2098,15 @@ function setTool(t) {
 function hint() {
   const L = lay(actLay), ln = L ? '„' + L.name + '“' : '';
   const g = view === 'globe';
-  $('hint').textContent = tool === 'sel' && g ? 'Gaublys: tempkite tuščioje vietoje – sukasi. Spustelėkite objektą ir tampykite jo taškus; dukart spustelėkite kraštinę – naujas taškas. Naujas žemes pieškite įrankiu „Teritorija“.'
-    : tool === 'sel' ? 'Spustelėkite objektą. Tempkite baltus taškus; dukart spustelėkite kraštinę – naujas taškas; Delete – šalinti. Shift + tempimas perkelia visą objektą. Brūkšninis rėmas – originalus lapas; piešti galima ir už jo, visame planetos apskritime.'
+  $('hint').textContent = tool === 'sel' && g ? 'Gaublys: tempkite ir paleiskite – sukasi toliau ir lėtėja; spustelėkite – sustoja. Spustelėkite objektą ir tampykite jo taškus; dukart spustelėkite kraštinę – naujas taškas. Naujas žemes pieškite įrankiu „Teritorija“.'
+    : tool === 'sel' ? 'Spustelėkite ikoną ir spauskite „🗑 Ištrinti“ arba Delete. Shift + spustelėjimas – pažymėti kelias, Ctrl (⌘) + tempimas – pažymėti plotą. Tempkite baltus taškus; dukart spustelėkite kraštinę – naujas taškas; Delete – šalinti. Shift + tempimas perkelia visą objektą. Brūkšninis rėmas – originalus lapas; piešti galima ir už jo, visame planetos apskritime.'
     : tool === 'brush' ? (curSym === 'river' ? 'Upė: tempkite nuo ištakų iki žiočių – vaga išsivingiuos pati, o nuo šalia esančių kalnų, kalvų, miškų ir pelkių atsiras intakai.' : curSym === 'road' || curSym === 'trail' ? SYM[curSym][0] + ': tempkite nuo vienos vietos iki kitos. Galai prilimpa prie gyvenviečių ir prie jau nutiestų kelių (susidaro sankryža), o kertant upę atsiranda ' + (curSym === 'road' ? 'tiltas.' : 'brasta.') : LINEK[curSym] ? SYM[curSym][0] + ': tempkite liniją' + (curSym === 'searoute' ? ' – galai prilimpa prie uostų ir švyturių.' : '.') : 'Teptukas (' + SYM[curSym][0] + '): tempkite per žemėlapį – ženklai išsibarstys, kur tankiau, kur rečiau. Plotį ir tankį keiskite dešinėje.') + ' Žemėlapį stumkite dešiniu pelės klavišu.'
     : tool === 'meas' ? (measured ? 'Išmatuota: ' + kmTxt(measured) + '. ' + measInfo + ' ' : '') + 'Matavimas: spustelėkite taškus, atstumas rodomas prie žymeklio. Enter arba dvigubas spustelėjimas – baigti.'
     : tool === 'poly' || tool === 'line' ? `Dėkite taškus į sluoksnį ${ln}. Enter arba dvigubas spustelėjimas – baigti, Esc – atšaukti.`
     : `Spustelėkite vietą žemėlapyje – atsiras ${tool === 'text' ? 'užrašas' : 'žymeklis'} sluoksnyje ${ln}.`;
 }
 function setView(v) {
+  spinStop();
   view = v; draft = null; try { localStorage.setItem(KEY + '_view', v); } catch (e) {}
   $('vFlat').classList.toggle('on', v === 'flat'); $('vGlobe').classList.toggle('on', v === 'globe'); $('vWorld').classList.toggle('on', v === 'world');
   hint(); draw();
@@ -2090,6 +2136,7 @@ function uiActive() { const L = lay(actLay); if (L) { $('lop').value = L.fo; $('
 function uiProps() {
   uiPal();
   const f = sel && feat(sel), box = $('props');
+  if (SELS.size > 1) { box.innerHTML = '<div class="small">Pažymėta objektų: <b>' + SELS.size + '</b></div><div class="row"><button id="pDelAll">🗑 Ištrinti visus</button><button id="pUnsel">Atžymėti</button></div><p class="small" style="margin:6px 0 0">Shift + spustelėjimas – pridėti ar nuimti, Ctrl (⌘) + tempimas – pažymėti plotą.</p>'; $('pDelAll').onclick = delSel; $('pUnsel').onclick = () => { SELS.clear(); sel = null; uiProps(); draw(); }; return; }
   if (!f) { box.innerHTML = '<p class="small" style="margin:0">Nieko nepažymėta. Spustelėkite objektą žemėlapyje.</p>'; return; }
   const kinds = { poly: 'Teritorija', line: 'Linija', text: 'Užrašas', pt: 'Žymeklis' };
   let h = `<div class="small">${kinds[f.t]}${f.t === 'poly' || f.t === 'line' ? ' · ' + f.p.length + ' tašk.' : ''}</div>
@@ -2339,6 +2386,7 @@ $('cuGo').onclick = () => {
 $('cuDel').onclick = () => { const n = S.feats.filter(f => f.g === 'autocur').length; if (!n) return; snap(); S.feats = S.feats.filter(f => f.g !== 'autocur'); changed(); $('cuMsg').textContent = 'Pašalinta srovių: ' + n + '.'; };
 $('cuW').onclick = () => { curTemp = 'warm'; curSym = 'current'; setTool('brush'); $('hint').textContent = 'Šilta srovė: tempkite ta kryptimi, kuria ji teka.'; flashHint(6000); };
 $('cuC').onclick = () => { curTemp = 'cold'; curSym = 'current'; setTool('brush'); $('hint').textContent = 'Šalta srovė: tempkite ta kryptimi, kuria ji teka.'; flashHint(6000); };
+$('cpDel').onclick = () => delSel();
 $('cpGo').onclick = () => { const f = feat(sel); if (f) openCityView(f); };
 $('cpInfo').onclick = () => { const f = feat(sel); if (f) openCityDlg(f); };
 $('cvBack').onclick = () => { $('cityView').classList.remove('on'); draw(); };

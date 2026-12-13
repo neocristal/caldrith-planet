@@ -2,6 +2,12 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.6.0] – 2026-12-13
+
+### Pridėta
+- **Ikonų trynimas žemėlapyje**: pažymėjus ikoną prie jos atsiranda mygtukas „🗑 Ištrinti“; Shift + spustelėjimas – pažymėti kelias, Ctrl (⌘) + tempimas – pažymėti visas ikonas stačiakampyje (žemėlapio užrašai nežymimi); Delete ištrina visas pažymėtas; Ctrl+Z grąžina.
+- **Gaublio sukimas su inercija**: metus gaublį jis sukasi toliau, lėtėja iki lėto pastovaus sukimosi; spustelėjus – sustoja.
+
 ## [1.5.0] – 2026-12-13
 
 ### Pridėta

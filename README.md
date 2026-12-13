@@ -71,6 +71,10 @@ Visuose trijuose vaizduose galima redaguoti. Paskutinis pasirinktas vaizdas pris
 | Teptukas | B | Tempiant išbarsto ženklus arba nutiesia upę, kelią, taką, sieną, srovę, vėją, požeminę upę. Žemėlapį stumti – dešiniu pelės klavišu. |
 | Matuoti | R | Atstumas planetos paviršiumi ir kelionės trukmė pagal reljefą. |
 
+**Ikonų trynimas**: pažymėkite ikoną ir spauskite prie jos atsiradusį „🗑 Ištrinti“ arba Delete. Kelias – Shift + spustelėjimas, plotą – Ctrl (⌘) + tempimas.
+
+**Gaublys**: metus gaublį jis sukasi toliau ir lėtėja iki lėto sukimosi; spustelėjus – sustoja.
+
 **Ikonų sukimas**: du kartus spustelėjus ikoną atsiranda sukimo žiedas – ↺ pasuka prieš laikrodžio rodyklę, ↻ pagal ją (po 15°, su Shift po 5°), rožinę rankenėlę galima tempti laisvai; tą patį daro klavišai `[` ir `]` bei laukas „Posūkis°“ skydelyje. Dar kartą du kartus spustelėjus – sukimo režimas baigiamas.
 
 Atšaukti – Ctrl+Z, grąžinti – Ctrl+Y. Patarimai slepiasi po apvaliu „?“ mygtuku.
