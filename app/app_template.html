@@ -764,8 +764,8 @@ function drawCity() {
 const SK = () => { const c = C(); return c.sky || (c.sky = { moons: true, orbits: true, sun: true, anim: true, speed: 1 }); };
 const SKY = { t: 0, last: 0, raf: 0, sun: [0, 0, 1], night: null, nkey: '' };
 const MOONS = [   // r – orbitos spindulys (planetos spinduliais), per – apsisukimo laikas (s, greitis 1), dir – kryptis, inc – orbitos posvyris, sz – dydis
-  { name: 'Mėnulis I', r: 1.42, per: 22, dir: 1, inc: 9, sz: 0.11, col: ['#f3efe6', '#b8b2a5', '#6e6a62'], ph: 0.3 },
-  { name: 'Mėnulis II', r: 2.0, per: 50, dir: -1, inc: -16, sz: 0.075, col: ['#f0dcc8', '#b99b83', '#6b5544'], ph: 2.1 },
+  { name: 'Aelira', r: 1.42, per: 22, dir: 1, inc: 9, sz: 0.11, col: ['#f3efe6', '#b8b2a5', '#6e6a62'], ph: 0.3 },
+  { name: 'Morrhūna', r: 2.0, per: 50, dir: -1, inc: -16, sz: 0.075, col: ['#f0dcc8', '#b99b83', '#6b5544'], ph: 2.1 },
 ];
 function moonPos(m, t) { const th = m.ph + m.dir * t * 2 * Math.PI / m.per, i = m.inc * Math.PI / 180; return [m.r * Math.sin(th), m.r * Math.cos(th) * Math.sin(i), m.r * Math.cos(th) * Math.cos(i)]; }
 function skyPrep() {

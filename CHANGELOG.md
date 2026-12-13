@@ -2,6 +2,11 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.7.1] – 2026-12-13
+
+### Pakeista
+- Mėnuliai pavadinti: **Aelira** (artimesnis, sidabrinis, sukasi prieš laikrodžio rodyklę) ir **Morrhūna** (tolimesnis, rusvas, sukasi priešinga kryptimi).
+
 ## [1.7.0] – 2026-12-13
 
 ### Pridėta
