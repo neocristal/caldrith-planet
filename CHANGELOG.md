@@ -2,6 +2,27 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.4.0] – 2026-12-13
+
+### Pakeista
+- **Ženklų dydis ir mastelis (derinimas)**: vienas pagrindo dydis piešimui ir skaičiavimams (anksčiau piešiniai buvo 25 % didesni nei skaičiuota ir išlįsdavo už kranto); dydis visada proporcingas žemės atstumui.
+- **Apibendrinimas nutolinus**: ženklai retinami pagal mastelį (tarpas 22 px artinant – iki 90 px ties ~5 000 km liniuote); kiekvienas paliktas ženklas atstovauja šalia esantiems ir užima jų žemės plotą, bet neviršija tarpo ir savo sausumos. Iš toli – keli bendro vaizdo ženklai, artinant jų daugėja.
+- Vandenynų srovės 50 % blankesnės ir plonesnės, rodyklės mažesnės ir retesnės; ženkliukai ir pavadinimai rodomi tik priartinus.
+
+### Pataisyta
+- Srovės nebekerta sausumos: kiekviena atkarpa tikrinama ir ties sausuma nutraukiama; esamos sugeneruotos srovės perskaičiuotos.
+
+### Patikrinta (matavimas)
+| km/px | ženklų ekrane | tikras ir nupieštas dydis (priartinus) | už kranto | persidengimų |
+|---|---|---|---|---|
+| 2 | visi | 1,00 | 0 | 0 |
+| 6 | 85 % | 1,0–2,6 (apibendrinti) | 0 | 0 |
+| 15 | 20 % | apibendrinti | 0 | 0 |
+| 40 | 4 % | apibendrinti | 0 | 0 |
+| 110 (~5 000 km liniuotė) | 11 | bendras vaizdas | 0 | 0 |
+
+Srovės: 54 srovės, 8 535 tikrinti taškai, ant sausumos – 0.
+
 ## [1.3.4] – 2026-12-13
 
 ### Pridėta
