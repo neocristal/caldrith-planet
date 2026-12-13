@@ -130,6 +130,33 @@ Slankiklis „Klimatas“ (−20 %…+20 %) pastumia juostas į šaltesnę arba 
 
   Būklę galima keisti pažymėjus zoną. Legendoje rodomos visos valstybės ir karo zonų būklės.
 
+## Fizinis žemėlapis (sluoksnis)
+
+Mygtukas „Sukurti / perskaičiuoti fizinį sluoksnį“ (skiltis „Fizinis žemėlapis ir srovės“) prideda sluoksnį **„Fizinis reljefas (aukščiai ir gyliai)“**:
+
+- visos planetos aukščių modelis 0,5° tinklelyje: sausuma kyla tolstant nuo kranto, kalnynai – iš „gūbrinio“ triukšmo ir iš jūsų kalnų, ugnikalnių, ledynų, kalvų ženklų;
+- jūra gilėja tolstant nuo kranto (šelfas → gelmė), ežerai – seklūs;
+- hipsometrinės spalvos: žalia (žemumos) → geltona → ruda → balta (> 4 000 m); batimetrija: šviesiai → tamsiai mėlyna; ledas aukštose platumose;
+- reljefo šešėlis iš šiaurės vakarų; legendoje – aukščių ir gylių skalės.
+
+Sluoksnis įjungiamas ir išjungiamas akute, ryškumas – „Užpildas“. Kai jis įjungtas, sausuma ir ežerai piešiami tik plonu kontūru. Pakeitus krantus ar kalnus, reljefą reikia perskaičiuoti tuo pačiu mygtuku.
+
+## Vandenynų srovės
+
+- **„Sugeneruoti vandenynų sroves“** – kaip Žemėje: prie pusiaujo srovės teka į vakarus, vidutinėse platumose – į rytus; atsitrenkusi į žemyną srovė pasuka palei krantą: į ašigalio pusę – **šilta** (raudona), į pusiaujo pusę – **šalta** (mėlyna). Taip susidaro sūkuriai.
+- Kiekviena srovė gauna pavadinimą pagal artimiausią kraštą ar valstybę (pvz. „Šiltoji Aradijos srovė“); jei arti nieko nėra – sugalvotą.
+- Rodyklės rodo tekėjimo kryptį; pavadinimas rašomas palei srovę.
+- **„+ Šilta srovė“ / „+ Šalta srovė“** – nubrėžti ranka (tempiama ta kryptimi, kuria teka). Pažymėjus srovę galima pakeisti šiltą ir šaltą, pavadinimą.
+
+## Miestai: planas ir aprašymas
+
+Pažymėjus miestą (sostinę, miestą, miestelį, kaimą, uostą, tvirtovę ar kvartalo ikoną), po juo atsiranda du piliulės formos mygtukai:
+
+- **„Eiti į miestą“** – sugeneruojamas miesto planas iš miestų ikonų: aikštė centre, gatvės iš jos, mūro siena su bokštais ir vartais (sostinė, miestas, uostas, tvirtovė) arba palisada (miestelis), namai palei gatves ir tarp jų, svarbūs pastatai (bažnyčia, rotušė, karčema, kalvė, arena…), laukai ir sodybos už sienos. Jei miestas pasaulio žemėlapyje stovi prie jūros ar ežero, plane vanduo atsiranda toje pačioje pusėje (su prieplaukomis ir laivais); upė – su tiltais ir malūnu. Niekas neužlipa ant kito. „Kitas variantas“ – kitas išdėstymas; PNG – paveikslas. Planas atkuriamas iš sėklos, todėl išlieka tas pats.
+- **„Aprašyti miestą“** – pavadinimas, tipas, gyventojai, valdovas, valstybė (nustatoma automatiškai pagal valstybių sluoksnį), frakcijos ir gildijos, prekės ir ištekliai, gynyba, istorija, pastabos žaidimo vedėjui.
+
+Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLite**: redaktoriuje „Eksportuoti → Miestai (SQLite .sql)“ arba `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
+
 ## Kartografija
 
 - Kompaso rožė, rėmelis su kampų ornamentais ir kartušas su žemėlapio pavadinimu.
@@ -174,7 +201,7 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 ## Išsaugojimas, eksportas, importas
 
 - Pakeitimai saugomi naršyklės `localStorage` (tik toje naršyklėje).
-- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, SVG; **PNG** – dabartinio vaizdo paveikslas.
+- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas.
 - **Importas**: projekto JSON, GeoJSON, Leaflet `data.json`.
 
 ## Projekto struktūra
@@ -197,6 +224,7 @@ tools/
   make_city_atlas.py    miestų ikonų sezonų susiejimas ir atlasas
   map_gen.py            pradinis Leaflet žemėlapio generatorius (originalas)
   px_to_osm.py          pikseliai -> GeoJSON / OSM (originalas)
+  cities_to_sqlite.py   miestų aprašymai iš projekto JSON -> SQLite duomenų bazė
 data/
   world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
   data.json             pradiniai taškai ir zonos (Leaflet eksportas)

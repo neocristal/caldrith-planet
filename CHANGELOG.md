@@ -2,6 +2,14 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.3.0] – 2026-12-13
+
+### Pridėta
+- **Fizinis reljefas** – papildomas sluoksnis: sugeneruotas visos planetos aukščių ir gylių modelis, hipsometrinės spalvos, batimetrija, ledas, reljefo šešėlis; veikia visuose trijuose vaizduose; aukščių ir gylių skalės legendoje.
+- **Vandenynų srovės**: generavimas pagal Žemės dėsningumus (pusiaujo, vakarų vėjų srovės, pakrančių šiltos ir šaltos srovės, sūkuriai), automatiniai pavadinimai, tekėjimo krypties rodyklės; šiltos ir šaltos srovės ranka.
+- **Miestai**: piliulės mygtukai „Eiti į miestą“ ir „Aprašyti miestą“; sugeneruotas miesto planas iš miestų ikonų (siena ar palisada, vartai, bokštai, gatvės, aikštė, svarbūs pastatai, laukai, pakrantė ar upė pagal pasaulio žemėlapį); miesto aprašymo forma.
+- SQLite: eksportas „Miestai (SQLite .sql)“ ir `tools/cities_to_sqlite.py`.
+
 ## [1.2.0] – 2026-12-13
 
 ### Pridėta
