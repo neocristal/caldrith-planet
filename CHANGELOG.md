@@ -2,6 +2,16 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.5.0] – 2026-12-13
+
+### Pridėta
+- **Versijos**: išsaugojimas su data, laiku ir numeriu (v1, v2…), pasirinktinis pavadinimas; atkūrimas, atsisiuntimas, ištrynimas. Saugoma naršyklės IndexedDB. Automatinė versija prieš „Perkurti visą florą“, „Iš naujo“ ir prieš atkuriant (laikomos 10 paskutinių automatinių).
+- **„↻ Perkurti visą florą“**: ištrina sugeneruotą gamtą (pasirinktinai ir teptuku barstytą reljefą), sukuria naują aukščių modelį ir iš naujo sudėlioja kalnų grandines, ledynus, kalvas, plokščiakalnius, miškus, dykumas, pelkes, jūros ženklus, kaimus ir kelius.
+- Kalnai ir kalvos generatoriuje dedami pagal aukščių modelį (grandinės), sugeneruoti kalnai nebeįtakoja paties modelio.
+
+### Pakeista
+- Antras paspaudimas ant pasirinkto paletės ženklo jį atlaisvina ir grąžina „Žymėti“; Esc daro tą patį.
+
 ## [1.4.0] – 2026-12-13
 
 ### Pakeista

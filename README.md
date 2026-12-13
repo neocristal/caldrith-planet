@@ -106,7 +106,7 @@ Pakeitus metų laiką, miestų ikonos persijungia į rudens arba žiemos variant
 
 ## Gamta pagal klimatą
 
-Mygtukas „Išdėstyti gamtą“ užpildo visas sausumas pagal platumą, kaip Žemėje:
+Mygtukas **„↻ Perkurti visą florą“** viską ištrina ir sudėlioja iš naujo su nauju reljefu (kalnų grandinės pagal aukščių modelį). Mygtukas „Išdėstyti gamtą“ užpildo visas sausumas pagal platumą, kaip Žemėje:
 
 | Juosta | Kas dedama |
 |---|---|
@@ -203,6 +203,8 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 - Pavieniai ženklai dingsta pagal svarbą: pirmiausia kaimai, paskui miesteliai, tada miestai; sostinė matoma visada. Sostinė ir miestai piešiami stambiau už kaimus.
 
 ## Išsaugojimas, eksportas, importas
+
+- **Versijos** (skiltis „Versijos“): „Išsaugoti versiją“ įrašo visą žemėlapį su data, laiku ir numeriu (v1, v2…); sąraše galima atkurti, atsisiųsti ar ištrinti versiją. Prieš „Perkurti visą florą“, „Iš naujo“ ir atkūrimą versija išsaugoma automatiškai.
 
 - Pakeitimai saugomi naršyklės `localStorage` (tik toje naršyklėje).
 - **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas.
