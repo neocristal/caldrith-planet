@@ -566,8 +566,11 @@ function drawLabel(f, L, x, y, s) {
   if (f.t === 'pt') {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const k = ptK(f, s), isSym = f.ic && f.ic.startsWith('sym:'); if (!k) return;
-    if (isSym) drawSym(ctx, f.ic.slice(4), x, y, 1.2 * k, f.v != null ? f.v : f.id);
-    else if (f.ic) { ctx.font = Math.round(20 * k) + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#000'; ctx.fillText(f.ic, x, y); }
+    if (f.a && (isSym || f.ic)) { ctx.save(); ctx.translate(x, y); ctx.rotate(f.a * Math.PI / 180); }
+    const ox = f.a ? 0 : x, oy = f.a ? 0 : y;
+    if (isSym) drawSym(ctx, f.ic.slice(4), ox, oy, 1.2 * k, f.v != null ? f.v : f.id);
+    else if (f.ic) { ctx.font = Math.round(20 * k) + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#000'; ctx.fillText(f.ic, ox, oy); }
+    if (f.a && (isSym || f.ic)) ctx.restore();
     else { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = L.stroke; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
     if (f.n && (k >= 0.95 || f.id === sel || (isSym && PT_RANK[f.ic.slice(4)] === 0))) { ctx.font = '600 12px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(f.n, x, y + 8 + 11 * k); ctx.fillStyle = '#1b2530'; ctx.fillText(f.n, x, y + 8 + 11 * k); }
     return;
@@ -602,12 +605,26 @@ function strokeScr(pts, close) {
   for (let i = 0; i < n + (close ? 1 : 0); i++) { const q = scr(pts[i % n]); if (q[2]) { pen && Math.abs(q[0] - lx) < jump ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; lx = q[0]; } else pen = false; }
   ctx.stroke();
 }
+let rotSel = null, rotUI = null;
+const normA = a => ((Math.round(a) % 360) + 360) % 360;
 function drawSel() {
+  rotUI = null;
   const f = sel && feat(sel); if (!f) return;
   ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2; ctx.setLineDash([]);
   if (f.t === 'text' || f.t === 'pt') {
     const b = hitBox(f); if (!b) return; ctx.setLineDash([4, 3]);
-    ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); ctx.setLineDash([]); return;
+    ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); ctx.setLineDash([]);
+    if (f.t === 'pt' && rotSel === f.id) {       // sukimo žiedas: ↺ ir ↻ mygtukai bei tempiama rankenėlė
+      const q = scr(f.p[0]), cx = q[0], cy = q[1], R = Math.max(26, (b[2] - b[0]) / 2 + 12), a = (f.a || 0) * Math.PI / 180;
+      rotUI = { id: f.id, cx, cy, R, ccw: [cx - R - 18, cy], cw: [cx + R + 18, cy], h: [cx + R * Math.sin(a), cy - R * Math.cos(a)] };
+      ctx.strokeStyle = 'rgba(214,51,108,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rotUI.h[0], rotUI.h[1]); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rotUI.h[0], rotUI.h[1], 6.5, 0, 7); ctx.fillStyle = '#d6336c'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '600 17px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const [p, t] of [[rotUI.ccw, '↺'], [rotUI.cw, '↻']]) { ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#d6336c'; ctx.fillText(t, p[0], p[1] + 1); }
+      ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = '#17212b'; ctx.fillText(Math.round(f.a || 0) + '°', cx, cy + R + 12);
+    }
+    return;
   }
   strokeScr(f.p, f.t === 'poly');
   let shown = 0;
@@ -976,6 +993,11 @@ cv.addEventListener('pointerdown', e => {
   drag = { sx, sy, lx: sx, ly: sy, moved: false, mode: 'pan' };
   if (tool === 'brush' && e.button === 0) { drag.mode = 'brush'; drag.path = [[sx, sy]]; return; }
   if (tool !== 'sel' || e.button !== 0) return;
+  if (rotUI && sel === rotUI.id && feat(sel)) {
+    const f0 = feat(sel), hit = (p, r) => Math.hypot(sx - p[0], sy - p[1]) <= r, st = e.shiftKey ? 5 : 15;
+    if (hit(rotUI.ccw, 14) || hit(rotUI.cw, 14)) { snap(); f0.a = normA((f0.a || 0) + (hit(rotUI.cw, 14) ? st : -st)); drag = null; uiProps(); changed(); return; }
+    if (hit(rotUI.h, 10)) { drag.mode = 'rotate'; drag.snapped = false; return; }
+  }
   const f = sel && feat(sel);
   if (f && !lay(f.l).lock) {
     if (f.t === 'poly' || f.t === 'line') {
@@ -997,7 +1019,8 @@ cv.addEventListener('pointermove', e => {
         if (view === 'globe') { glam -= dx / gR; gphi = Math.max(-1.55, Math.min(1.55, gphi + dy / gR)); } else if (view === 'world') { wcx += dx; wcy += dy; } else { fox += dx; foy += dy; }
       } else {
         const f = feat(sel), m = toMap(sx, sy); if (!drag.snapped) { snap(); drag.snapped = true; }
-        if (drag.mode === 'vertex') { if (m) f.p[selV] = m; }
+        if (drag.mode === 'rotate') { let a = Math.atan2(sx - rotUI.cx, -(sy - rotUI.cy)) * 180 / Math.PI; if (!e.shiftKey) a = Math.round(a / 5) * 5; f.a = normA(a); }
+        else if (drag.mode === 'vertex') { if (m) f.p[selV] = m; }
         else if (f.t === 'text' || f.t === 'pt') { if (m) f.p[0] = m; }
         else for (const p of f.p) { p[0] += dx / fs; p[1] += dy / fs; }
         delete f._b;
@@ -1037,10 +1060,18 @@ cv.addEventListener('pointerup', e => {
     const i = $('pName'); if (i && tool !== 'pt') { i.focus(); i.select(); }
     return;
   }
-  const f = pick(d.sx, d.sy); sel = f ? f.id : null; selV = -1; uiProps(); draw();
+  const f = pick(d.sx, d.sy); sel = f ? f.id : null; selV = -1; if (sel !== rotSel) rotSel = null; uiProps(); draw();
 });
 cv.addEventListener('dblclick', e => {
   if (draft) { draft.p.pop(); finishDraft(); return; }
+  if (tool === 'sel') {             // du kartus spustelėjus ikoną – sukimo režimas
+    const r0 = cv.getBoundingClientRect(), g = pick(e.clientX - r0.left, e.clientY - r0.top);
+    if (g && g.t === 'pt' && !lay(g.l).lock) {
+      sel = g.id; selV = -1; rotSel = rotSel === g.id ? null : g.id; uiProps(); draw();
+      if (rotSel) { $('hint').textContent = 'Sukimas: ↺ – prieš laikrodžio rodyklę, ↻ – pagal ją (po 15°, su Shift po 5°), arba tempkite rožinę rankenėlę ant žiedo. Klavišai [ ir ]. Du kartus spustelėjus dar kartą – baigti.'; flashHint(9000); }
+      return;
+    }
+  }
   const f = sel && feat(sel); if (!f || tool !== 'sel' || (f.t !== 'poly' && f.t !== 'line')) return;
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, n = nearEdge(f, sx, sy), m = toMap(sx, sy);
   if (n[0] < 8 && m) { snap(); f.p.splice(n[1] + 1, 0, [Math.round(m[0]), Math.round(m[1])]); selV = n[1] + 1; delete f._b; uiProps(); changed(); }
@@ -1410,7 +1441,8 @@ window.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? undo(redoSt, undoSt) : undo(undoSt, redoSt); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); undo(redoSt, undoSt); }
   else if (k === 'enter') finishDraft();
-  else if (k === 'escape') { draft = null; sel = null; selV = -1; uiProps(); hint(); draw(); }
+  else if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && sel && feat(sel) && feat(sel).t === 'pt') { e.preventDefault(); snap(); const f = feat(sel); f.a = normA((f.a || 0) + (e.code === 'BracketRight' ? 1 : -1) * (e.shiftKey ? 5 : 15)); uiProps(); changed(); }
+  else if (k === 'escape') { draft = null; sel = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
   else if (k === 'backspace' && draft) { e.preventDefault(); draft.p.pop(); draw(); }
   else if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel(); }
   else if ({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k] && !e.ctrlKey && !e.metaKey) setTool({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k]);
@@ -1470,6 +1502,7 @@ function uiProps() {
     <div class="row"><label for="pName">${f.t === 'text' ? 'Tekstas' : 'Pavadinimas'}</label><input type="text" id="pName" value="${esc(f.n)}" placeholder="${f.t === 'pt' ? 'nebūtinas' : ''}"></div>
     <div class="row"><label for="pLay">Sluoksnis</label><select id="pLay">${S.layers.map(L => `<option value="${L.id}" ${L.id === f.l ? 'selected' : ''}>${esc(L.name)}</option>`).join('')}</select></div>`;
   if (f.t === 'text') h += `<div class="row"><label for="pSize">Dydis</label><input type="number" id="pSize" min="10" step="10" value="${f.s || 150}"><label for="pRot" style="min-width:0">Posūkis°</label><input type="number" id="pRot" step="5" value="${f.r || 0}"></div>`;
+  if (f.t === 'pt') h += `<div class="row"><label for="pAng">Posūkis°</label><input type="number" id="pAng" step="5" value="${Math.round(f.a || 0)}" style="max-width:70px"><button id="pCcw" title="Pasukti prieš laikrodžio rodyklę" aria-label="Pasukti prieš laikrodžio rodyklę">↺</button><button id="pCw" title="Pasukti pagal laikrodžio rodyklę" aria-label="Pasukti pagal laikrodžio rodyklę">↻</button></div>`;
   if (f.t === 'pt') { const sy = f.ic && f.ic.startsWith('sym:');
     h += `<div class="row"><label for="pIcon">Ženklas</label><input type="text" id="pIcon" maxlength="4" value="${sy ? '' : esc(f.ic || '')}" placeholder="${sy ? esc((SYM[f.ic.slice(4)] || ['?'])[0]) + ' (arba savas emoji)' : 'pvz. ⚔️'}"><label for="pZ" style="min-width:0">Dydis</label><input type="number" id="pZ" min="0.5" max="4" step="0.25" value="${f.z || 1}" style="max-width:64px"></div>`; }
   if (f.t === 'poly' && f.l === 'states') h += `<div class="row"><label for="pCol">Spalva</label><input type="color" id="pCol" value="${f.c || STATE_COLS[0]}" style="flex:0 0 44px;height:24px;padding:0;background:none;border:1px solid var(--line)"></div>`;
@@ -1494,6 +1527,7 @@ function uiProps() {
   if ($('pSize')) { $('pSize').oninput = e => { once(); f.s = Math.max(10, +e.target.value || 150); changed(); }; $('pRot').oninput = e => { once(); f.r = +e.target.value || 0; changed(); }; }
   if ($('pIcon')) { $('pIcon').oninput = e => { once(); f.ic = e.target.value; changed(); }; $('pZ').oninput = e => { once(); f.z = Math.max(0.5, Math.min(4, +e.target.value || 1)); changed(); }; }
   $('pDel').onclick = delSel;
+  if ($('pAng')) { $('pAng').oninput = e => { once(); f.a = normA(+e.target.value || 0); changed(); }; const turn = d => { snap(); f.a = normA((f.a || 0) + d); $('pAng').value = f.a; changed(); }; $('pCcw').onclick = () => turn(-15); $('pCw').onclick = () => turn(15); }
   if ($('pCol')) $('pCol').oninput = e => { once(); f.c = e.target.value; changed(); };
   if ($('pSt')) $('pSt').onchange = e => { snap(); f.st = e.target.value; changed(); };
   if ($('pDelG')) $('pDelG').onclick = () => { snap(); S.feats = S.feats.filter(x => x.g !== f.g); sel = null; selV = -1; uiProps(); changed(); };
@@ -1554,7 +1588,7 @@ function expGeo() {
       let a = 0; for (let i = 0, j = c.length - 1; i < c.length; j = i++) a += c[j][0] * c[i][1] - c[i][0] * c[j][1];
       if (a < 0) c.reverse(); c.push(c[0]); g = { type: 'Polygon', coordinates: [c] };
     } else g = f.t === 'line' ? { type: 'LineString', coordinates: c } : { type: 'Point', coordinates: c[0] };
-    const pr = { name: f.n || '', layer: L.name, 'fantasy:kind': f.t }; if (f.ic) pr['fantasy:icon'] = f.ic; if (f.s) pr.size = f.s;
+    const pr = { name: f.n || '', layer: L.name, 'fantasy:kind': f.t }; if (f.ic) pr['fantasy:icon'] = f.ic; if (f.s) pr.size = f.s; if (f.a) pr.rotation = f.a;
     fe.push({ type: 'Feature', properties: pr, geometry: g });
   }
   return JSON.stringify({ type: 'FeatureCollection', 'fantasy:planet_radius_km': +RKM.toFixed(1), 'fantasy:sheet_height_deg': S.ext, features: fe });

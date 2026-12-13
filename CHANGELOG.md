@@ -2,6 +2,11 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.1.0] – 2026-12-13
+
+### Pridėta
+- **Ikonų sukimas**: du kartus spustelėjus ikoną – sukimo žiedas su ↺ / ↻ mygtukais (po 15°, su Shift po 5°) ir tempiama rankenėle; klavišai `[` ir `]`; laukas „Posūkis°“ skydelyje; posūkis išsaugomas ir eksportuojamas į GeoJSON (`rotation`).
+
 ## [1.0.0] – 2026-12-13
 
 Pirmoji vieša versija repozitorijoje.
