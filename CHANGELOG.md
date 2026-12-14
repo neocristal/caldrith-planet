@@ -2,6 +2,24 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.8.0] – 2026-12-14
+
+### Pridėta
+- **Telefonai ir planšetės**: dviejų pirštų artinimas ir stumdymas, gaublio sukimas pirštu, ilgas paspaudimas – pridėti ikoną prie pažymėtų; kompaktiškesnis išdėstymas, legenda iš pradžių suskleista, trumpas projekcijos užrašas.
+- **Lapo centras**: skiltyje „Planeta“ galima perkelti Caldrith lapo centrą į pasirinktą platumą ir ilgumą (pvz. 45° Š) – keičiasi klimatas, srovės, diena ir naktis.
+- **SVG eksportas su ikonų piešiniais** (symbol + use, su posūkiu).
+- **Atsarginis saugojimas IndexedDB**: jei žemėlapis netelpa į `localStorage`, jis saugomas ir atkuriamas iš IndexedDB.
+- **Testai**: `tests/test_tools.py` (pytest, 8 testai) ir `tests/e2e/check.js` (Playwright, 16 patikrinimų).
+- `SECURITY.md` užpildytas.
+
+### Pataisyta
+- Pasaulio vaizde valstybės ir karo zonos per 180° dienovidinį ir ties ašigaliu piešiamos teisingai; pavadinimas – teisingoje vietoje.
+- Jutikliniame ekrane `setPointerCapture` klaida nebelaužia valdymo.
+
+### Patikrinta
+- Chromium: 16/16 patikrinimų; 20 000 ženklų – vienas kadras 46–82 ms.
+- Firefox ir Safari (WebKit) **nepatikrinti** – šioje aplinkoje jų nėra.
+
 ## [1.7.1] – 2026-12-13
 
 ### Pakeista

@@ -8,8 +8,9 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [ ] **Automatinis eksportas į repozitoriją** – projekto JSON ir GeoJSON įrašymas į `data/` vienu mygtuku arba pagal grafiką.
 - [ ] **Vektorizavimas iš pilnos raiškos skeno** (14 736 px). Vidinės linijos (sienos, upės, kalnai) dabar trūkinėja, nes vektorizuota iš 2000 px kopijos.
 - [ ] **Pavadinimų patikra.** Dalis iš skeno perskaitytų pavadinimų gali būti netikslūs (pvz. „Azadikan“, „Neprasiovicų jūra“); vietos apytikslės.
-- [ ] **Caldrith klimato platuma.** Pagrindinis žemynas dabar ties pusiauju (gauna atogrąžų gamtą). Reikia leisti perkelti lapo centrą į pasirinktą platumą ir ilgumą.
-- [ ] **Testai**: `pytest` įrankiams (`tools/`), Playwright – redaktoriaus pagrindiniams veiksmams (piešimas, teptukas, patikra, eksportas).
+- [x] **Caldrith klimato platuma** – lapo centrą galima perkelti (1.8.0). Lieka nuspręsti, kur Caldrith iš tikrųjų yra.
+- [x] **Testai** – pytest ir Playwright (1.8.0).
+- [ ] **Testai Firefox ir Safari** naršyklėse; automatinis testų paleidimas (GitHub Actions).
 
 ## 2. Svarbu (žemėlapio kokybė)
 
@@ -22,7 +23,8 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [ ] **Karo zonų laiko juosta** – datos, būklių istorija (užimta → mūšiai → atgauta), peržiūra pagal datą.
 - [ ] **Regioniniai metų laikai** – žiema tik šiaurėje, ruduo tik tam tikrame regione.
 - [ ] **Užrašų išdėstymas be persidengimų** – automatinis pavadinimų perkėlimas, lenkti pavadinimai palei upes ir kalnų grandines.
-- [ ] **SVG ir PDF eksportas su piešinių ikonomis** – dabar SVG ženklai rašomi kaip taškai.
+- [x] **SVG eksportas su piešiniais** (1.8.0).
+- [ ] **PDF eksportas** spausdinimui.
 - [ ] **Likusios ikonos**: požemių rinkinys (`pozemiai`), pirmi du aplinkos lapai po tikslesnio karpymo, daugiau atogrąžų miškų variantų.
 
 ## 3. Miestų režimas
@@ -42,8 +44,9 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 
 ## 5. Patogumas ir našumas
 
-- [ ] Liečiamų ekranų (planšetės, telefonai) valdymas: dviejų pirštų artinimas, ilgas paspaudimas.
+- [x] Liečiamų ekranų valdymas (1.8.0).
 - [ ] Didelių žemėlapių našumas (>20 000 ženklų): sluoksnių talpinimas, erdvinis indeksas piešimui.
 - [ ] Prieinamumas: klaviatūros naršymas paletėje, kontrastas.
 - [ ] Nustatymų skydelis (greičiai, klimato juostos, numatytieji dydžiai).
-- [ ] `SECURITY.md` užpildymas pagal projektą.
+- [x] `SECURITY.md` (1.8.0).
+- [ ] `app/index.html` išskaidyti į modulius (dabar ~470 KB vienas failas).

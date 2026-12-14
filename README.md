@@ -65,6 +65,7 @@ Tada naršyklėje atidarykite <http://localhost:8000/>.
 | Spindulys | 8 282 km (Žemė × 1,3) |
 | Pusiaujo ilgis | 52 039 km |
 | Originalaus lapo aukštis | 150° lanko (≈ 21 683 km), keičiama skiltyje „Planeta“ |
+| Lapo centras | numatytai 0° platumos, 0° ilgumos; skiltyje „Planeta“ galima perkelti (pvz. į 45° Š – vidutinio klimato juostą) |
 | Vienas originalo pikselis (14 736 px plotis) | ≈ 1,55 km |
 
 Lapas uždedamas ant rutulio azimutine vienodų atstumų projekcija, lapo centras – 0° ilgumos, 0° platumos. Visi plotai ir ilgiai skaičiuojami ant rutulio (didžiųjų apskritimų atstumai, sferinis plotas).
@@ -206,6 +207,7 @@ Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLi
 | Ženklai | Galima rinktis: spalvoti piešiniai, viduramžių linijiniai arba **standartiniai sutartiniai** (sostinė – žvaigždė, miestai – juodi taškai, kalnai – rudi ^^^) |
 | Įklija | „Apžvalga · visas pasaulis“ – mažas viso pasaulio žemėlapis su dabartinio vaizdo rėmu; spustelėjus nuvažiuojama į tą vietą |
 | Krantai | Tamsi kranto linija ir kelios „vandens linijos“ palei jūrų, vandenynų ir ežerų krantus |
+| Telefonai ir planšetės | Dviejų pirštų artinimas ir stumdymas, gaublio sukimas pirštu, ilgas paspaudimas – pridėti prie pažymėtų; legenda iš pradžių suskleista |
 | Paprastumas, hierarchija | Sluoksnius galima slėpti; nutolinus smulkūs ženklai dingsta pirmi, sostinė lieka |
 
 ## Vietos patikra (niekas neužlipa ant kito)
@@ -230,7 +232,7 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 
 - **Versijos** (skiltis „Versijos“): „Išsaugoti versiją“ įrašo visą žemėlapį su data, laiku ir numeriu (v1, v2…); sąraše galima atkurti, atsisiųsti ar ištrinti versiją. Prieš „Perkurti visą florą“, „Iš naujo“ ir atkūrimą versija išsaugoma automatiškai.
 
-- Pakeitimai saugomi naršyklės `localStorage` (tik toje naršyklėje).
+- Pakeitimai saugomi naršyklės `localStorage`, o atsarginė kopija – IndexedDB. Jei žemėlapis per didelis `localStorage`, jis saugomas ir atkuriamas iš IndexedDB.
 - **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas.
 - **Importas**: projekto JSON, GeoJSON, Leaflet `data.json`.
 
@@ -301,6 +303,24 @@ Miestų lapams `make_city_atlas.py` naudoja keturis sukarpytus aplankus (vasara,
 cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 ```
 
+## Testai
+
+Įrankiai (Python):
+
+```bash
+python3 -m pytest tests
+```
+
+Redaktorius naršyklėje (Playwright + Chromium; 16 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas):
+
+```bash
+cd app && python3 -m http.server 8000
+```
+
+```bash
+node tests/e2e/check.js http://localhost:8000/
+```
+
 ## Duomenų formatas
 
 Redaktoriaus būsena (projekto JSON):
@@ -328,7 +348,6 @@ Redaktoriaus būsena (projekto JSON):
 - Vidinės linijos (sienos, upės, kalnų ženklai) skenuotoje dalyje trūkinėja – vektorizuota iš 2000 px kopijos.
 - Pavadinimai perskaityti iš skeno ranka, vietos apytikslės.
 - Duomenys saugomi tik naršyklėje; bendro redagavimo nėra.
-- SVG eksportas ženklus rašo kaip taškus su pavadinimu (be piešinių).
 - Metų laikas keičiamas visam žemėlapiui.
 
 Kas planuojama – `ROADMAP.md`, kas padaryta – `CHANGELOG.md`.
