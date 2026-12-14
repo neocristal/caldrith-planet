@@ -1,21 +1,23 @@
-# Security Policy
+# Saugumo politika
 
-## Supported Versions
+## Palaikomos versijos
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| Versija | Palaikoma |
+|---|---|
+| 1.8.x | ✅ |
+| < 1.8 | ❌ (atnaujinkite į naujausią) |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Kaip pranešti apie spragą
 
-## Reporting a Vulnerability
+Prašome **nepranešti apie saugumo spragas viešuose „Issues“**. Naudokite GitHub privatų pranešimą:
+repozitorijos skirtukas **Security → Report a vulnerability**.
 
-Use this section to tell people how to report a vulnerability.
+Nurodykite: kas pažeidžiama, kaip atkartoti, kokį poveikį tai turi ir, jei žinote, kaip ištaisyti.
+Atsakome per 7 dienas; patvirtintą spragą stengiamės ištaisyti per 30 dienų ir apie tai pranešame `CHANGELOG.md`.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Ką verta žinoti apie šį projektą
+
+- Redaktorius (`app/index.html`) veikia tik naršyklėje, be serverio ir be paskyrų. Duomenys saugomi naršyklės `localStorage` ir IndexedDB – kiti naudotojai jų nemato.
+- **Importas** (projekto JSON, GeoJSON, Leaflet `data.json`) skaito tik duomenis; pavadinimai ir aprašymai į puslapį įrašomi kaip tekstas, ne HTML. Neįkelkite failų iš nepatikimų šaltinių, jei nesate tikri dėl jų turinio.
+- **SQLite eksportas** (`caldrith_miestai.sql`) – tekstinės reikšmės ekranuojamos; `tools/cities_to_sqlite.py` naudoja parametrizuotas užklausas.
+- Įrankiai `tools/*.py` skirti vietiniam naudojimui su jūsų pačių failais.

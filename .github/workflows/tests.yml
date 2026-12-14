@@ -1,0 +1,19 @@
+name: Testai
+on: [push, pull_request]
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install numpy scipy pillow pytest
+      - run: python -m pytest -q tests
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i playwright@1 && npx playwright install --with-deps chromium
+      - run: (cd app && python3 -m http.server 8000 &) && sleep 2 && node tests/e2e/check.js http://localhost:8000/

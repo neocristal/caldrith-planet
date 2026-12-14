@@ -86,7 +86,13 @@ footer b{color:var(--text);font-weight:500}
 #pal button.on{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
 #pal canvas{position:static;width:30px;height:30px;touch-action:auto;pointer-events:none}
 @media (max-width:760px){
-  body{grid-template-columns:1fr;grid-template-rows:auto 1fr 38% auto}
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr 30% auto}
+  header{padding:5px 8px;gap:4px 8px}
+  header h1{font-size:13px}
+  header button{padding:4px 7px;font-size:12px}
+  footer{font-size:11px;gap:2px 10px}
+  #hint{left:52px;right:10px;top:14px;max-width:none;font-size:12px;overflow-wrap:anywhere}
+  #hintBtn{left:12px;top:14px}
   header,footer{grid-column:1}
   aside{border-left:0;border-top:1px solid var(--line)}
 }
@@ -195,6 +201,8 @@ footer b{color:var(--text);font-weight:500}
   </section>
   <section>
     <h2>Planeta</h2>
+    <div class="row"><label for="ctrLat">Lapo centras, platuma</label><input type="range" id="ctrLat" min="-70" max="70" step="1"><span id="ctrLatV" class="num" style="min-width:44px"></span></div>
+    <div class="row"><label for="ctrLon">Lapo centras, ilguma</label><input type="range" id="ctrLon" min="-180" max="180" step="5"><span id="ctrLonV" class="num" style="min-width:44px"></span></div>
     <div class="row"><label for="ext">Lapo aukštis</label><input type="range" id="ext" min="40" max="180" step="5"><span id="extv" class="num"></span></div>
     <p class="small" id="planet" style="margin:6px 0 0"></p>
   </section>
@@ -339,10 +347,16 @@ function load() {
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); $('ssave').textContent = 'Išsaugota šioje naršyklėje'; }
-    catch (e) { $('ssave').textContent = 'Naršyklė neleidžia saugoti – eksportuokite pakeitimus'; }
+    S.savedAt = Date.now(); const js = JSON.stringify(S, (k, v) => k === '_b' ? undefined : v);
+    let ls = true; try { localStorage.setItem(KEY, js); } catch (e) { ls = false; try { localStorage.removeItem(KEY); } catch (e2) {} }
+    idbAuto(js).then(ok => { $('ssave').textContent = ls ? 'Išsaugota šioje naršyklėje' : ok ? 'Išsaugota naršyklės duomenų bazėje (didelis žemėlapis)' : 'Naršyklė neleidžia saugoti – eksportuokite pakeitimus'; });
   }, 700);
 }
+async function idbAuto(js) {          // atsarginė kopija IndexedDB – ten telpa ir dideli žemėlapiai
+  const db = await vOpen(); if (!db) return false;
+  return new Promise(res => { try { const t = db.transaction('auto', 'readwrite'); t.objectStore('auto').put(js, KEY); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } });
+}
+async function idbAutoGet() { const db = await vOpen(); if (!db) return null; return new Promise(res => { try { const r = db.transaction('auto').objectStore('auto').get(KEY); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } }); }
 function snap() { undoSt.push(JSON.stringify(S)); if (undoSt.length > 40) undoSt.shift(); redoSt = []; updBtns(); }
 function changed() { save(); draw(); }
 function undo(a, b) {
@@ -357,16 +371,29 @@ const feat = id => S.feats.find(f => f.id === id);
 
 /* ---------- projekcija: lapas -> rutulys (azimutinė vienodų atstumų nuo lapo centro) ---------- */
 const kRad = () => S.ext * Math.PI / 180 / H;
+/* Lapo centras planetoje (S.ctr = [platuma, ilguma]): vektorius lapo rėme -> pasaulio rėmas ir atgal. */
+function toWorld(v) {
+  const c = S && S.ctr; if (!c || (!c[0] && !c[1])) return v;
+  const a = c[0] * Math.PI / 180, b = c[1] * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  const y1 = v[1] * ca + v[2] * sa, z1 = -v[1] * sa + v[2] * ca;
+  return [v[0] * cb + z1 * sb, y1, -v[0] * sb + z1 * cb];
+}
+function fromWorld(v) {
+  const c = S && S.ctr; if (!c || (!c[0] && !c[1])) return v;
+  const a = c[0] * Math.PI / 180, b = c[1] * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  const x0 = v[0] * cb - v[2] * sb, z0 = v[0] * sb + v[2] * cb;
+  return [x0, v[1] * ca - z0 * sa, v[1] * sa + z0 * ca];
+}
 function vec(x, y) {
   const dx = x - W / 2, dy = H / 2 - y, r = Math.hypot(dx, dy);
-  if (!r) return [0, 0, 1];
+  if (!r) return toWorld([0, 0, 1]);
   const rho = r * kRad(), s = Math.sin(rho) / r;
-  return [dx * s, dy * s, Math.cos(rho)];
+  return toWorld([dx * s, dy * s, Math.cos(rho)]);
 }
 function lonlat(x, y) { const v = vec(x, y); return [Math.atan2(v[0], v[2]) * 180 / Math.PI, Math.asin(Math.max(-1, Math.min(1, v[1]))) * 180 / Math.PI]; }
 function ll2xy(lon, lat) {
   const a = lon * Math.PI / 180, b = lat * Math.PI / 180;
-  const vx = Math.sin(a) * Math.cos(b), vy = Math.sin(b), vz = Math.cos(a) * Math.cos(b);
+  const [vx, vy, vz] = fromWorld([Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)]);
   const rho = Math.acos(Math.max(-1, Math.min(1, vz))), s = Math.hypot(vx, vy);
   if (!s) return [W / 2, H / 2];
   const r = rho / kRad();
@@ -1260,7 +1287,22 @@ function zebra(col) {          // įstriža „zebra“ – plačios spalvotos j
   if (!zebraCache[col]) { const c = document.createElement('canvas'); c.width = c.height = 14; const x = c.getContext('2d'); x.strokeStyle = col; x.globalAlpha = 0.5; x.lineWidth = 4.5; x.beginPath(); for (const o of [-14, 0, 14]) { x.moveTo(o - 1, 15); x.lineTo(o + 15, -1); } x.stroke(); zebraCache[col] = ctx.createPattern(c, 'repeat'); }
   return zebraCache[col];
 }
+function worldPath(f) {          // pasaulio vaizde: kopijos per ±360°, ašigalį dengiantis plotas uždaromas per ašigalį
+  const P = new Path2D(), R = worldRing(f); if (R.length < 3) return P;
+  const X = lo => wcx + lo * wpx, Y = la => wcy - la * wpx;
+  let a = 1e9, b = -1e9; for (const q of R) { if (q[0] < a) a = q[0]; if (q[0] > b) b = q[0]; }
+  let e = R[0][0] - R[R.length - 1][0]; while (e > 180) e -= 360; while (e < -180) e += 360;
+  const pole = Math.abs(R[R.length - 1][0] + e - R[0][0]) > 180 ? (R.reduce((s, q) => s + q[1], 0) > 0 ? 90 : -90) : 0;
+  for (const o of [-360, 0, 360]) {
+    if (b + o < -181 || a + o > 181) continue;
+    R.forEach((q, i) => i ? P.lineTo(X(q[0] + o), Y(q[1])) : P.moveTo(X(q[0] + o), Y(q[1])));
+    if (pole) { const l = R[R.length - 1][0], end = R[0][0] + (l > R[0][0] ? 1 : -1) * 360; P.lineTo(X(end + o), Y(R[0][1])); P.lineTo(X(end + o), Y(pole)); P.lineTo(X(R[0][0] + o), Y(pole)); }
+    P.closePath();
+  }
+  return P;
+}
 function scrPath(pts) {         // daugiakampis ekrane (pasaulio vaizde – nebrėžiant per 180° dienovidinį)
+  if (view === 'world' && !pts.p) return worldPath({ p: pts });
   const P = new Path2D(), jump = view === 'world' ? 180 * wpx : 1e9; let lx = null, first = true;
   for (const p of pts) { const q = scr(p); if (!first && Math.abs(q[0] - lx) < jump) P.lineTo(q[0], q[1]); else P.moveTo(q[0], q[1]); first = false; lx = q[0]; }
   P.closePath(); return P;
@@ -1291,9 +1333,11 @@ function drawRegions(L, feats) {
     if (f.n) labels.push(f);
   }
   for (const f of labels) {      // pavadinimas ploto centre, dydis pagal plotą ekrane
-    let A = 0, cx = 0, cy = 0; const q = f.p.map(scr);
+    let A = 0, cx = 0, cy = 0;
+    const q = view === 'world' ? worldRing(f).map(r => [wcx + r[0] * wpx, wcy - r[1] * wpx]) : f.p.map(scr);   // pasaulio vaizde – be šuolio per 180°
     for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const c = q[j][0] * q[i][1] - q[i][0] * q[j][1]; A += c; cx += (q[j][0] + q[i][0]) * c; cy += (q[j][1] + q[i][1]) * c; }
     if (Math.abs(A) < 50) continue; cx /= 3 * A; cy /= 3 * A;
+    if (view === 'world') { const w = 360 * wpx; while (cx > wcx + w / 2) cx -= w; while (cx < wcx - w / 2) cx += w; }
     const px = Math.max(10, Math.min(st ? 34 : 15, Math.sqrt(Math.abs(A) / 2) * 0.09));
     ctx.save(); ctx.font = (st ? '600 ' : 'italic 600 ') + px.toFixed(1) + 'px Georgia,"Times New Roman",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     try { ctx.letterSpacing = (st ? px * 0.25 : 1).toFixed(1) + 'px'; } catch (e) {}
@@ -1336,6 +1380,7 @@ let legRect = null;
 function drawLegend() {
   legRect = null;
   const c = C(); if (!c.leg) return;
+  if (c.legMin == null && cw < 600) c.legMin = true;          // mažame ekrane – iš pradžių suskleista
   const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
   const used = new Set(), kinds = {};
   for (const f of S.feats) { if (!vis[f.l]) continue; if (f.t === 'pt' && f.ic && f.ic.startsWith('sym:')) used.add(f.ic.slice(4)); else if (f.t === 'poly' || f.t === 'line') (kinds[f.l] = kinds[f.l] || {})[f.t] = 1; }
@@ -1402,7 +1447,7 @@ function scaleBar(kmPerPx) {
   const x = 28, y = ch - 30;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setLineDash([]);
   ctx.font = '600 11px system-ui,sans-serif'; const rw = ctx.measureText(ratio).width;
-  ctx.font = '10px system-ui,sans-serif'; const pj = PROJ[view] || '', pw = Math.min(cw * 0.55, ctx.measureText(pj).width);
+  ctx.font = '10px system-ui,sans-serif'; const pj = cw < 600 ? (PROJ[view] || '').split(' · ')[0] : PROJ[view] || '', pw = Math.min(cw * 0.55, ctx.measureText(pj).width);
   ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x - 6, y - 34, Math.max(px + rw + 30, pw + 12), 44);
   ctx.strokeStyle = '#17212b'; ctx.lineWidth = 1.5; ctx.beginPath();
   ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px, y); ctx.lineTo(x + px, y - 5); ctx.moveTo(x + px / 2, y); ctx.lineTo(x + px / 2, y - 3); ctx.stroke();
@@ -1543,7 +1588,7 @@ function toMap(sx, sy) {
   if (view === 'flat') return [(sx - fox) / fs, (sy - foy) / fs];
   if (view === 'world') { const lo = (sx - wcx) / wpx, la = (wcy - sy) / wpx; return Math.abs(lo) > 180 || Math.abs(la) > 90 ? null : ll2xy(lo, la); }
   const x1 = (sx - gcx) / gR, y2 = (gcy - sy) / gR, d = x1 * x1 + y2 * y2; if (d > 1) return null;
-  const z2 = Math.sqrt(1 - d), vy = y2 * cp + z2 * sp, z1 = -y2 * sp + z2 * cp, vx = x1 * cl + z1 * sl, vz = -x1 * sl + z1 * cl;
+  const z2 = Math.sqrt(1 - d), wy = y2 * cp + z2 * sp, z1 = -y2 * sp + z2 * cp, [vx, vy, vz] = fromWorld([x1 * cl + z1 * sl, wy, -x1 * sl + z1 * cl]);
   const s = Math.hypot(vx, vy); if (!s) return [W / 2, H / 2];
   const r = Math.acos(Math.max(-1, Math.min(1, vz))) / kRad();
   return [W / 2 + vx / s * r, H / 2 - vy / s * r];
@@ -1611,7 +1656,16 @@ function spinStart(vx, vy) {
   };
   SPIN.raf = requestAnimationFrame(step);
 }
+/* Jutiklinis ekranas: du pirštai – artinti ir stumti (gaublyje – sukti), ilgas paspaudimas – pridėti prie pažymėtų. */
+const TOUCH = new Map(); let pinch = null, lpT = 0;
+function touchMid() { const a = [...TOUCH.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])]; }
 cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') {
+    const r0 = cv.getBoundingClientRect(); TOUCH.set(e.pointerId, [e.clientX - r0.left, e.clientY - r0.top]);
+    if (TOUCH.size === 2) { drag = null; clearTimeout(lpT); pinch = touchMid(); return; }
+    if (TOUCH.size > 2) return;
+    if (tool === 'sel') { const px = e.clientX - r0.left, py = e.clientY - r0.top; clearTimeout(lpT); lpT = setTimeout(() => { if (TOUCH.size !== 1 || (drag && drag.moved)) return; const g = pick(px, py); if (g) { if (!SELS.size && sel) SELS.add(sel); SELS.add(g.id); sel = g.id; drag = null; uiProps(); draw(); $('hint').textContent = 'Pridėta prie pažymėtų: ' + SELS.size + '.'; flashHint(2500); } }, 550); }
+  }
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
   if (view === 'globe' && SPIN.on) { spinStop(); SPIN.caught = true; }        // pagautas – sustoja
   SPIN.hist = [];
@@ -1623,7 +1677,7 @@ cv.addEventListener('pointerdown', e => {
     drag = null; draw(); return;
   }
   if (legRect && e.button === 0 && sx >= legRect[0] && sx <= legRect[0] + legRect[2] && sy >= legRect[1] && sy <= legRect[1] + legRect[3]) { C().legMin = !C().legMin; drag = null; changed(); return; }
-  cv.setPointerCapture(e.pointerId);
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   drag = { sx, sy, lx: sx, ly: sy, moved: false, mode: 'pan' };
   if (tool === 'brush' && e.button === 0) { drag.mode = 'brush'; drag.path = [[sx, sy]]; return; }
   if (tool !== 'sel' || e.button !== 0) return;
@@ -1645,6 +1699,15 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (e.pointerType === 'touch' && TOUCH.has(e.pointerId)) {
+    TOUCH.set(e.pointerId, [sx, sy]);
+    if (TOUCH.size === 2 && pinch) {
+      const m = touchMid(), k = m[2] / (pinch[2] || 1), dx = m[0] - pinch[0], dy = m[1] - pinch[1];
+      if (view === 'globe') { glam -= dx / gR; gphi = Math.max(-1.55, Math.min(1.55, gphi + dy / gR)); } else if (view === 'world') { wcx += dx; wcy += dy; } else { fox += dx; foy += dy; }
+      zoomAt(k, m[0], m[1]); pinch = m; return;
+    }
+    if (TOUCH.size > 1) return;
+  }
   mouse = [sx, sy];
   if (drag) {
     const dx = sx - drag.lx, dy = sy - drag.ly;
@@ -1667,7 +1730,9 @@ cv.addEventListener('pointermove', e => {
   }
   draw();
 });
+cv.addEventListener('pointercancel', e => { TOUCH.delete(e.pointerId); if (TOUCH.size < 2) pinch = null; clearTimeout(lpT); });
 cv.addEventListener('pointerup', e => {
+  if (e.pointerType === 'touch') { const was = TOUCH.size; TOUCH.delete(e.pointerId); clearTimeout(lpT); if (was >= 2 || pinch) { if (TOUCH.size < 2) pinch = null; drag = null; return; } }
   const d = drag; drag = null; if (!d) return;
   if (view === 'globe' && d.mode === 'pan' && d.moved) {          // metimas: greitis iš paskutinių judesių
     const now = performance.now(), H2 = SPIN.hist.filter(h => now - h[0] < 120);
@@ -2060,7 +2125,7 @@ const VER = { db: null, mem: [] };
 function vOpen() {
   return new Promise(res => {
     if (VER.db) return res(VER.db);
-    try { const rq = indexedDB.open('engarde_versions', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('v', { keyPath: 'id', autoIncrement: true }); rq.onsuccess = () => res(VER.db = rq.result); rq.onerror = () => res(null); } catch (e) { res(null); }
+    try { const rq = indexedDB.open('engarde_versions', 2); rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('v')) d.createObjectStore('v', { keyPath: 'id', autoIncrement: true }); if (!d.objectStoreNames.contains('auto')) d.createObjectStore('auto'); }; rq.onsuccess = () => res(VER.db = rq.result); rq.onerror = () => res(null); } catch (e) { res(null); }
   });
 }
 async function vAll() { const db = await vOpen(); if (!db) return VER.mem.slice(); return new Promise(res => { const r = db.transaction('v').objectStore('v').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }); }
@@ -2259,6 +2324,7 @@ function uiProps() {
   if ($('pDelG')) $('pDelG').onclick = () => { snap(); S.feats = S.feats.filter(x => x.g !== f.g); sel = null; selV = -1; uiProps(); changed(); };
 }
 function uiPlanet() {
+  const c = S.ctr || [0, 0]; $('ctrLat').value = c[0]; $('ctrLon').value = c[1]; $('ctrLatV').textContent = Math.abs(c[0]) + '° ' + (c[0] >= 0 ? 'Š' : 'P'); $('ctrLonV').textContent = Math.abs(c[1]) + '° ' + (c[1] >= 0 ? 'R' : 'V');
   $('ext').value = S.ext; $('extv').textContent = S.ext + '°';
   const hk = S.ext / 360 * CIRC;
   $('planet').innerHTML = `Spindulys <span class="num">${Math.round(RKM).toLocaleString('lt-LT')} km</span> (Žemė × 1,3), pusiaujas <span class="num">${Math.round(CIRC).toLocaleString('lt-LT')} km</span>.<br>
@@ -2296,6 +2362,11 @@ $('layDel').onclick = () => {
   actLay = S.layers[S.layers.length - 1].id; sel = null; delArm = 0; b.textContent = 'Šalinti sluoksnį'; uiLayers(); uiProps(); changed();
 };
 $('ext').oninput = e => { S.ext = +e.target.value; uiPlanet(); uiProps(); changed(); };
+let ctrSnap = 0;
+for (const [id, i] of [['ctrLat', 0], ['ctrLon', 1]]) {
+  $(id).oninput = e => { if (Date.now() - ctrSnap > 1500) snap(); ctrSnap = Date.now(); S.ctr = S.ctr || [0, 0]; S.ctr[i] = +e.target.value; PH.eqc = null; PH.type = null; SKY.nkey = ''; insetCache = null; uiPlanet(); changed(); };
+  $(id).onchange = () => { $('hint').textContent = 'Lapo centras: ' + $('ctrLatV').textContent + ', ' + $('ctrLonV').textContent + '. Klimatas pasikeitė – spauskite „Perkurti visą florą“ ir „Sugeneruoti vandenynų sroves“.'; flashHint(8000); };
+}
 let rstArm = 0;
 $('bReset').onclick = () => {
   const b = $('bReset');
@@ -2330,7 +2401,8 @@ function expLeaflet() {
   return JSON.stringify(o);
 }
 function expSvg() {
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">\n<rect width="${W}" height="${H}" fill="${seaCol()}"/>\n`;
+  const defs = new Map();
+  let s = `<rect width="${W}" height="${H}" fill="${seaCol()}"/>\n`;
   for (const L of S.layers) {
     if (!L.vis) continue;
     s += `<g id="${esc(L.name)}" stroke="${L.stroke}" stroke-width="${L.w * 8}" fill="${L.fill}" fill-opacity="${L.fo}" stroke-linejoin="round">\n`;
@@ -2339,11 +2411,18 @@ function expSvg() {
       if (f.t === 'poly') s += `<polygon points="${d}"/>\n`;
       else if (f.t === 'line') s += `<polyline points="${d}" fill="none"/>\n`;
       else if (f.t === 'text') s += `<text x="${f.p[0][0]}" y="${f.p[0][1]}" font-family="Georgia,serif" font-size="${f.s || 150}" ${L.it ? 'font-style="italic" ' : ''}text-anchor="middle" stroke="none" fill="${L.stroke}" fill-opacity="1"${f.r ? ` transform="rotate(${f.r} ${f.p[0][0]} ${f.p[0][1]})"` : ''}>${esc(f.n)}</text>\n`;
+      else if (f.ic && f.ic.startsWith('sym:') && SYM[f.ic.slice(4)]) {      // ženklas – piešinys (symbol + use)
+        const key = f.ic.slice(4), v = SKIN[key] && SKIN[key].length ? (f.v != null ? f.v : f.id) % SKIN[key].length : 0, id = 'i_' + key.replace(/[^0-9A-Za-z_]/g, '_') + '_' + v;
+        if (!defs.has(id)) { const c = document.createElement('canvas'); c.width = c.height = 96; drawSym(c.getContext('2d'), key, 48, 52, 96 / 26 * 0.95, v); defs.set(id, c.toDataURL('image/png')); }
+        const sz = f.u ? 26 * f.u : 26 * 4.5 * (f.z || 1), x = f.p[0][0], y = f.p[0][1];
+        s += `<use href="#${id}" x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}"${f.a ? ` transform="rotate(${f.a} ${x} ${y})"` : ''}>${f.n ? `<title>${esc(f.n)}</title>` : ''}</use>\n`;
+      }
       else s += `<circle cx="${f.p[0][0]}" cy="${f.p[0][1]}" r="40" fill="${L.stroke}" fill-opacity="1"><title>${esc(f.n)}</title></circle>\n`;
     }
     s += '</g>\n';
   }
-  return s + '</svg>\n';
+  let d = ''; for (const [id, url] of defs) d += `<symbol id="${id}" viewBox="0 0 96 96"><image href="${url}" width="96" height="96"/></symbol>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}">\n<defs>\n${d}</defs>\n` + s + '</svg>\n';
 }
 function expSql() {
   const q = v => v == null || v === '' ? 'NULL' : typeof v === 'number' ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
@@ -2481,6 +2560,10 @@ for (const [id, key] of [['skMoons', 'moons'], ['skOrb', 'orbits'], ['skSun', 's
 $('skSpd').oninput = e => { SK().speed = +e.target.value; uiSky(); save(); };
 $('vSave').onclick = async () => { const n = await vSave($('vName').value.trim(), false); $('vName').value = ''; $('vMsg').textContent = 'Išsaugota versija v' + n + ' · ' + vTime(Date.now()) + '.'; };
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); uiSky();
+idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kopija (pvz. netilpo į localStorage) – ji atkuriama
+  if (!js) return; let A; try { A = JSON.parse(js); } catch (e) { return; }
+  if (A && A.feats && (A.savedAt || 0) > (S.savedAt || 0) + 1000) { S = A; W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id; PH.eqc = null; uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); draw(); $('ssave').textContent = 'Atkurta iš naršyklės duomenų bazės'; }
+});
 try { setHintOpen(localStorage.getItem(KEY + '_hint') === '1'); } catch (e) { setHintOpen(false); }
 if (S.fixCur && !S.fixCur2) setTimeout(() => {   // vieną kartą: sugeneruotos srovės perskaičiuojamos, kad nekirstų sausumos
   S.fixCur2 = 1; const had = S.feats.some(f => f.g === 'autocur');
