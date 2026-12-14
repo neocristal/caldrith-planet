@@ -86,10 +86,11 @@ footer b{color:var(--text);font-weight:500}
 #pal button.on{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
 #pal canvas{position:static;width:30px;height:30px;touch-action:auto;pointer-events:none}
 @media (max-width:760px){
-  body{grid-template-columns:1fr;grid-template-rows:auto 1fr 30% auto}
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 30% auto}
   header{padding:5px 8px;gap:4px 8px}
   header h1{font-size:13px}
   header button{padding:4px 7px;font-size:12px}
+  header .grp{flex-wrap:wrap;min-width:0}   /* įrankių mygtukai keliasi į kitą eilutę, kad 390 px telefone puslapis neslinktų į šoną */
   footer{font-size:11px;gap:2px 10px}
   #hint{left:52px;right:10px;top:14px;max-width:none;font-size:12px;overflow-wrap:anywhere}
   #hintBtn{left:12px;top:14px}

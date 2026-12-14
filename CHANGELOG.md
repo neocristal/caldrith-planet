@@ -12,6 +12,7 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 
 ### Pataisyta
 - README: lapo aukštis `H` – 13 977 px, kaip redaktoriuje.
+- Siaurame telefone (390 px) viršutinė mygtukų juosta nebetelpa į vieną eilutę ir keliasi žemyn, todėl puslapis neslenka į šoną (aptikta Firefox ir WebKit testuose).
 
 ## [1.8.0] – 2026-12-14
 
