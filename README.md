@@ -49,7 +49,9 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 
 ## Greitas paleidimas
 
-Ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
+Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/> (atnaujinamas po kiekvieno pakeitimo `main` šakoje).
+
+Vietoje: ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
 
 ```bash
 cd app
@@ -233,6 +235,7 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 - **Versijos** (skiltis „Versijos“): „Išsaugoti versiją“ įrašo visą žemėlapį su data, laiku ir numeriu (v1, v2…); sąraše galima atkurti, atsisiųsti ar ištrinti versiją. Prieš „Perkurti visą florą“, „Iš naujo“ ir atkūrimą versija išsaugoma automatiškai.
 
 - Pakeitimai saugomi naršyklės `localStorage`, o atsarginė kopija – IndexedDB. Jei žemėlapis per didelis `localStorage`, jis saugomas ir atkuriamas iš IndexedDB.
+- **Failas kompiuteryje** (skiltis „Failas kompiuteryje“): „Išsaugoti į failą…“ – pasirenkamas failas, ir kiekvienas pakeitimas įrašomas ir į jį, todėl išvalius naršyklę darbas nedingsta. „Atidaryti failą…“ įkelia projektą iš failo ir toliau rašo į jį. Perkrovus puslapį naršyklė gali paprašyti leidimo – spauskite „Tęsti įrašymą“. Automatinis įrašymas veikia Chrome ir Edge; Firefox ir Safari failas atsisiunčiamas ir atidaromas rankiniu būdu.
 - **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas.
 - **Importas**: projekto JSON, GeoJSON, Leaflet `data.json`.
 
@@ -311,7 +314,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright + Chromium; 16 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas):
+Redaktorius naršyklėje (Playwright; 18 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo):
 
 ```bash
 cd app && python3 -m http.server 8000
@@ -321,13 +324,15 @@ cd app && python3 -m http.server 8000
 node tests/e2e/check.js http://localhost:8000/
 ```
 
+Kitoje naršyklėje: `BROWSER=firefox` arba `BROWSER=webkit` prieš komandą. GitHub Actions paleidžia visas tris naršykles ir dar patikrina, ar `app/index.html` sutampa su `app_template.html` (perstatytas per `build.py`).
+
 ## Duomenų formatas
 
 Redaktoriaus būsena (projekto JSON):
 
 ```json
 {
-  "W": 14736, "H": 13976, "ext": 150, "nid": 1700,
+  "W": 14736, "H": 13977, "ext": 150, "nid": 1700,
   "carto": { "title": "Caldrith", "season": "", "grat": true, "hex": false, "leg": true, "rose": true, "frame": true, "art": true },
   "layers": [ { "id": "land", "name": "Sausuma", "vis": true, "lock": false, "stroke": "#5a4630", "fill": "#f0e3bf", "fo": 1, "w": 1.2 } ],
   "feats": [
@@ -347,7 +352,7 @@ Redaktoriaus būsena (projekto JSON):
 
 - Vidinės linijos (sienos, upės, kalnų ženklai) skenuotoje dalyje trūkinėja – vektorizuota iš 2000 px kopijos.
 - Pavadinimai perskaityti iš skeno ranka, vietos apytikslės.
-- Duomenys saugomi tik naršyklėje; bendro redagavimo nėra.
+- Duomenys saugomi naršyklėje ir (pasirinktinai) faile kompiuteryje; bendro redagavimo debesyje nėra.
 - Metų laikas keičiamas visam žemėlapiui.
 
 Kas planuojama – `ROADMAP.md`, kas padaryta – `CHANGELOG.md`.
