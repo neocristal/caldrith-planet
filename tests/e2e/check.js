@@ -137,6 +137,62 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Miestų geografija be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 5b. Ženklų dydžiai, tarpai ir užrašai visuose masteliuose (plokščias, pasaulio ir gaublio vaizdai)
+  { const { ctx, p, errs } = await fresh(b);
+    await p.click('#vFlat'); await p.waitForTimeout(300);
+    await p.evaluate(() => { let s = 7; Math.random = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); });
+    await p.click('#gGo'); await p.waitForTimeout(2500);                // gamta, jūros ženklai, kaimai ir keliai
+    await p.evaluate(() => {                                             // tankus visų rūšių gyvenviečių ir orientyrų spiečius su vardais
+      const O = buildOcc(), land = S.feats.filter(f => f.t === 'poly' && f.l === 'land').sort((a, b) => b.p.length - a.p.length)[0], bb = bbox(land);
+      const kinds = 'capital city city town town town village village village village fortress tower temple ruins port lighthouse camp mine post bridge battle treasure danger stones signpost mill smithy quarry sawmill oldmine'.split(' ');
+      const cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2; let i = 0;
+      for (let t = 0; t < 20000 && i < kinds.length; t++) { const x = cx + (Math.random() - 0.5) * 900, y = cy + (Math.random() - 0.5) * 700; if (O.water(x, y)) continue; S.feats.push({ id: S.nid++, l: 'user', t: 'pt', p: [[Math.round(x), Math.round(y)]], n: 'Gyvenvietė ' + kinds[i] + ' ' + i, ic: 'sym:' + kinds[i] }); i++; }
+      window.__C = [cx, cy]; changed();
+    });
+    const audit = () => p.evaluate(() => {
+      const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis); declutter();
+      const ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+      const I = MARKS.icons, L = MARKS.labels, r = { kmpp: +viewKmPx().toFixed(2), symMin: 1e9, uMin: 1e9, uMax: 0, ii: 0, ll: 0, li: 0, un: 0, txt: 0, prop: {} };
+      for (const e of I) r.symMin = Math.min(r.symMin, e.px);
+      for (let a = 0; a < I.length; a++) for (let c = a + 1; c < I.length; c++) { const A = I[a].r, B = I[c].r; if (ov(A, B) > 0.2 * Math.min((A[2] - A[0]) ** 2, (B[2] - B[0]) ** 2)) r.ii++; }
+      for (let a = 0; a < L.length; a++) for (let c = a + 1; c < L.length; c++) if (ov(L[a].r, L[c].r) > 1) r.ll++;
+      for (const l of L) if (I.some(e => e.id !== l.id && ov(l.r, e.r) > 4)) r.li++;
+      const blk = I.map(e => e.r).concat(L.map(l => l.r));
+      for (const f of S.feats) {
+        if (f.t === 'text' && vis[f.l]) { const q = scr(f.p[0]); if (q[2] && (f.s || 150) * txtS(q[3]) > TXT_MAX * (f.s || 150) / 150 + 0.01) r.txt++; }
+        if (f.t !== 'pt' || !f.u || !vis[f.l]) continue;
+        const q = scr(f.p[0]); if (!q[2] || q[0] < 0 || q[1] < 0 || q[0] > cw || q[1] > ch) continue;
+        const k = ptK(f, q[3]); if (!k) continue; const px = 26 * k;
+        r.uMin = Math.min(r.uMin, px); r.uMax = Math.max(r.uMax, px);
+        const rr = 13 * k * 0.6; if (blk.some(b => { const dx = Math.max(b[0] - q[0], 0, q[0] - b[2]), dy = Math.max(b[1] - q[1], 0, q[1] - b[3]); return dx * dx + dy * dy < rr * rr; })) r.un++;
+      }
+      // proporcijos: tikro dydžio gamtos ženklų dydžio ir žemės dydžio santykis vienodas visiems (bendras mastelio koeficientas)
+      const rat = view === 'globe' ? [] : S.feats.filter(f => f.u && f.t === 'pt' && !DISP.has(f.id)).map(f => { const q = scr(f.p[0]), k = ptK(f, q[3]); return k >= K0 && k < capK(f, q[3]) - 1e-9 ? k / f.u : 0; }).filter(Boolean);   // gaublyje mastelis kinta nuo centro į kraštą
+      r.prop = rat.length ? +(Math.max(...rat) / Math.min(...rat)).toFixed(4) : 1;
+      const cap = S.feats.find(f => f.ic === 'sym:capital'), vil = S.feats.find(f => f.ic === 'sym:village'), s = scr(cap.p[0])[3];
+      r.capVil = +(symK(cap, s, true) / symK(vil, s, true)).toFixed(3);
+      return r;
+    });
+    const rows = [];
+    for (const m of [1, 2, 4, 8, 16, 32, 64, 128]) {
+      await p.evaluate(m => { fit(); const [cx, cy] = window.__C; fs = Math.min(8, fs * m); fox = cw / 2 - cx * fs; foy = ch / 2 - cy * fs; draw(); }, m);
+      await p.waitForTimeout(120); rows.push(['plokščias ×' + m, await audit()]);
+      if (OUT && (m === 4 || m === 32)) await p.screenshot({ path: OUT + '/icons_x' + m + '.png', clip: { x: 0, y: 46, width: 1100, height: 926 } });
+    }
+    for (const v of ['vWorld', 'vGlobe']) { await p.click('#' + v); await p.waitForTimeout(250);
+      for (const m of [1, 8, 40]) {
+        await p.evaluate(([m, v]) => { fit(); const ll = lonlat(...window.__C); if (v === 'vWorld') { wpx *= m; wcx = cw / 2 - ll[0] * wpx; wcy = ch / 2 + ll[1] * wpx; } else { gz = m; glam = ll[0] * Math.PI / 180; gphi = ll[1] * Math.PI / 180; } draw(); }, [m, v]);
+        await p.waitForTimeout(120); rows.push([(v === 'vWorld' ? 'pasaulis ×' : 'gaublys ×') + m, await audit()]); } }
+    const bad = k => rows.filter(([, r]) => k(r)).map(([n, r]) => n + ' ' + JSON.stringify(r)).join('; ');
+    ok('Ženklai ne per maži: gamtos ir jūros ≥ 12 px, gyvenvietės ≥ 14 px', !bad(r => r.uMin < 11.99 || r.symMin < 14), bad(r => r.uMin < 11.99 || r.symMin < 14));
+    ok('Ženklai ne per dideli: gamtos ≤ 64 px, srities užrašai ribojami', !bad(r => r.uMax > 64.01 || r.txt), bad(r => r.uMax > 64.01 || r.txt) || 'didžiausias ' + Math.max(...rows.map(x => x[1].uMax)).toFixed(1) + ' px');
+    ok('Proporcijos išlaikomos visuose masteliuose', !bad(r => r.prop > 1.0001 || Math.abs(r.capVil - 1.6) > 0.001), bad(r => r.prop > 1.0001 || Math.abs(r.capVil - 1.6) > 0.001));
+    ok('Gyvenviečių ženklai neužlipa vienas ant kito', !bad(r => r.ii), bad(r => r.ii));
+    ok('Užrašai neužlipa ant užrašų ir kitų ženklų', !bad(r => r.ll || r.li), bad(r => r.ll || r.li));
+    ok('Gamtos ženklai neužlipa ant gyvenviečių ir užrašų', !bad(r => r.un), bad(r => r.un) || rows.length + ' mastelių');
+    ok('Mastelių patikra be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 6. Valstybė per 180° dienovidinį ir prie ašigalio; SVG su piešiniais; lapo centras
   { const { ctx, p, errs } = await fresh(b);
     const r = await p.evaluate(() => {
