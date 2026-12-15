@@ -221,6 +221,17 @@ Prieš dedant bet kokį ženklą tikrinama, kas toje vietoje jau yra: ežerai ir
 - Žymeklis, padėtas ant užimtos vietos, perkeliamas į artimiausią laisvą vietą.
 - Generatorius tikrina viską iš karto.
 
+### Miestai pagal geografiją
+
+Kiekvienas miestas tikrinamas pagal tikrus žemėlapio sluoksnius (sausuma, ežerai, upės):
+
+- **Pakrantės miestas** (vanduo iki 25 km) pritraukiamas prie kranto, kad liestų vandenį; miesto plane jūra ar ežeras rodomi ta kryptimi, kur jie yra žemėlapyje.
+- **Uostas** visada statomas ant kranto (ieškoma iki 60 km); jei arti vandens nėra, uostas nededamas.
+- **Upės miestas** (upė iki 20 km) perkeliamas ant upės, todėl upė dalija miestą pusiau – plane ji teka per miestą ta pačia kryptimi kaip žemėlapyje, keliai ją kerta tiltais. Upės, kurios žemėlapyje nėra, plane nebepiešiama.
+- Taip tikrinama dedant miestą, perkeliant jį tempiant ir generuojant kaimus. Išjungiama varnele „Pritraukti miestus prie kranto ir ant upių“ (skiltis „Miestai ir geografija“).
+- **Patikrinti miestus** išvardija miestus, kurie neatitinka žemėlapio (spustelėjus – parodo); **Pataisyti visus** juos perkelia (Ctrl+Z – atšaukti). Pažymėto miesto skiltyje rodoma jo geografija ir mygtukas „Pritraukti prie vandens“.
+- Upės imamos iš sluoksnio „Upės“ (nupieštos teptuku ar linija); skeno sluoksnyje „Sienos, upės, kalnai“ upės neatskirtos nuo sienų, todėl jos netikrinamos.
+
 ## Mastelis ir retinimas
 
 - **Dydis visada proporcingas žemės atstumui**: priartinus ženklai rodomi tikru dydžiu (km). Nutolinus jie apibendrinami – paliekama vis mažiau ženklų (ties ~5 000 km liniuote – tik keli bendro vaizdo), kiekvienas atstovauja šalia esantiems ir užima jų bendrą žemės plotą, bet neviršija sausumos, ant kurios stovi. Artinant ženklų daugėja ir jie išsidėsto proporcingai.
@@ -314,7 +325,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 18 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo):
+Redaktorius naršyklėje (Playwright; 23 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės):
 
 ```bash
 cd app && python3 -m http.server 8000

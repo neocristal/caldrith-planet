@@ -108,6 +108,35 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Didelis žemėlapis be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 5a. Miestai pagal geografiją: pakrantės miestas liečia vandenį, uostas ant kranto, upė teka per miestą
+  { const { ctx, p, errs } = await fresh(b);
+    await p.click('#vFlat'); await p.waitForTimeout(300);
+    const s = await p.evaluate(() => {
+      const O = buildOcc(), kpu = kmPerUnit(), L = S.feats.find(f => f.l === 'land' && f.p.length > 200); let a, nx, ny;
+      for (let i = 37; i < L.p.length && !a; i += 37) { const A = L.p[i], B = L.p[(i + 1) % L.p.length], el = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+        for (const sg of [1, -1]) { const ux = -(B[1] - A[1]) / el * sg, uy = (B[0] - A[0]) / el * sg; if (!O.water(A[0] + ux * 60 / kpu, A[1] + uy * 60 / kpu) && !O.water(A[0] + ux * 30 / kpu, A[1] + uy * 30 / kpu) && O.water(A[0] - ux * 2, A[1] - uy * 2)) { a = A; nx = ux; ny = uy; break; } } }
+      const tx = -ny, ty = nx, at = (d, t) => [a[0] + nx * d / kpu + tx * t / kpu, a[1] + ny * d / kpu + ty * t / kpu], riv = [];
+      for (let k = 0; k <= 40; k++) riv.push(at(k * 3 + 0.8, Math.sin(k / 6) * 4).map(Math.round));
+      S.feats.push({ id: S.nid++, l: 'rivers', t: 'line', p: riv, n: 'Upė' });
+      const bad = at(12, 60); S.feats.push({ id: S.nid++, l: 'user', t: 'pt', p: [bad.map(Math.round)], n: 'Toli nuo kranto', ic: 'sym:town' });
+      fs = 0.6; centerOn(at(40, 0)); changed();
+      const sc = q => scr(q).slice(0, 2), cv = document.getElementById('cv').getBoundingClientRect();
+      return { left: cv.left, top: cv.top, river: sc(at(70, 10)), port: sc(at(14, -45)) };
+    });
+    await p.evaluate(() => { curSym = 'city'; setTool('pt'); }); await p.mouse.click(s.left + s.river[0], s.top + s.river[1]);
+    await p.evaluate(() => { curSym = 'port'; setTool('pt'); }); await p.mouse.click(s.left + s.port[0], s.top + s.port[1]);
+    const g = await p.evaluate(() => S.feats.filter(f => f.ic === 'sym:city' || f.ic === 'sym:port').slice(-2).map(f => cityGeo(f.p[0][0], f.p[0][1])).map(g => [g.river ? g.river.km : -1, g.water ? g.water.km : -1, g.at]));
+    ok('Miestas prie upės perkeliamas ant upės', g[0][0] >= 0 && g[0][0] <= 2, 'iki upės ' + g[0][0].toFixed(1) + ' km');
+    ok('Uostas perkeliamas ant kranto', g[1][1] >= 0 && g[1][1] <= 4 && !g[1][2], 'iki vandens ' + g[1][1].toFixed(1) + ' km');
+    await p.evaluate(() => setTool('sel'));
+    await p.click('#caGo'); const before = await p.textContent('#caMsg');
+    await p.click('#caFix'); const after = await p.textContent('#caMsg');
+    ok('Patikra randa ir pataiso miestą prie kranto', /Neatitinka: 1/.test(before) && /Visi 3/.test(after), before + ' → ' + after);
+    const plan = await p.evaluate(() => { const c = S.feats.filter(isCity), r = c.map(f => { const d = cityGen(f); return [!!d.water, !!d.river]; }); return r; });
+    ok('Miesto planas rodo vandenį ir upę pagal žemėlapį', plan[0][0] && plan[1][1] && !plan[1][0] && plan[2][0], JSON.stringify(plan));
+    ok('Miestų geografija be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 6. Valstybė per 180° dienovidinį ir prie ašigalio; SVG su piešiniais; lapo centras
   { const { ctx, p, errs } = await fresh(b);
     const r = await p.evaluate(() => {
