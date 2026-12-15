@@ -7,8 +7,9 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 ### Pridėta
 - **Failas kompiuteryje**: „Išsaugoti į failą…“ susieja žemėlapį su failu ir įrašo į jį kiekvieną pakeitimą (Chrome, Edge); „Atidaryti failą…“ įkelia projektą ir toliau rašo į tą patį failą; po perkrovimo – „Tęsti įrašymą“. Firefox ir Safari failas atsisiunčiamas ir atidaromas rankiniu būdu.
 - **GitHub Pages**: redaktorius su ikonomis paskelbiamas po kiekvieno pakeitimo `main` šakoje.
+- **Miestai pagal geografiją**: pakrantės miestas pritraukiamas prie kranto, uostas statomas tik ant kranto, miestas prie upės perkeliamas ant jos (upė dalija miestą pusiau, plane – ta pačia kryptimi kaip žemėlapyje, su tiltais). Tikrinama dedant, tempiant ir generuojant kaimus; skiltis „Miestai ir geografija“ su „Patikrinti miestus“ ir „Pataisyti visus“. Miesto plane nebepiešiama upė, kurios žemėlapyje nėra.
 - **CI**: naršyklės testai Chromium, Firefox ir WebKit; patikra, ar `app/index.html` sutampa su `app_template.html`.
-- 2 nauji naršyklės patikrinimai (įrašymas į failą, atidarymas iš failo) – iš viso 18.
+- 7 nauji naršyklės patikrinimai (įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės) – iš viso 23.
 
 ### Pataisyta
 - README: lapo aukštis `H` – 13 977 px, kaip redaktoriuje.
