@@ -11,14 +11,27 @@ jobs:
         run: git clone --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" .
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install numpy scipy pillow pytest
+      - run: pip install numpy scipy pillow pytest shapely
       - run: python -m pytest -q tests
+      - name: index.html sutampa su šaltiniu (app_template.html + build.py)
+        run: |
+          cp app/index.html /tmp/index_repo.html
+          (cd app && python ../tools/build.py ../data/world_data.json ../data/data.json)
+          if ! cmp -s app/index.html /tmp/index_repo.html; then
+            echo "::error file=app/index.html::app/index.html nesutampa su app_template.html. Perstatykite: cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json"
+            exit 1
+          fi
   editor:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    name: editor (${{ matrix.browser }})
     steps:
       - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
         run: git clone --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" .
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - run: npm i playwright@1 && npx playwright install --with-deps chromium
-      - run: (cd app && python3 -m http.server 8000 &) && sleep 2 && node tests/e2e/check.js http://localhost:8000/
+      - run: npm i playwright@1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: (cd app && python3 -m http.server 8000 &) && sleep 2 && BROWSER=${{ matrix.browser }} node tests/e2e/check.js http://localhost:8000/

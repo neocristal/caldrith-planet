@@ -10,7 +10,9 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [ ] **Pavadinimų patikra.** Dalis iš skeno perskaitytų pavadinimų gali būti netikslūs (pvz. „Azadikan“, „Neprasiovicų jūra“); vietos apytikslės.
 - [x] **Caldrith klimato platuma** – lapo centrą galima perkelti (1.8.0). Lieka nuspręsti, kur Caldrith iš tikrųjų yra.
 - [x] **Testai** – pytest ir Playwright (1.8.0).
-- [ ] **Testai Firefox ir Safari** naršyklėse; automatinis testų paleidimas (GitHub Actions).
+- [x] **Testai Firefox ir Safari (WebKit)** naršyklėse ir automatinis paleidimas GitHub Actions (1.9.0).
+- [x] **Paskelbimas per GitHub Pages** (1.9.0).
+- [x] **Įrašymas į failą kompiuteryje** po kiekvieno pakeitimo (1.9.0) – pirmas žingsnis link saugojimo už naršyklės ribų.
 
 ## 2. Svarbu (žemėlapio kokybė)
 

@@ -2,6 +2,18 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.9.0] – 2026-12-14
+
+### Pridėta
+- **Failas kompiuteryje**: „Išsaugoti į failą…“ susieja žemėlapį su failu ir įrašo į jį kiekvieną pakeitimą (Chrome, Edge); „Atidaryti failą…“ įkelia projektą ir toliau rašo į tą patį failą; po perkrovimo – „Tęsti įrašymą“. Firefox ir Safari failas atsisiunčiamas ir atidaromas rankiniu būdu.
+- **GitHub Pages**: redaktorius su ikonomis paskelbiamas po kiekvieno pakeitimo `main` šakoje.
+- **CI**: naršyklės testai Chromium, Firefox ir WebKit; patikra, ar `app/index.html` sutampa su `app_template.html`.
+- 2 nauji naršyklės patikrinimai (įrašymas į failą, atidarymas iš failo) – iš viso 18.
+
+### Pataisyta
+- README: lapo aukštis `H` – 13 977 px, kaip redaktoriuje.
+- Siaurame telefone (390 px) viršutinė mygtukų juosta nebetelpa į vieną eilutę ir keliasi žemyn, todėl puslapis neslenka į šoną (aptikta Firefox ir WebKit testuose).
+
 ## [1.8.0] – 2026-12-14
 
 ### Pridėta

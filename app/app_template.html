@@ -86,10 +86,11 @@ footer b{color:var(--text);font-weight:500}
 #pal button.on{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
 #pal canvas{position:static;width:30px;height:30px;touch-action:auto;pointer-events:none}
 @media (max-width:760px){
-  body{grid-template-columns:1fr;grid-template-rows:auto 1fr 30% auto}
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 30% auto}
   header{padding:5px 8px;gap:4px 8px}
   header h1{font-size:13px}
   header button{padding:4px 7px;font-size:12px}
+  header .grp{flex-wrap:wrap;min-width:0}   /* įrankių mygtukai keliasi į kitą eilutę, kad 390 px telefone puslapis neslinktų į šoną */
   footer{font-size:11px;gap:2px 10px}
   #hint{left:52px;right:10px;top:14px;max-width:none;font-size:12px;overflow-wrap:anywhere}
   #hintBtn{left:12px;top:14px}
@@ -196,6 +197,13 @@ footer b{color:var(--text);font-weight:500}
     <div class="row" style="margin:0"><input type="text" id="vName" placeholder="Pavadinimas (nebūtinas)"><button id="vSave" class="on">Išsaugoti versiją</button></div>
     <div id="vList" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div>
     <p class="small" id="vMsg" style="margin:6px 0 0">Versijos saugomos šioje naršyklėje su data ir laiku. Prieš „Perkurti visą florą“ ir „Iš naujo“ versija išsaugoma automatiškai. Svarbias versijas atsisiųskite.</p>
+  </section>
+  <section>
+    <h2>Failas kompiuteryje</h2>
+    <div class="row" style="margin:0"><button id="fSave" class="on" title="Pasirinkti failą, į kurį žemėlapis bus įrašomas po kiekvieno pakeitimo">Išsaugoti į failą…</button><button id="fOpen" title="Atidaryti anksčiau išsaugotą projekto failą">Atidaryti failą…</button></div>
+    <div class="row" style="margin:6px 0 0"><button id="fResume" style="display:none"></button><button id="fUnlink" style="display:none">Atsieti</button></div>
+    <input type="file" id="fPick" accept=".json,application/json" style="display:none">
+    <p class="small" id="fMsg" style="margin:6px 0 0"></p>
   </section>
   <section>
     <h2>Dangus (gaublys)</h2>
@@ -355,6 +363,7 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     S.savedAt = Date.now(); const js = JSON.stringify(S, (k, v) => k === '_b' ? undefined : v);
+    fileWrite(js);
     let ls = true; try { localStorage.setItem(KEY, js); } catch (e) { ls = false; try { localStorage.removeItem(KEY); } catch (e2) {} }
     idbAuto(js).then(ok => { $('ssave').textContent = ls ? 'Išsaugota šioje naršyklėje' : ok ? 'Išsaugota naršyklės duomenų bazėje (didelis žemėlapis)' : 'Naršyklė neleidžia saugoti – eksportuokite pakeitimus'; });
   }, 700);
@@ -2693,6 +2702,75 @@ $('hintBtn').onclick = () => setHintOpen(!$('hint').classList.contains('open'));
 for (const [id, key] of [['skMoons', 'moons'], ['skOrb', 'orbits'], ['skSun', 'sun'], ['skAnim', 'anim']]) $(id).onchange = e => { SK()[key] = e.target.checked; if (key === 'moons' && e.target.checked && view === 'globe' && gz > 0.62) gz = 0.6; uiSky(); save(); draw(); skyStart(); };
 $('skSpd').oninput = e => { SK().speed = +e.target.value; uiSky(); save(); };
 $('vSave').onclick = async () => { const n = await vSave($('vName').value.trim(), false); $('vName').value = ''; $('vMsg').textContent = 'Išsaugota versija v' + n + ' · ' + vTime(Date.now()) + '.'; };
+/* ================= Failas kompiuteryje: automatinis įrašymas į pasirinktą failą (File System Access API) ================= */
+// Chromium naršyklės (Chrome, Edge) leidžia įrašyti tiesiai į failą po kiekvieno pakeitimo; kitur failas atsisiunčiamas ir atidaromas rankiniu būdu.
+const FILE = { h: null, live: false, busy: false, pend: null, at: 0 };
+const fsOk = typeof window.showSaveFilePicker === 'function' && window.self === window.top;
+const fName = () => FILE.h ? FILE.h.name : '';
+function fUi(msg) {
+  const linked = !!FILE.h;
+  $('fResume').style.display = linked && !FILE.live ? '' : 'none';
+  $('fResume').textContent = 'Tęsti įrašymą į „' + fName() + '“';
+  $('fUnlink').style.display = linked ? '' : 'none';
+  $('fMsg').textContent = msg || (FILE.live ? 'Kiekvienas pakeitimas įrašomas į „' + fName() + '“' + (FILE.at ? ' (paskutinį kartą ' + vTime(FILE.at) + ')' : '') + '.'
+    : linked ? 'Failas „' + fName() + '“ susietas, bet naršyklė prašo leidimo vėl į jį rašyti.'
+    : fsOk ? 'Žemėlapis saugomas tik šioje naršyklėje. Pasirinkite failą, ir kiekvienas pakeitimas bus įrašomas ir į jį.'
+    : 'Ši naršyklė neleidžia rašyti tiesiai į failą: „Išsaugoti į failą“ atsisiunčia projekto JSON, „Atidaryti failą“ jį vėl įkelia.');
+}
+async function fStore(h) { const db = await vOpen(); if (!db) return; try { const t = db.transaction('auto', 'readwrite'); h ? t.objectStore('auto').put(h, KEY + '_file') : t.objectStore('auto').delete(KEY + '_file'); } catch (e) {} }
+async function fStored() { const db = await vOpen(); if (!db) return null; return new Promise(res => { try { const r = db.transaction('auto').objectStore('auto').get(KEY + '_file'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } }); }
+async function fileWrite(js) {
+  if (!FILE.h || !FILE.live) return;
+  if (FILE.busy) { FILE.pend = js; return; }
+  FILE.busy = true;
+  try { const w = await FILE.h.createWritable(); await w.write(js); await w.close(); FILE.at = Date.now(); fUi(); $('ssave').textContent = 'Išsaugota faile „' + fName() + '“'; }
+  catch (e) { FILE.live = false; fUi('Į „' + fName() + '“ įrašyti nepavyko (' + (e && e.name || 'klaida') + '). Spauskite „Tęsti įrašymą“ arba pasirinkite kitą failą.'); }
+  FILE.busy = false;
+  if (FILE.pend) { const n = FILE.pend; FILE.pend = null; fileWrite(n); }
+}
+async function fLink(h) { FILE.h = h; FILE.live = true; FILE.at = 0; await fStore(h); await fileWrite(clean()); }
+function useProject(d, from) {
+  if (!d || !d.layers || !d.feats) { fUi('„' + from + '“ – ne Caldrith projekto failas (trūksta sluoksnių ar objektų).'); return false; }
+  snap(); S = d; W = S.W; H = S.H; sel = null; PH.eqc = null;
+  actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id;
+  uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); updBtns(); changed(); return true;
+}
+$('fSave').onclick = async () => {
+  if (!fsOk) {   // atsarginis kelias: atsisiųsti projekto JSON
+    const data = clean(), name = 'engarde_projektas.json';
+    if (dlCap) { try { await dlCap.save({ filename: name, data }); fUi('Atsisiųsta: „' + name + '“.'); } catch (e) { fUi(e && e.code === 'declined' ? 'Atšaukta.' : 'Atsisiųsti nepavyko – naudokite „Eksportuoti“.'); } return; }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; a.click(); fUi('Atsisiųsta: „' + name + '“.'); } catch (e) { fUi('Atsisiųsti nepavyko – naudokite „Eksportuoti“.'); }
+    return;
+  }
+  try { const h = await showSaveFilePicker({ suggestedName: 'engarde_projektas.json', types: [{ description: 'Caldrith projektas', accept: { 'application/json': ['.json'] } }] }); await fLink(h); }
+  catch (e) { if (e && e.name !== 'AbortError') fUi('Failo pasirinkti nepavyko: ' + e.message); }
+};
+$('fOpen').onclick = async () => {
+  if (!fsOk) { $('fPick').value = ''; $('fPick').click(); return; }
+  try {
+    const [h] = await showOpenFilePicker({ types: [{ description: 'Caldrith projektas', accept: { 'application/json': ['.json'] } }] });
+    let d; try { d = JSON.parse(await (await h.getFile()).text()); } catch (e) { fUi('„' + h.name + '“ – ne JSON: ' + e.message); return; }
+    if (!useProject(d, h.name)) return;
+    if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') await fLink(h); else fUi('Atidaryta „' + h.name + '“, bet įrašyti į jį neleista – pakeitimai saugomi tik naršyklėje.');
+  } catch (e) { if (e && e.name !== 'AbortError') fUi('Atidaryti nepavyko: ' + e.message); }
+};
+$('fPick').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); } catch (er) { fUi('„' + f.name + '“ – ne JSON: ' + er.message); return; }
+  if (useProject(d, f.name)) fUi('Atidaryta „' + f.name + '“. Pakeitimai saugomi naršyklėje; norėdami turėti failą, vėl spauskite „Išsaugoti į failą“.');
+};
+$('fResume').onclick = async () => {
+  try { if ((await FILE.h.requestPermission({ mode: 'readwrite' })) === 'granted') { FILE.live = true; await fileWrite(clean()); } else fUi('Leidimas neduotas.'); }
+  catch (e) { fUi('Nepavyko: ' + e.message); }
+};
+$('fUnlink').onclick = async () => { FILE.h = null; FILE.live = false; await fStore(null); fUi(); };
+fUi();
+if (fsOk) fStored().then(async h => {   // po perkrovimo: tas pats failas, jei naršyklė dar leidžia į jį rašyti
+  if (!h || !h.queryPermission) return; FILE.h = h;
+  try { FILE.live = (await h.queryPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { FILE.live = false; }
+  fUi();
+});
+
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); uiSky();
 idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kopija (pvz. netilpo į localStorage) – ji atkuriama
   if (!js) return; let A; try { A = JSON.parse(js); } catch (e) { return; }
