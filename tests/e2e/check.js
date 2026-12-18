@@ -274,6 +274,34 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Skenas ir tapyta kartografija be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 11. Kalbos: vertimas, teksto perrašymas, nauja kalba, žemėlapio pavadinimai
+  { const { ctx, p, errs } = await fresh(b);
+    await p.selectOption('#langSel', 'en'); await p.waitForTimeout(500);
+    const en = await p.evaluate(() => { const left = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { const e = n.parentElement; if (!e || e.closest('script,style,[data-notr]') || (!e.offsetParent && e.tagName !== 'OPTION')) continue; if (/[ąčęėįšųūžĄČĘĖĮŠŲŪŽ]/.test(n.data)) left.push(n.data.trim()); }
+      return [document.getElementById('vWorld').textContent, document.getElementById('kWorld').textContent, document.querySelector('[data-tool="meas"]').title, left.length, left.slice(0, 5), document.documentElement.lang]; });
+    ok('Anglų kalba – sąsaja išversta', en[0] === 'World' && /world/i.test(en[1]) && !/[ąčęėįšųūž]/i.test(en[2]) && en[3] < 8 && en[5] === 'en', JSON.stringify(en));
+    for (const L of ['pl', 'ja', 'de', 'fr']) { await p.selectOption('#langSel', L); await p.waitForTimeout(250); }
+    const fr = await p.evaluate(() => document.getElementById('vGlobe').textContent);
+    ok('Lenkų, japonų, vokiečių, prancūzų kalbos', fr && fr !== 'Gaublys', fr);
+    await p.selectOption('#langSel', 'en'); await p.waitForTimeout(300);
+    const ov = await p.evaluate(async () => { const q = document.getElementById('i18nQ'); q.value = 'Pasaulis'; q.dispatchEvent(new Event('input'));
+      const row = [...document.querySelectorAll('#i18nList .tr')].find(r => r.querySelector('small').textContent === 'Pasaulis'); const inp = row.querySelector('input'); inp.value = 'Planet'; inp.dispatchEvent(new Event('change'));
+      await new Promise(r => setTimeout(r, 100)); return [document.getElementById('vWorld').textContent, JSON.parse(localStorage.getItem('engarde_i18n')).over.en.Pasaulis]; });
+    ok('Tekstą galima perrašyti', ov[0] === 'Planet' && ov[1] === 'Planet', JSON.stringify(ov));
+    const nl = await p.evaluate(async () => { document.getElementById('i18nCode').value = 'es'; document.getElementById('i18nName').value = 'Español'; document.getElementById('i18nFrom').value = 'en'; document.getElementById('i18nAdd').click();
+      await new Promise(r => setTimeout(r, 150)); return [IL.lang, [...document.getElementById('langSel').options].some(o => o.value === 'es'), document.getElementById('vGlobe').textContent]; });
+    ok('Naują kalbą galima pridėti', nl[0] === 'es' && nl[1] && nl[2] === 'Globe', JSON.stringify(nl));
+    const mp = await p.evaluate(async () => { const f = S.feats.find(f => f.t === 'text' && f.n === 'MILTOS JŪRA'); document.getElementById('i18nKind').value = 'map'; document.getElementById('i18nKind').dispatchEvent(new Event('change'));
+      const q = document.getElementById('i18nQ'); q.value = 'MILTOS'; q.dispatchEvent(new Event('input')); const inp = document.querySelector('#i18nList .tr input'); inp.value = 'MAR DE MILTOS'; inp.dispatchEvent(new Event('change'));
+      const a = nameOf(f); IL.lang = 'en'; const b = nameOf(f); IL.lang = 'es'; return [a, b]; });
+    ok('Žemėlapio pavadinimai kiekviena kalba', mp[0] === 'MAR DE MILTOS' && mp[1] === 'MILTOS SEA', JSON.stringify(mp));
+    await p.selectOption('#langSel', 'lt'); await p.waitForTimeout(300);
+    const lt = await p.evaluate(() => [document.getElementById('vWorld').textContent, document.getElementById('kWorld').textContent]);
+    ok('Grįžtama į lietuvių kalbą', lt[0] === 'Pasaulis' && /pasaulis/i.test(lt[1]), JSON.stringify(lt));
+    ok('Kalbos be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

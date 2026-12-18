@@ -2,6 +2,19 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.13.0] – 2026-12-18
+
+### Pridėta
+- **Kalbos**: redaktorius lietuvių, anglų, lenkų, japonų, vokiečių ir prancūzų kalbomis (628 tekstai). Kalba pasirenkama viršutinėje juostoje; numatytoji – lietuvių.
+- **Kalbos ir tekstai** (skiltis):
+  - bet kurį sąsajos tekstą galima perrašyti bet kuria kalba, ir lietuvišką; yra paieška;
+  - žemėlapio pavadinimai kiekviena kalba: bendrieji žodžiai (jūra, įlanka, sala, srovė) išverčiami savaime, savas vertimas įrašomas kiekvienam pavadinimui;
+  - naujos kalbos pridėjimas (kodas, pavadinimas, iš kurios kalbos kopijuoti);
+  - kalbos failo eksportas ir importas (JSON); pakeitimai saugomi atskirai nuo žemėlapio.
+- Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės.
+- `i18n/` – vertimų failai; `build.py` juos įdeda į `app/index.html`.
+- 7 nauji naršyklės patikrinimai (iš viso 55).
+
 ## [1.12.1] – 2026-12-18
 
 ### Pakeista

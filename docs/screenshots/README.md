@@ -127,3 +127,5 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 121 | [121_paint_globe.webp](121_paint_globe.webp) | Tapytas žemėlapis – gaublys su mėnuliais |
 | 122 | [122_paint_scan_4k.webp](122_paint_scan_4k.webp) | Ranka piešto žemėlapio sritis 4K (sumažinta peržiūra) |
 | 123 | [123_paint_world_4k.webp](123_paint_world_4k.webp) | Visas pasaulis 4K (sumažinta peržiūra) |
+| 124 | [124_lang_en.webp](124_lang_en.webp) | Redaktorius anglų kalba |
+| 125 | [125_lang_ja.webp](125_lang_ja.webp) | Redaktorius japonų kalba |

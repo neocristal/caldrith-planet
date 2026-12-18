@@ -115,5 +115,13 @@ if os.path.exists(SF):
     print("skenas:", len(sf.get("rivers", [])), "upės,", len(sf.get("cities", [])), "miestai,", len(mtns), "kalnų taškai")
 state = dict(W=W, H=H, ext=150, nid=nid, layers=layers, feats=feats, patches=patches, mtns=mtns, scanbox=scanbox, fixScan=1)
 html = open("app_template.html", encoding="utf-8").read().replace("/*DATA*/", json.dumps(state, ensure_ascii=False, separators=(",", ":")))
+# --- vertimai: i18n/<kalba>.json (raktas – lietuviškas tekstas)
+I18 = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..", "i18n")
+tr = {}
+if os.path.isdir(I18):
+    for fn in sorted(os.listdir(I18)):
+        if fn.endswith(".json") and fn != "keys.json": tr[fn[:-5]] = json.load(open(os.path.join(I18, fn), encoding="utf-8"))
+html = html.replace("/*I18N*/{}", json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
+print("vertimai:", ", ".join("%s %d" % (k, len(v)) for k, v in tr.items()))
 open("index.html", "w", encoding="utf-8").write(html)
 print("index.html", len(html)//1024, "KB,", len(feats), "objektai")
