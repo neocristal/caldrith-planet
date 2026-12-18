@@ -6,6 +6,7 @@
     3840,
     2160
   ],
+  "style": "viduramžių pergamentas",
   "generated": "2026-12-18",
   "items": [
     {
@@ -28,7 +29,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L1_siaures_vakarai.webp",
@@ -50,7 +52,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L1_siaures_rytai.webp",
@@ -72,7 +75,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L1_pietvakariai.webp",
@@ -94,7 +98,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L1_pietryciai.webp",
@@ -116,7 +121,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_dimano_ilanka.webp",
@@ -138,7 +144,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_britalija.webp",
@@ -160,7 +167,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_aryno_jura.webp",
@@ -182,7 +190,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_egni.webp",
@@ -204,7 +213,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_22_s_135_v.webp",
@@ -226,7 +236,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_65_p_45_v.webp",
@@ -248,7 +259,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_22_p_135_r.webp",
@@ -270,7 +282,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L2_65_p_45_r.webp",
@@ -292,7 +305,31 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
+    },
+    {
+      "file": "L3_caldrith_skenas.webp",
+      "name": "Caldrith skenas",
+      "level": 3,
+      "parent": null,
+      "center": [
+        4.422,
+        -0.981
+      ],
+      "span_deg": 57.2011,
+      "bounds_deg": [
+        -24.1786,
+        -17.0688,
+        33.0225,
+        15.1068
+      ],
+      "km_per_px": 2.871,
+      "size_px": [
+        2880,
+        3840
+      ],
+      "view": "flat"
     },
     {
       "file": "L3_eruskul.webp",
@@ -314,7 +351,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     },
     {
       "file": "L4_eruskul.webp",
@@ -336,7 +374,8 @@
       "size_px": [
         3840,
         2160
-      ]
+      ],
+      "view": "world"
     }
   ]
 }

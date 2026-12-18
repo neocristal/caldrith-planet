@@ -6,8 +6,9 @@
  *
  * Etapai: L0 – visas pasaulis; L1 – 2×2; L2 – 4×4 kadrai, kuriuose yra sausumos (ne daugiau --max2);
  * papildomos vietos – maps/4k/plan.json masyve "extra": [{"name":"…","lon":…,"lat":…,"span":…}]
- * Pagal nutylėjimą prieš piešiant išdėstoma gamta (--no-nature – be jos); --q=0.88 – WebP kokybė.
- * (span – kadro plotis ilgumos laipsniais; 360 = visas pasaulis, 45 = 8 kartus artimiau). */
+ * Pagal nutylėjimą prieš piešiant viskas perkuriama: reljefas, upės, gamta, gyvenvietės, keliai, srovės (--no-nature – be to); --q=0.88 – WebP kokybė.
+ * (span – kadro plotis ilgumos laipsniais; 360 = visas pasaulis, 45 = 8 kartus artimiau).
+ * Lapo (skeno) projekcija: {"name":…,"view":"flat","cx":…,"cy":…,"mw":…,"pw":2880,"ph":3840} – centras ir plotis lapo taškais, kadro dydis px. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const URL = process.argv[2] || 'http://localhost:31101/', OUT = process.argv[3] || 'maps/4k';
@@ -28,10 +29,9 @@ function grid(level) {                       // kadrų centrai: 2^L stulpelių, 
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   await p.goto(URL); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats && window.EG4K, null, { timeout: 30000 });
   await p.waitForTimeout(2500);
-  if (!process.argv.includes('--no-nature')) {     // gamta (miškai, kalnai, kaimai, keliai) – kaip redaktoriaus „Išdėstyti gamtą“
-    await p.evaluate(() => document.getElementById('gGo').click());
-    await p.waitForFunction(() => /Išdėstyta/.test(document.getElementById('gMsg').textContent), null, { timeout: 120000 });
-    console.log(await p.evaluate(() => document.getElementById('gMsg').textContent));
+  if (!process.argv.includes('--no-nature')) {     // reljefas, upės, gamta, gyvenvietės, keliai, srovės – kaip redaktoriaus „Perkurti viską“
+    await p.evaluate(() => rebuildAll());
+    console.log(await p.evaluate(() => document.getElementById('clrMsg').textContent));
   }
   const jobs = [{ name: 'Pasaulis', lon: 0, lat: 0, span: 360 }];
   for (const g of grid(1)) jobs.push({ name: [['Šiaurės vakarai', 'Šiaurės rytai'], ['Pietvakariai', 'Pietryčiai']][g.r][g.c], ...g });
@@ -46,11 +46,11 @@ function grid(level) {                       // kadrų centrai: 2^L stulpelių, 
     let file = 'L' + meta.level + '_' + slug(j.name); while (used.has(file)) file += '_' + (j.c ?? used.size); used.add(file); file += '.webp';
     const t0 = Date.now(), bytes = await p.evaluate(async ([o, q]) => Array.from(await EG4K.webp(o, q)), [j, Q]);
     fs.writeFileSync(path.join(OUT, file), Buffer.from(bytes));
-    const par = items.filter(it => it.span_deg > meta.span_deg * 1.01 && (() => { let lo = meta.center[0]; const bb = it.bounds_deg; while (lo < bb[0]) lo += 360; while (lo > bb[2]) lo -= 360; return lo >= bb[0] && meta.center[1] >= bb[1] && meta.center[1] <= bb[3]; })()).sort((a, b) => a.span_deg - b.span_deg)[0];
-    items.push({ ...meta, file, name: j.name, parent: par ? par.file : null, created: undefined });
+    const par = items.filter(it => it.view !== 'flat' && it.span_deg > meta.span_deg * 1.01 && (() => { let lo = meta.center[0]; const bb = it.bounds_deg; while (lo < bb[0]) lo += 360; while (lo > bb[2]) lo -= 360; return lo >= bb[0] && meta.center[1] >= bb[1] && meta.center[1] <= bb[3]; })()).sort((a, b) => a.span_deg - b.span_deg)[0];
+    items.push({ ...meta, file, name: j.name, parent: meta.view === 'flat' ? null : par ? par.file : null, created: undefined });
     console.log(file.padEnd(40), (bytes.length / 1048576).toFixed(2) + ' MB', (Date.now() - t0) + ' ms');
   }
   await b.close();
-  fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ planet: 'Caldrith', radius_km: +(6371 * 1.3).toFixed(1), projection: 'equirectangular (lon/lat)', size_px: [3840, 2160], generated: new Date().toISOString().slice(0, 10), items }, null, 2) + '\n');
+  fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ planet: 'Caldrith', radius_km: +(6371 * 1.3).toFixed(1), projection: 'equirectangular (lon/lat)', size_px: [3840, 2160], style: 'viduramžių pergamentas', generated: new Date().toISOString().slice(0, 10), items }, null, 2) + '\n');
   if (!fs.existsSync(planF)) fs.writeFileSync(planF, JSON.stringify({ note: 'Papildomos vietos 4K kadrams: name, lon, lat (laipsniais), span – kadro plotis ilgumos laipsniais.', extra: [] }, null, 2) + '\n');
 })().catch(e => { console.error(e); process.exit(1); });
