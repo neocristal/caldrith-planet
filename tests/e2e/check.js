@@ -155,6 +155,21 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Koordinatės pirmyn ir atgal sutampa', Math.abs(c[2][0] - 7368) < 2 && Math.abs(c[3][0] + 100) < 0.05 && Math.abs(c[3][1] - 33) < 0.05, JSON.stringify(c[3].map(v => +v.toFixed(3))));
     await ctx.close(); }
 
+  // 8. 4K žemėlapiai: visas pasaulis, 2×2 artinimas, ZIP su manifest.json; ekrano vaizdas atkuriamas
+  { const { ctx, p, errs } = await fresh(b);
+    const v0 = await p.evaluate(() => [view, cw, ch, document.getElementById('cv').width]);
+    await p.click('#kWorld'); await p.waitForFunction(() => document.querySelectorAll('#kList .k4').length === 1 && /Paruošta/.test(document.getElementById('kMsg').textContent), null, { timeout: 60000 });
+    const w = await p.evaluate(async () => { const r = (await k4All())[0], bm = await createImageBitmap(r.blob); return [r.type, bm.width, bm.height, r.level, r.name, view, cw, ch, document.getElementById('cv').width]; });
+    const webpOk = BROWSER === 'webkit' ? /image\/(webp|png)/.test(w[0]) : w[0] === 'image/webp';
+    ok('4K pasaulis – 3840×2160 ' + (BROWSER === 'webkit' ? 'WebP/PNG' : 'WebP'), webpOk && w[1] === 3840 && w[2] === 2160 && w[3] === 0, w.slice(0, 5).join(' · '));
+    ok('Po 4K piešimo ekrano vaizdas nepakitęs', w[5] === v0[0] && w[6] === v0[1] && w[7] === v0[2] && w[8] === v0[3], JSON.stringify([v0, w.slice(5)]));
+    await p.click('#kList .k4 .bt button'); await p.waitForFunction(() => document.querySelectorAll('#kList .k4').length === 5 && /Paruošta/.test(document.getElementById('kMsg').textContent), null, { timeout: 120000 });
+    const k = await p.evaluate(async () => { const a = await k4All(), w = a.find(r => r.level === 0), kids = a.filter(r => r.level === 1); const z = await zipBlob([{ name: 'manifest.json', data: '{}' }, ...a.map(r => ({ name: k4File(r), data: r.blob }))]), u = new Uint8Array(await z.slice(0, 2).arrayBuffer());
+      return [kids.length, kids.every(r => r.parent === w.id && Math.abs(r.span - 180) < 1e-9), String.fromCharCode(u[0], u[1]), z.size]; });
+    ok('2×2 artinimas – 4 kadrai L1 su tėviniu pasauliu; ZIP', k[0] === 4 && k[1] && k[2] === 'PK' && k[3] > 1000, JSON.stringify(k));
+    ok('4K – be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

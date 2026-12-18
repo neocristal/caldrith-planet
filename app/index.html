@@ -78,6 +78,10 @@ footer b{color:var(--text);font-weight:500}
 #vList .ver{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:4px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
 #vList .ver b{color:var(--accent);font-variant-numeric:tabular-nums}
 #vList .ver button{padding:2px 7px;font-size:12px}
+#kList .k4{display:grid;grid-template-columns:72px 1fr;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+#kList .k4 img{width:72px;height:40px;object-fit:cover;border-radius:3px;cursor:pointer}
+#kList .k4 .bt{grid-column:1/3;display:flex;gap:4px;flex-wrap:wrap}
+#kList .k4 button{padding:2px 7px;font-size:12px}
 #pal .cat{grid-column:1/-1;font-size:11px;color:var(--muted);margin-top:5px}
 #pal details{grid-column:1/-1;margin-top:4px}
 #pal summary{cursor:pointer;font-size:12px;color:var(--text)}
@@ -197,6 +201,14 @@ footer b{color:var(--text);font-weight:500}
     <div class="row" style="margin:0"><input type="text" id="vName" placeholder="Pavadinimas (nebūtinas)"><button id="vSave" class="on">Išsaugoti versiją</button></div>
     <div id="vList" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div>
     <p class="small" id="vMsg" style="margin:6px 0 0">Versijos saugomos šioje naršyklėje su data ir laiku. Prieš „Perkurti visą florą“ ir „Iš naujo“ versija išsaugoma automatiškai. Svarbias versijas atsisiųskite.</p>
+  </section>
+  <section>
+    <h2>4K žemėlapiai (WebP)</h2>
+    <div class="row" style="margin:0"><button id="kWorld" class="on" title="Visas pasaulis 3840×2160">Visas pasaulis 4K</button><button id="kHere" title="Dabar matoma vieta 3840×2160 (pasaulio projekcija)">Ši vieta 4K</button></div>
+    <div class="row"><input type="text" id="kName" placeholder="Vietos pavadinimas (nebūtinas)"></div>
+    <div id="kList" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div>
+    <div class="row"><button id="kZip">Atsisiųsti visus (ZIP)</button></div>
+    <p class="small" id="kMsg" style="margin:6px 0 0">Pirmiausia – visas pasaulis, tada etapais: „2×2“ padalija vaizdą į keturias dvigubai artimesnes dalis, „Ši vieta 4K“ – tai, ką dabar matote. Kiekvienas – 3840×2160 WebP, saugomas šioje naršyklėje.</p>
   </section>
   <section>
     <h2>Failas kompiuteryje</h2>
@@ -2262,7 +2274,7 @@ const VER = { db: null, mem: [] };
 function vOpen() {
   return new Promise(res => {
     if (VER.db) return res(VER.db);
-    try { const rq = indexedDB.open('engarde_versions', 2); rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('v')) d.createObjectStore('v', { keyPath: 'id', autoIncrement: true }); if (!d.objectStoreNames.contains('auto')) d.createObjectStore('auto'); }; rq.onsuccess = () => res(VER.db = rq.result); rq.onerror = () => res(null); } catch (e) { res(null); }
+    try { const rq = indexedDB.open('engarde_versions', 3); rq.onupgradeneeded = () => { const d = rq.result; if (!d.objectStoreNames.contains('v')) d.createObjectStore('v', { keyPath: 'id', autoIncrement: true }); if (!d.objectStoreNames.contains('auto')) d.createObjectStore('auto'); if (!d.objectStoreNames.contains('k4')) d.createObjectStore('k4', { keyPath: 'id', autoIncrement: true }); }; rq.onsuccess = () => res(VER.db = rq.result); rq.onerror = () => res(null); } catch (e) { res(null); }
   });
 }
 async function vAll() { const db = await vOpen(); if (!db) return VER.mem.slice(); return new Promise(res => { const r = db.transaction('v').objectStore('v').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }); }
@@ -2771,7 +2783,106 @@ if (fsOk) fStored().then(async h => {   // po perkrovimo: tas pats failas, jei n
   fUi();
 });
 
-load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); uiSky();
+/* ================= 4K žemėlapiai: visas pasaulis ir artinami etapai, 3840×2160 WebP ================= */
+const K4 = { W: 3840, H: 2160, D: 2, mem: [], busy: false };
+const K4DEG = RKM * Math.PI / 180;                       // km viename laipsnyje (pusiaujas)
+function k4Box(o) { const h = o.span * K4.H / K4.W; return [o.lon - o.span / 2, o.lat - h / 2, o.lon + o.span / 2, o.lat + h / 2]; }
+function k4Here() {                                       // dabar matoma vieta -> centras ir plotis laipsniais
+  if (view === 'world') return { lon: (cw / 2 - wcx) / wpx, lat: (wcy - ch / 2) / wpx, span: cw / wpx };
+  const m = toMap(cw / 2, ch / 2); if (!m) return null; const ll = lonlat(m[0], m[1]);
+  return { lon: ll[0], lat: ll[1], span: viewKmPx() * cw / K4DEG };
+}
+function k4Norm(o) { const r = Object.assign({}, o); r.span = Math.max(0.25, Math.min(360, r.span)); r.lon = ((r.lon + 540) % 360) - 180; r.lat = Math.max(-90, Math.min(90, r.lat)); r.level = Math.max(0, Math.round(Math.log2(360 / r.span))); return r; }
+function k4Name(o) {                                      // artimiausias vietovardis prie centro
+  let best = null, bd = 1e9;
+  for (const f of S.feats) { if (f.t !== 'text' || !f.n || !lay(f.l).vis) continue; const ll = lonlat(f.p[0][0], f.p[0][1]); let dl = Math.abs(ll[0] - o.lon); if (dl > 180) dl = 360 - dl; const d = Math.hypot(dl, ll[1] - o.lat); if (d < bd) { bd = d; best = f.n.trim(); } }
+  return best && bd < o.span * 0.35 ? best : null;
+}
+function k4Land(o) {                                      // kiek sausumos taškų patenka į kadrą
+  const b = k4Box(o); let n = 0;
+  for (const f of S.feats) { if (f.t !== 'poly' || !COAST[f.l]) continue; for (const q of worldRing(f)) { let lo = q[0]; while (lo < b[0]) lo += 360; while (lo > b[2] + 360) lo -= 360; if (lo <= b[2] && q[1] >= b[1] && q[1] <= b[3]) n++; } }
+  return n;
+}
+function k4Canvas(o) {                                    // nupiešia kadrą 3840×2160 pasaulio projekcija, grąžina drobę
+  o = k4Norm(o);
+  const keep = { view, cw, ch, dpr, wpx, wcx, wcy, sel, draft };
+  if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  try {
+    view = 'world'; sel = null; draft = null; dpr = K4.D; cw = K4.W / K4.D; ch = K4.H / K4.D; cv.width = K4.W; cv.height = K4.H;
+    wpx = cw / o.span; wcx = cw / 2 - o.lon * wpx; wcy = ch / 2 + o.lat * wpx;
+    drawWorld();
+    const out = document.createElement('canvas'); out.width = K4.W; out.height = K4.H; out.getContext('2d').drawImage(cv, 0, 0); return out;
+  } finally { view = keep.view; wpx = keep.wpx; wcx = keep.wcx; wcy = keep.wcy; sel = keep.sel; draft = keep.draft; resize(); }
+}
+const k4Blob = (c, q) => new Promise(res => c.toBlob(b => res(b), 'image/webp', q || 0.9));
+function k4File(r) { const slug = String(r.name || 'vieta').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9A-Za-z]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'vieta'; return 'L' + r.level + '_' + slug + (r.id != null ? '_' + r.id : '') + (r.type === 'image/webp' ? '.webp' : '.png'); }
+function k4Meta(r) { const b = k4Box(r); return { file: k4File(r), name: r.name, level: r.level, parent: r.parent || null, center: [+r.lon.toFixed(4), +r.lat.toFixed(4)], span_deg: +r.span.toFixed(4), bounds_deg: b.map(v => +v.toFixed(4)), km_per_px: +(r.span * K4DEG / K4.W).toFixed(3), size_px: [K4.W, K4.H], created: new Date(r.t).toISOString() }; }
+async function k4All() { const db = await vOpen(); if (!db) return K4.mem.slice(); return new Promise(res => { const r = db.transaction('k4').objectStore('k4').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res(K4.mem.slice()); }); }
+async function k4Put(rec) { const db = await vOpen(); if (!db) { rec.id = Date.now() + K4.mem.length; K4.mem.push(rec); return rec.id; } return new Promise(res => { const t = db.transaction('k4', 'readwrite'), q = t.objectStore('k4').add(rec); q.onsuccess = () => rec.id = q.result; t.oncomplete = () => res(rec.id); t.onerror = () => { rec.id = Date.now(); K4.mem.push(rec); res(rec.id); }; }); }
+async function k4Del(id) { const db = await vOpen(); K4.mem = K4.mem.filter(v => v.id !== id); if (!db) return; return new Promise(res => { const t = db.transaction('k4', 'readwrite'); t.objectStore('k4').delete(id); t.oncomplete = res; t.onerror = res; }); }
+async function k4Shot(o, name) {                          // padaro, įrašo ir grąžina įrašą
+  o = k4Norm(o); const all = await k4All();
+  const par = all.filter(r => r.span > o.span * 1.01).filter(r => { const b = k4Box(r); let lo = o.lon; while (lo < b[0]) lo += 360; while (lo > b[2]) lo -= 360; return lo >= b[0] && o.lat >= b[1] && o.lat <= b[3]; }).sort((a, b) => a.span - b.span)[0];
+  const blob = await k4Blob(k4Canvas(o));
+  const rec = { t: Date.now(), name: name || (o.level === 0 ? 'Pasaulis' : k4Name(o) || 'Vieta ' + o.lat.toFixed(1) + '°, ' + o.lon.toFixed(1) + '°'), lon: o.lon, lat: o.lat, span: o.span, level: o.level, parent: par ? par.id : null, type: blob.type, size: blob.size, blob };
+  await k4Put(rec); return rec;
+}
+function k4Kids(r) { const h = r.span * K4.H / K4.W, out = []; for (const dy of [1, -1]) for (const dx of [-1, 1]) out.push({ lon: r.lon + dx * r.span / 4, lat: r.lat + dy * h / 4, span: r.span / 2 }); return out; }
+async function k4Save(name, data) {
+  if (dlCap) { try { await dlCap.save({ filename: name, data }); return true; } catch (e) { return false; } }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true; } catch (e) { return false; }
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = t[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+async function zipBlob(files) {                           // paprastas ZIP be glaudinimo (WebP jau suglaudintas)
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), u = f.data instanceof Blob ? new Uint8Array(await f.data.arrayBuffer()) : enc.encode(f.data), crc = CRC(u);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, u.length, true); h.setUint32(22, u.length, true); h.setUint16(26, nm.length, true);
+    parts.push(h.buffer, nm, u);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, u.length, true); c.setUint32(24, u.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, nm); off += 30 + nm.length + u.length;
+  }
+  const csz = cen.reduce((s, b) => s + (b.byteLength), 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e.buffer], { type: 'application/zip' });
+}
+function k4Go(r) {                                        // parodyti vietą pasaulio vaizde
+  setView('world'); wpx = cw / r.span; wcx = cw / 2 - r.lon * wpx; wcy = ch / 2 + r.lat * wpx; draw();
+}
+async function k4Run(list, label) {
+  if (K4.busy) return; K4.busy = true; const msg = $('kMsg'); let last = null;
+  try { for (let i = 0; i < list.length; i++) { msg.textContent = label + ' ' + (i + 1) + '/' + list.length + '…'; await new Promise(r => setTimeout(r, 30)); last = await k4Shot(list[i].o, list[i].name); }
+    msg.textContent = 'Paruošta: ' + list.length + ' × 3840×2160 ' + (last && last.type === 'image/webp' ? 'WebP' : 'PNG (ši naršyklė nemoka WebP)') + '.';
+  } catch (e) { msg.textContent = 'Nepavyko: ' + (e && e.message || e); }
+  K4.busy = false; k4Render();
+}
+async function k4Render() {
+  const box = $('kList'), all = (await k4All()).sort((a, b) => a.level - b.level || a.t - b.t); box.innerHTML = '';
+  if (!all.length) { box.innerHTML = '<p class="small" style="margin:0">4K žemėlapių dar nėra.</p>'; return; }
+  for (const r of all) {
+    const d = document.createElement('div'); d.className = 'k4';
+    const im = document.createElement('img'); im.alt = r.name; im.src = URL.createObjectURL(r.blob); im.title = 'Rodyti šią vietą'; im.onclick = () => k4Go(r);
+    const t = document.createElement('span'); t.className = 'small'; t.textContent = 'L' + r.level + ' · ' + r.name + ' · 1 px ≈ ' + (r.span * K4DEG / K4.W).toFixed(r.span < 20 ? 2 : 1) + ' km · ' + (r.size / 1048576).toFixed(1) + ' MB';
+    const bt = document.createElement('div'); bt.className = 'bt';
+    const bk = document.createElement('button'); bk.textContent = '2×2'; bk.title = 'Padalyti į 4 dvigubai artimesnes dalis';
+    bk.onclick = () => k4Run(k4Kids(r).map(o => ({ o, name: null })), 'Artinama');
+    const bs = document.createElement('button'); bs.textContent = 'Rodyti'; bs.onclick = () => k4Go(r);
+    const bd = document.createElement('button'); bd.textContent = '↓'; bd.title = 'Atsisiųsti ' + k4File(r); bd.onclick = () => k4Save(k4File(r), r.blob);
+    const bx = document.createElement('button'); bx.textContent = '×'; bx.title = 'Ištrinti';
+    let arm = 0; bx.onclick = async () => { if (Date.now() - arm > 3000) { arm = Date.now(); bx.textContent = 'Tikrai?'; setTimeout(() => bx.textContent = '×', 3000); return; } await k4Del(r.id); k4Render(); };
+    bt.append(bk, bs, bd, bx); d.append(im, t, bt); box.appendChild(d);
+  }
+}
+$('kWorld').onclick = () => k4Run([{ o: { lon: 0, lat: 0, span: 360 }, name: 'Pasaulis' }], 'Piešiamas pasaulis');
+$('kHere').onclick = () => { const o = k4Here(); if (!o) { $('kMsg').textContent = 'Ekrano centras ne ant planetos.'; return; } const n = $('kName').value.trim(); $('kName').value = ''; k4Run([{ o, name: n || null }], 'Piešiama vieta'); };
+$('kZip').onclick = async () => {
+  const all = (await k4All()).sort((a, b) => a.level - b.level || a.t - b.t); if (!all.length) { $('kMsg').textContent = 'Nėra ką atsisiųsti.'; return; }
+  $('kMsg').textContent = 'Ruošiamas ZIP…';
+  const man = { planet: 'Caldrith', radius_km: +RKM.toFixed(1), projection: 'equirectangular (lon/lat)', items: all.map(k4Meta) };
+  const z = await zipBlob([{ name: 'manifest.json', data: JSON.stringify(man, null, 2) }, ...all.map(r => ({ name: k4File(r), data: r.blob }))]);
+  $('kMsg').textContent = (await k4Save('caldrith_4k.zip', z)) ? 'ZIP: ' + all.length + ' žemėlapiai ir manifest.json.' : 'Nepavyko atsisiųsti.';
+};
+window.EG4K = { canvas: k4Canvas, land: k4Land, name: k4Name, box: k4Box, kids: k4Kids, meta: o => k4Meta(Object.assign({ t: Date.now(), type: 'image/webp' }, k4Norm(o))), webp: async (o, q) => { const b = await k4Blob(k4Canvas(o), q); return new Uint8Array(await b.arrayBuffer()); } };
+load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); k4Render(); uiSky();
 idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kopija (pvz. netilpo į localStorage) – ji atkuriama
   if (!js) return; let A; try { A = JSON.parse(js); } catch (e) { return; }
   if (A && A.feats && (A.savedAt || 0) > (S.savedAt || 0) + 1000) { S = A; W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id; PH.eqc = null; uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); draw(); $('ssave').textContent = 'Atkurta iš naršyklės duomenų bazės'; }
