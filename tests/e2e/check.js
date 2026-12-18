@@ -228,6 +228,25 @@ async function fresh(browser, ctxOpts = {}) {
     ok('4K – be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 9. Perkurti viską (reljefas, upės, gamta, gyvenvietės, keliai, srovės) ir išvalyti; viduramžių pergamentas
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(() => rebuildAll());
+    ok('Perkurti viską – upės, gyvenvietės, keliai, srovės', r[0] > 20 && r[1] > 1000 && r[2] > 5 && r[3] > 5 && r[4] > 10, JSON.stringify(r));
+    const rv = await p.evaluate(() => { const O = buildOcc(); let sea = 0, t = 0, hand = 0; const H0 = S.feats.filter(f => f.t === 'pt' && f.g !== 'auto');
+      for (const f of S.feats) if (f.l === 'rivers' && f.g === 'auto') for (const q of f.p.slice(0, -2)) { t++; if (O.water(q[0], q[1]) === 'sea') sea++; if (H0.some(a => Math.hypot(a.p[0][0] - q[0], a.p[0][1] - q[1]) < 13 * (a.u || 1))) hand++; }
+      return [sea, t, hand]; });
+    ok('Upės teka sausuma ir nekerta ranka sudėtų ženklų', rv[0] / rv[1] < 0.02 && rv[2] === 0, 'jūroje ' + rv[0] + '/' + rv[1] + ', per ženklus ' + rv[2]);
+    const c0 = await p.evaluate(() => [S.feats.filter(f => ['land', 'gen', 'water'].includes(f.l)).length, S.feats.length]);
+    await p.evaluate(() => { document.getElementById('clrGo').click(); document.getElementById('clrGo').click(); }); await p.waitForFunction(() => /Pašalinta/.test(document.getElementById('clrMsg').textContent), null, { timeout: 20000 });
+    const c1 = await p.evaluate(() => [S.feats.filter(f => ['land', 'gen', 'water'].includes(f.l)).length, S.feats.filter(f => isCity(f) || f.l === 'rivers' || f.l === 'roads' || f.l === 'nature' || f.l === 'lines').length, S.feats.filter(f => f.l === 'labels').length]);
+    ok('Išvalyti – lieka sausuma, jūros ir pavadinimai', c1[0] === c0[0] && c1[1] === 0 && c1[2] > 0, JSON.stringify([c0, c1]));
+    await p.evaluate(() => { undo(undoSt, redoSt); }); const c2 = await p.evaluate(() => S.feats.length);
+    ok('Ctrl+Z grąžina išvalytus objektus', c2 === c0[1], c2 + ' / ' + c0[1]);
+    const m = await p.evaluate(() => { C().fstyle = 'med'; C().frame = true; view = 'flat'; drawFlat(); const d = ctx.getImageData(2, 2, 1, 1).data; return [medOn(), d[0] < 80 && d[1] < 60]; });
+    ok('Viduramžių pergamentas su užsirietusiais kampais', m[0] && m[1], JSON.stringify(m));
+    ok('Perkūrimas ir valymas be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

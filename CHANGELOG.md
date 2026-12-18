@@ -7,7 +7,18 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 ### Pataisyta
 - **Ženklai keičiant mastelį**: gamtos ir jūros ženklai nebeauga be galo (anksčiau priartinus kopa siekė ~600 px) – visi dauginami iš to paties mastelio koeficiento, kuris ribojamas taip, kad didžiausias ženklas (ledynas, 160 km) būtų ne didesnis kaip 64 px; tarpusavio proporcijos išlieka. Nutolinus jie nebetampa 3 px taškeliais: mažiausiai 12 px (ir vandenyje), o kas netelpa – paslepiama. Gyvenviečių ženklai – ne mažesni kaip 14 px, sostinės ir kaimo santykis visada 1,6. Srities užrašai (pvz. „BRUKANAR“) ribojami iki 60 px.
 - **Užrašai ir ženklai neužlipa vienas ant kito**: gyvenvietės dedamos pagal svarbą (sostinė → miestas → miestelis → kaimas → orientyrai), mažiau svarbi, užlipanti ant svarbesnės, tame mastelyje nerodoma. Užrašas ieško laisvos vietos aplink ženklą (po, virš, šonuose, įstrižai), neužlipa ant kitų užrašų ir ženklų, stengiasi nekirsti kelių, upių, sienų ir srities užrašų. Gamtos ženklai užleidžia vietą gyvenvietėms ir jų užrašams. Veikia plokščiame, pasaulio ir gaublio vaizduose.
-- 7 nauji naršyklės patikrinimai (dydžių ribos, proporcijos, susidūrimai 14 mastelių trijuose vaizduose) – iš viso 34.
+- 7 nauji naršyklės patikrinimai (dydžių ribos, proporcijos, susidūrimai 14 mastelių trijuose vaizduose) – iš viso 40.
+
+## [1.11.0] – 2026-12-18
+
+### Pridėta
+- **Viduramžių pergamentas** (Kartografija → Stilius, numatytasis): pergamento tekstūra, dėmės, patamsėję kraštai, languota kraštinė, užsirietę pergamento kampai, pavadinimas ant juostos. Veikia visuose vaizduose ir 4K kadruose.
+- **Išvalyti ir perkurti**:
+  - „Išvalyti pažymėtus“ pašalina pasirinktas grupes (miestus, upes, kelius, gamtą, skeno linijas, valstybes, sroves, pavadinimus, savo objektus). Sausuma ir jūros lieka. Prieš valant automatiškai išsaugoma versija, Ctrl+Z viską grąžina.
+  - „↻ Perkurti viską“ sugeneruoja naują reljefą, upes, gamtą, kaimus, miestelius ir miestus, kelius ir sroves.
+- **Upės pagal reljefą**: teka nuo kalnų į jūrą ar ežerą (prioritetinis užliejimas ir nuotėkio kaupimas), su intakais, tolygiai po visas sausumas; ranka sudėtų ženklų nekerta.
+- 4K kadrai ir lapo (skeno) projekcijoje, bet kokio dydžio: `maps/4k/L3_caldrith_skenas.webp` – ranka piešto žemėlapio sritis 2880×3840. `maps/4k` perpieštas nauju stiliumi su upėmis.
+- 6 nauji naršyklės patikrinimai – iš viso 33.
 
 ## [1.10.0] – 2026-12-18
 

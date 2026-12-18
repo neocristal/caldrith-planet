@@ -1,6 +1,15 @@
 {
-  "note": "Papildomos vietos 4K kadrams (artinimo etapai): name – pavadinimas, lon/lat – centras laipsniais (R ir Š teigiami), span – kadro plotis ilgumos laipsniais (360 – visas pasaulis, 45 – 8 kartus artimiau).",
+  "note": "Papildomos vietos 4K kadrams (artinimo etapai): name – pavadinimas, lon/lat – centras laipsniais (R ir Š teigiami), span – kadro plotis ilgumos laipsniais (360 – visas pasaulis, 45 – 8 kartus artimiau). Lapo (skeno) kadras: view \"flat\", cx/cy – centras lapo taškais, mw – plotis lapo taškais, pw×ph – kadro dydis px.",
   "extra": [
+    {
+      "name": "Caldrith skenas",
+      "view": "flat",
+      "cx": 7780,
+      "cy": 7080,
+      "mw": 5330,
+      "pw": 2880,
+      "ph": 3840
+    },
     {
       "name": "Eruskul",
       "lon": 6.6,

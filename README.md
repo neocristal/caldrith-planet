@@ -33,6 +33,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 - [Sluoksniai](#sluoksniai)
 - [Ženklai ir ikonos](#ženklai-ir-ikonos)
 - [Teptukas: reljefas, upės, keliai](#teptukas-reljefas-upės-keliai)
+- [Išvalyti ir perkurti](#išvalyti-ir-perkurti)
 - [Gamta pagal klimatą](#gamta-pagal-klimatą)
 - [Valstybės ir karo zonos](#valstybės-ir-karo-zonos)
 - [Kartografija](#kartografija)
@@ -131,6 +132,32 @@ Pakeitus metų laiką, miestų ikonos persijungia į rudens arba žiemos variant
 - **Jūrų maršrutas** prilimpa prie uostų ir švyturių; **siena (riba)**, **jūros srovė** ir **vėjas** (su krypties rodyklėmis), **požeminė upė**.
 - Upės ir keliai nuvalo savo vagą: ant jos užlipę dekoratyviniai ženklai nuimami.
 
+## Išvalyti ir perkurti
+
+Skiltis „Išvalyti ir perkurti“ (šoninėje juostoje, virš „Gamta pagal klimatą“):
+
+- **Išvalyti pažymėtus** – pašalina pažymėtas grupes:
+  - miestus, kaimus, pilis ir uostus;
+  - upes;
+  - kelius, takus ir jūrų maršrutus;
+  - gamtos ir reljefo ženklus;
+  - skeno linijas;
+  - valstybes, sienas ir karo zonas;
+  - sroves ir vėjus;
+  - pavadinimus (iš pradžių nepažymėta);
+  - „Mano objektus“ (iš pradžių nepažymėta).
+
+  Sausuma, jūros ir ežerai lieka visada. Spaudžiama du kartus („Tikrai išvalyti?“). Prieš valant automatiškai išsaugoma versija, o Ctrl+Z viską grąžina.
+- **↻ Perkurti viską** – sugeneruoja ir sudeda ant žemėlapio:
+  - naują reljefą;
+  - **upes pagal reljefą**: nuo kalnų žemyn į jūrą ar ežerą, su intakais, tolygiai po visas sausumas;
+  - gamtą pagal klimatą;
+  - kaimus, miestelius ir miestus (prie kranto ar ant upės);
+  - kelius tarp gyvenviečių;
+  - vandenynų sroves.
+
+  Ženklai nededami ant upių ir kelių, o upės nekerta ranka sudėtų ženklų. Ranka sudėti objektai lieka.
+
 ## Gamta pagal klimatą
 
 Mygtukas **„↻ Perkurti visą florą“** viską ištrina ir sudėlioja iš naujo su nauju reljefu (kalnų grandinės pagal aukščių modelį). Mygtukas „Išdėstyti gamtą“ užpildo visas sausumas pagal platumą, kaip Žemėje:
@@ -194,6 +221,8 @@ Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLi
 - Pergamento paletė; jūros spalva keičiama.
 - „Terra incognita“ – štrichuotas neištirtų plotų sluoksnis.
 - **Kelionės trukmė**: matuojant maršrutas skaidomas kas ~20 km ir kiekvienoje vietoje nustatoma danga (kelias, lyguma, kalvos, miškas, dykuma, kalnai, ledynai, pelkė, jūra). Greičiai km per dieną (pėsčiomis / raitomis): keliu 30/50, lygumomis 25/40, kalvomis 20/30, mišku 18/24, dykuma 15/22, kalnais 12/14, ledynais 10/10, pelkėmis 8/8, jūra laivu 120.
+
+**Viduramžių pergamentas** (Kartografija → Stilius, numatytasis): pergamento tekstūra su dėmėmis ir patamsėjusiais kraštais, languota senųjų žemėlapių kraštinė, užsirietę pergamento kampai ir pavadinimas ant juostos su susuktais galais. „Paprastas rėmelis“ – ankstesnis vaizdas.
 
 ### Atitiktis kartografijos reikalavimams
 
@@ -261,6 +290,7 @@ Visas pasaulis ir artinami etapai – kiekvienas kadras **3840×2160 WebP**, pas
 | L2 | 90° | 3,4 km | 4×4 kadrai, kuriuose yra sausumos |
 | L3 | 45° | 1,7 km | pasirinkta vieta (pvz. Eruskul) |
 | L4 | 22,5° | 0,85 km | dar artimiau |
+| skenas | lapo projekcija | 2880×3840 | ranka pieštas Caldrith žemėlapis (skeno sritis) viduramžių stiliumi |
 
 **Redaktoriuje** (skiltis „4K žemėlapiai (WebP)“), su jūsų dabartiniu žemėlapiu:
 - „Visas pasaulis 4K“ – pirmas etapas.
@@ -269,7 +299,7 @@ Visas pasaulis ir artinami etapai – kiekvienas kadras **3840×2160 WebP**, pas
 - Kadrai saugomi naršyklėje (IndexedDB); paspaudus miniatiūrą – vieta parodoma žemėlapyje; „↓“ – vienas failas, „Atsisiųsti visus (ZIP)“ – visi kadrai ir `manifest.json` (centras, ribos laipsniais, km/px, tėvinis kadras).
 - Safari kol kas nemoka įrašyti WebP – ten kadras įrašomas PNG.
 
-**Saugykloje** – [`maps/4k/`](maps/4k/): pradinio žemėlapio (su išdėstyta gamta) kadrai L0–L4 ir `manifest.json`. Perpiešti:
+**Saugykloje** – [`maps/4k/`](maps/4k/): kadrai L0–L4 ir skeno sritis (po „Perkurti viską“: reljefas, upės, gamta, gyvenvietės, keliai, srovės), viduramžių pergamento stiliumi ir `manifest.json`. Perpiešti:
 
 ```bash
 python3 tools/serve.py &
@@ -279,6 +309,8 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span` – kadro plotis laipsniais).
 
 ![4K pasaulis](maps/4k/L0_pasaulis.webp)
+
+![Caldrith skeno sritis viduramžių stiliumi](maps/4k/L3_caldrith_skenas.webp)
 
 ## Projekto struktūra
 
@@ -359,7 +391,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 34 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose):
+Redaktorius naršyklėje (Playwright; 40 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose):
 
 ```bash
 python3 tools/serve.py
