@@ -2,12 +2,31 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.12.0] – 2026-12-18
+
+### Pridėta
+- **🎨 Perkurti kartografiją – tapytas žemėlapis**:
+  - sausuma nudažoma akvarele pagal klimatą ir aukštį;
+  - kalnai piešiami grandinėmis, miškai – masyvais, dar piešiamos kalvos, kopos ir pelkės;
+  - ženklai nėra objektai: jie piešiami iš reljefo ir klimato pagal detalumo lygius. Artinant atsiranda smulkesnių kalnų ir medžių, tolinant jie tankėja ir susilieja;
+  - ženklai nededami ant upių, kelių, miestų ir pavadinimų;
+  - legendoje rodomi tapyti ženklai;
+  - įjungiama ir išjungiama: *Kartografija → Tapytas žemėlapis*.
+- **Ranka piešto skeno turinys** (`tools/scan_features.py`, `data/scan_features.json`):
+  - 17 upių iš pilko pieštuko, ežerai, kalnynai iš juodo rašalo smailių, sienos;
+  - 70 miestų su vardais pagal apskritimus (◎ – miestas, ○ – miestelis);
+  - skeno srityje kalnai ir reljefas – tik ten, kur nupiešta; generuotos upės ir kaimai ten nededami.
+- Seniau išsaugoti žemėlapiai vieną kartą gauna skeno upes, ežerus, sienas, miestus ir kalnus. Senos sutrupėjusios linijos paslėptos.
+- `source/caldrith_scan_center_hi.webp` – centrinė skeno dalis didesne raiška.
+- `maps/4k` perpieštas tapytu stiliumi. `render_4k.js` pagal nutylėjimą piešia tapytą žemėlapį, o `--icons` – senąjį.
+- README: galerija „Kaip atrodo naujas žemėlapis“ (toli, vidutiniškai, arti, pasaulis, gaublys, skeno atpažinimas, 4K); nauji ekrano vaizdai `docs/screenshots/116–123`.
+- 7 nauji naršyklės patikrinimai skenui ir tapytai kartografijai, 7 – ženklų dydžiams ir susidūrimams (iš viso 47); pytest testas skeno įrankiui (iš viso 9).
 
 ### Pataisyta
 - **Ženklai keičiant mastelį**: gamtos ir jūros ženklai nebeauga be galo (anksčiau priartinus kopa siekė ~600 px) – visi dauginami iš to paties mastelio koeficiento, kuris ribojamas taip, kad didžiausias ženklas (ledynas, 160 km) būtų ne didesnis kaip 64 px; tarpusavio proporcijos išlieka. Nutolinus jie nebetampa 3 px taškeliais: mažiausiai 12 px (ir vandenyje), o kas netelpa – paslepiama. Gyvenviečių ženklai – ne mažesni kaip 14 px, sostinės ir kaimo santykis visada 1,6. Srities užrašai (pvz. „BRUKANAR“) ribojami iki 60 px.
 - **Užrašai ir ženklai neužlipa vienas ant kito**: gyvenvietės dedamos pagal svarbą (sostinė → miestas → miestelis → kaimas → orientyrai), mažiau svarbi, užlipanti ant svarbesnės, tame mastelyje nerodoma. Užrašas ieško laisvos vietos aplink ženklą (po, virš, šonuose, įstrižai), neužlipa ant kitų užrašų ir ženklų, stengiasi nekirsti kelių, upių, sienų ir srities užrašų. Gamtos ženklai užleidžia vietą gyvenvietėms ir jų užrašams. Veikia plokščiame, pasaulio ir gaublio vaizduose.
-- 7 nauji naršyklės patikrinimai (dydžių ribos, proporcijos, susidūrimai 14 mastelių trijuose vaizduose) – iš viso 40.
+- Tiesiant kelius gyvenvietės nebešalinamos nuo žemėlapio.
+- Skeno miestai išdėstomi ta pačia ženklų ir užrašų tvarka: neužlipa vienas ant kito, vardai – tik ten, kur telpa.
 
 ## [1.11.0] – 2026-12-18
 

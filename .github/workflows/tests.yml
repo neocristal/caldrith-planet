@@ -11,7 +11,7 @@ jobs:
         run: git clone --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" .
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install numpy scipy pillow pytest shapely
+      - run: pip install numpy scipy pillow pytest shapely opencv-python-headless scikit-image
       - run: python -m pytest -q tests
       - name: index.html sutampa su šaltiniu (app_template.html + build.py)
         run: |

@@ -6,7 +6,8 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 
 - [ ] **Bendras išsaugojimas debesyje.** Dabar viskas tik naršyklės `localStorage` – išvalius naršyklę ar perėjus į kitą kompiuterį darbas dingsta. Reikia serverio pusės saugojimo (pvz. GitHub, duomenų bazė) ir kelių žmonių redagavimo.
 - [ ] **Automatinis eksportas į repozitoriją** – projekto JSON ir GeoJSON įrašymas į `data/` vienu mygtuku arba pagal grafiką.
-- [ ] **Vektorizavimas iš pilnos raiškos skeno** (14 736 px). Vidinės linijos (sienos, upės, kalnai) dabar trūkinėja, nes vektorizuota iš 2000 px kopijos.
+- [x] **Skeno turinys iš didesnės raiškos skeno** (1.12.0): upės, ežerai, kalnynai, sienos, 70 miestų. Lieka: likusi lapo dalis (už centrinio skeno) – ten ranka pieštų detalių nėra.
+- [ ] **Miestų vardų patikra** – vardai perskaityti iš skeno rankiniu būdu (`tools/scan_features.py`, `CITIES`); dalis gali būti netikslūs.
 - [ ] **Pavadinimų patikra.** Dalis iš skeno perskaitytų pavadinimų gali būti netikslūs (pvz. „Azadikan“, „Neprasiovicų jūra“); vietos apytikslės.
 - [x] **Caldrith klimato platuma** – lapo centrą galima perkelti (1.8.0). Lieka nuspręsti, kur Caldrith iš tikrųjų yra.
 - [x] **Testai** – pytest ir Playwright (1.8.0).
@@ -19,7 +20,8 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [ ] **Srovių ir vėjų tikslinimas**: srovės pagal kranto formą ir vandenynų baseinus, sezoniniai vėjai (musonai).
 
 - [x] **Aukščio modelis** – fizinis reljefo sluoksnis (1.3.0).
-- [ ] **Upės pagal aukščio modelį** – upės teka žemyn nuo kalnų į jūrą; klimatas priklauso ir nuo aukščio; tikslesnis reljefas (didesnė raiška priartinus).
+- [x] **Upės pagal aukščio modelį** (1.11.0) ir skeno upės (1.12.0). Lieka: tikslesnis reljefas priartinus.
+- [x] **Tapyta kartografija** su detalumo lygiais (1.12.0). Lieka: greitesnis piešimas silpnuose įrenginiuose, daugiau ženklų variantų.
 - [ ] **Keliai aplenkia kliūtis** – kelio paieška (A*) pagal dangos kainą: aplink ežerus ir kalnus, per perėjas, tiltai upėse.
 - [ ] **Valstybių sienos pagal kranto liniją automatiškai** – vienu mygtuku apvesti visą salą ar žemyną; bendros sienos redagavimas vienu kartu abiem valstybėms.
 - [ ] **Karo zonų laiko juosta** – datos, būklių istorija (užimta → mūšiai → atgauta), peržiūra pagal datą.
