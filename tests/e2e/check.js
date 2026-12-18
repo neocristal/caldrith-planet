@@ -112,6 +112,7 @@ async function fresh(browser, ctxOpts = {}) {
   { const { ctx, p, errs } = await fresh(b);
     await p.click('#vFlat'); await p.waitForTimeout(300);
     const s = await p.evaluate(() => {
+      S.feats = S.feats.filter(f => f.l !== 'towns');          // tik šio testo miestai (skeno miestai tikrinami atskirai)
       const O = buildOcc(), kpu = kmPerUnit(), L = S.feats.find(f => f.l === 'land' && f.p.length > 200); let a, nx, ny;
       for (let i = 37; i < L.p.length && !a; i += 37) { const A = L.p[i], B = L.p[(i + 1) % L.p.length], el = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
         for (const sg of [1, -1]) { const ux = -(B[1] - A[1]) / el * sg, uy = (B[0] - A[0]) / el * sg; if (!O.water(A[0] + ux * 60 / kpu, A[1] + uy * 60 / kpu) && !O.water(A[0] + ux * 30 / kpu, A[1] + uy * 30 / kpu) && O.water(A[0] - ux * 2, A[1] - uy * 2)) { a = A; nx = ux; ny = uy; break; } } }
@@ -189,6 +190,29 @@ async function fresh(browser, ctxOpts = {}) {
     const m = await p.evaluate(() => { C().fstyle = 'med'; C().frame = true; view = 'flat'; drawFlat(); const d = ctx.getImageData(2, 2, 1, 1).data; return [medOn(), d[0] < 80 && d[1] < 60]; });
     ok('Viduramžių pergamentas su užsirietusiais kampais', m[0] && m[1], JSON.stringify(m));
     ok('Perkūrimas ir valymas be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
+  // 10. Skenas ir tapyta kartografija: upės, ežerai, miestai, kalnai iš skeno; artinant daugėja detalių
+  { const { ctx, p, errs } = await fresh(b);
+    const d = await p.evaluate(() => [S.feats.filter(f => f.g === 'scan' && f.l === 'rivers').length, S.feats.filter(f => f.l === 'towns').length, (S.mtns || []).length, !!S.scanbox, lay('lines').vis]);
+    ok('Skeno upės, miestai ir kalnai žemėlapyje', d[0] >= 10 && d[1] === 70 && d[2] > 1000 && d[3] && !d[4], JSON.stringify(d));
+    await p.click('#paintNew'); await p.waitForFunction(() => /Perkurta/.test(document.getElementById('clrMsg').textContent), null, { timeout: 60000 });
+    const r = await p.evaluate(() => { setView('flat'); fit(); fs *= 3; fox = cw / 2 - 7700 * fs; foy = ch / 2 - 7500 * fs; drawFlat();
+      const reg = () => TER.cache.list.filter(([x, y]) => { const m = [(x - fox) / fs, (y - foy) / fs]; return m[0] > 7400 && m[0] < 8000 && m[1] > 7200 && m[1] < 7800; }), n1 = reg().length;
+      fs *= 3; fox = cw / 2 - 7700 * fs; foy = ch / 2 - 7500 * fs; drawFlat(); const n2 = reg().length;
+      const mt = TER.cache.list.filter(g => /^(mtn|snow)/.test(g[3])), inm = mt.filter(([x, y, s]) => { const m = [(x - fox) / fs, (y - foy) / fs]; return !inScan(m[0], m[1]) || mtnAt(m[0], m[1]) > 0; }).length;
+      return [paintOn(), n1, n2, mt.length, inm, S.feats.filter(f => f.l === 'towns').length, S.feats.filter(f => f.g === 'scan' && f.l === 'rivers').length]; });
+    ok('Perkurti kartografiją – tapytas žemėlapis', r[0] && r[5] === 70 && r[6] >= 10, JSON.stringify(r));
+    ok('Artinant daugėja kalnų ir miškų ženklų', r[2] > r[1] * 3 && r[1] > 0, r[1] + ' → ' + r[2]);
+    ok('Kalnai – ten, kur nupiešti skene', r[3] > 0 && r[4] / r[3] > 0.95, r[4] + '/' + r[3]);
+    const t = await p.evaluate(() => { const a = performance.now(); drawFlat(); const t1 = performance.now() - a; fox += 40; const c = performance.now(); drawFlat(); return [Math.round(t1), Math.round(performance.now() - c)]; });
+    ok('Tapyto žemėlapio piešimas (ms)', t[0] < 1500 && t[1] < 1500, JSON.stringify(t));
+    // senas žemėlapis be skeno duomenų gauna juos vieną kartą
+    await p.evaluate(() => { const o = fresh(); delete o.fixScan; delete o.mtns; delete o.scanbox; o.feats = o.feats.filter(f => f.g !== 'scan'); o.layers = o.layers.filter(l => l.id !== 'towns'); o.added = (o.added || []).filter(x => x !== 'towns'); localStorage.setItem(KEY, JSON.stringify(o)); });
+    await p.reload(); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats); await p.waitForTimeout(2000);
+    const m = await p.evaluate(() => [S.feats.filter(f => f.g === 'scan' && f.l === 'rivers').length, S.feats.filter(f => f.l === 'towns').length, (S.mtns || []).length]);
+    ok('Senas žemėlapis gauna skeno upes, miestus ir kalnus', m[0] >= 10 && m[1] === 70 && m[2] > 1000, JSON.stringify(m));
+    ok('Skenas ir tapyta kartografija be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)

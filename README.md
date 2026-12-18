@@ -34,6 +34,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 - [Ženklai ir ikonos](#ženklai-ir-ikonos)
 - [Teptukas: reljefas, upės, keliai](#teptukas-reljefas-upės-keliai)
 - [Išvalyti ir perkurti](#išvalyti-ir-perkurti)
+- [Tapyta kartografija ir skenas](#tapyta-kartografija-ir-ranka-piešto-skeno-turinys)
 - [Gamta pagal klimatą](#gamta-pagal-klimatą)
 - [Valstybės ir karo zonos](#valstybės-ir-karo-zonos)
 - [Kartografija](#kartografija)
@@ -157,6 +158,34 @@ Skiltis „Išvalyti ir perkurti“ (šoninėje juostoje, virš „Gamta pagal k
   - vandenynų sroves.
 
   Ženklai nededami ant upių ir kelių, o upės nekerta ranka sudėtų ženklų. Ranka sudėti objektai lieka.
+
+## Tapyta kartografija ir ranka piešto skeno turinys
+
+**🎨 Perkurti kartografiją** (skiltis „Išvalyti ir perkurti“) nupiešia viduramžių stiliaus tapytą žemėlapį, kaip senuose iliustruotuose žemėlapiuose:
+
+- **sausuma nudažoma akvarele** pagal klimatą ir aukštį: žalios lygumos, gelsvos sausos žemės ir dykumos, tamsesni miškų plotai, balsvi kalnai, sniegas ir ledas;
+- **kalnai piešiami grandinėmis**, o ne pavienėmis ikonomis. Ranka piešto skeno srityje jie stovi ten, kur nupiešti skene, kitur – pagal reljefą. Šviesus vakarinis šlaitas, šešėlinis rytinis su brūkšniais, aukščiausi su sniegu;
+- **miškai** sudaro masyvus (lapuočių, spygliuočių, atogrąžų). Dar piešiamos kalvos, kopos ir pelkės;
+- **artinant detalių daugėja**: atsiranda smulkesnių kalnų ir medžių, didieji užleidžia vietą smulkesniems. **Tolinant** ženklai mažėja, tankėja ir susilieja į vientisas grandines ir masyvus;
+- ženklai nededami ant upių, kelių, miestų ir pavadinimų. Jūroje lieka laivai, pabaisos ir salelės;
+- įjungti ar išjungti: *Kartografija → Tapytas žemėlapis*.
+
+**Skeno turinys** – `tools/scan_features.py` (didelės raiškos centro skenas `source/caldrith_scan_center_hi.webp` → `data/scan_features.json`):
+
+| Skene | Kaip atpažįstama | Žemėlapyje |
+|---|---|---|
+| Pilkas pieštukas | brūkšnio tamsumo mediana ≥ 96 | **17 upių** (sluoksnis „Upės“), užtušuoti **ežerai** |
+| Juodo rašalo smailės | trumpų brūkšnių tankis | **kalnynai** (5 488 taškai) – reljefas ir kalnų grandinės |
+| Ilgos juodos linijos | ne kalnynuose | **sienos** (sluoksnis „Sienos ir ribos“) |
+| Apskritimai ◎ / ○ | ◎ – miestas, ○ – miestelis; vietą patikslina žiedo paieška | **70 miestų su vardais** (sluoksnis „Miestai (iš skeno)“) |
+
+Skenas su žemėlapiu sutapdinamas automatiškai (SIFT + RANSAC; 1 skeno taškas ≈ 5,3 km). Senos sutrupėjusios linijos (sluoksniai „Sienos, upės, kalnai“, „Smulkios detalės“) paslėptos, bet liko sluoksnių sąraše.
+
+Miestų vardai perskaityti iš skeno rankiniu būdu ir surašyti įrankyje (`CITIES`), nes automatinis teksto atpažinimas ranka rašytų smulkių vardų neįveikė. Jei kuris vardas netikslus, pataisykite jį ten arba redaktoriuje.
+
+Skeno miestai tolumoje sumažėja ir neužlipa vienas ant kito, o vardai rodomi tik priartinus ir tik ten, kur telpa. Seniau išsaugoti žemėlapiai vieną kartą gauna skeno upes, ežerus, sienas, miestus ir kalnus.
+
+![Tapytas žemėlapis](docs/screenshots/117_paint_mid.webp)
 
 ## Gamta pagal klimatą
 
@@ -334,10 +363,12 @@ tools/
   px_to_osm.py          pikseliai -> GeoJSON / OSM (originalas)
   cities_to_sqlite.py   miestų aprašymai iš projekto JSON -> SQLite duomenų bazė
   render_4k.js          4K WebP pasaulio ir artinimo etapų kadrai (Playwright)
+  scan_features.py      skenas -> upės, ežerai, kalnai, sienos, miestai (data/scan_features.json)
   serve.py              vietinis serveris: redaktorius ir /maps/, prievadas 31101
 data/
   world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
   data.json             pradiniai taškai ir zonos (Leaflet eksportas)
+  scan_features.json    iš skeno: upės, ežerai, kalnų tankis, sienos, 70 miestų
   engarde_world.geojson visas pasaulis GeoJSON (gaublio koordinatės)
   engarde_world.svg     visas pasaulis SVG
   engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
@@ -347,6 +378,7 @@ docs/
   screenshots/          visi kūrimo metu padaryti ekrano vaizdai (webp) su aprašymais
 source/
   caldrith_scan_2000px.jpg   skenuoto žemėlapio kopija (2000 px)
+  caldrith_scan_center_hi.webp ranka piešta centrinė dalis didesne raiška (1429×2000)
   icon_sheets/*.webp         originalūs ikonų lapai
   leaflet_index_original.html pradinis Leaflet žemėlapis
 ```
@@ -391,7 +423,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 33 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas):
+Redaktorius naršyklėje (Playwright; 40 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai):
 
 ```bash
 python3 tools/serve.py

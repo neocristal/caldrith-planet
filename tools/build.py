@@ -97,7 +97,23 @@ layers.insert(i + 3, dict(id="searoutes", name="Jūrų maršrutai", stroke="#4a6
 layers.insert(i + 4, dict(id="borders", name="Sienos ir ribos", stroke="#9a3b2e", fill="#9a3b2e", fo=0, w=1.7, dash=[10, 4, 2, 4], vis=True, lock=False, add=i + 4))
 j = [l["id"] for l in layers].index("seas")
 layers.insert(j, dict(id="terra", name="Terra incognita", stroke="#6b5a45", fill="#d8c9a3", fo=1, w=1.2, hatch=True, dash=[5, 4], vis=True, lock=False, add=j))
-state = dict(W=W, H=H, ext=150, nid=nid, layers=layers, feats=feats, patches=patches)
+# --- ranka piešto skeno turinys (tools/scan_features.py): upės, ežerai, sienos, miestai, kalnų tankis
+import os
+SF = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "scan_features.json")
+mtns, scanbox = [], None
+if os.path.exists(SF):
+    sf = json.load(open(SF, encoding="utf-8"))
+    for p in sf.get("rivers", []): add("rivers", "line", p, "", g="scan")
+    for p in sf.get("lakes", []): add("water", "poly", p, "", g="scan")
+    for p in sf.get("borders", []): add("borders", "line", p, "", g="scan")
+    k = [l["id"] for l in layers].index("labels")
+    layers.insert(k, dict(id="towns", name="Miestai (iš skeno)", stroke="#3a2a1c", fill="#3a2a1c", fo=0, w=1, vis=True, lock=False, add=k))
+    for c in sf.get("cities", []): add("towns", "pt", [c["p"]], c["n"], ic="sym:" + c["k"], g="scan")
+    mtns = sf.get("mountains", []); scanbox = sf.get("box")
+    for l in layers:                       # seni sutrupėję vektoriai – paslėpti (lieka sluoksnių sąraše)
+        if l["id"] in ("lines", "detail"): l["vis"] = False
+    print("skenas:", len(sf.get("rivers", [])), "upės,", len(sf.get("cities", [])), "miestai,", len(mtns), "kalnų taškai")
+state = dict(W=W, H=H, ext=150, nid=nid, layers=layers, feats=feats, patches=patches, mtns=mtns, scanbox=scanbox, fixScan=1)
 html = open("app_template.html", encoding="utf-8").read().replace("/*DATA*/", json.dumps(state, ensure_ascii=False, separators=(",", ":")))
 open("index.html", "w", encoding="utf-8").write(html)
 print("index.html", len(html)//1024, "KB,", len(feats), "objektai")

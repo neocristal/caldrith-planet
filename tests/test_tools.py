@@ -85,3 +85,15 @@ def test_slice_icons_cuts_every_icon(tmp_path, bg):
 def test_runs_merges_small_gaps():
     prof = np.array([0, 5, 5, 0, 5, 5, 0, 0, 0, 0, 5])
     assert SI.runs(prof, 1, 2) == [[1, 6], [10, 11]]
+
+
+def test_scan_features(tmp_path):
+    """Skeno įrankis: sutapdinimas, upės, kalnai, 70 miestų lapo ribose."""
+    pytest.importorskip("cv2"); pytest.importorskip("skimage")
+    out = tmp_path / "sf.json"
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "scan_features.py"), os.path.join(ROOT, "source", "caldrith_scan_center_hi.webp"), str(out)], check=True, cwd=ROOT)
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert len(d["cities"]) == 70 and len(d["rivers"]) >= 10 and len(d["mountains"]) > 1000
+    b = d["box"]
+    assert all(b[0] <= c["p"][0] <= b[2] and b[1] <= c["p"][1] <= b[3] for c in d["cities"])
+    assert 4 < d["km_per_px"] < 7

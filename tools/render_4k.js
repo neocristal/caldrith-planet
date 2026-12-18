@@ -6,14 +6,15 @@
  *
  * Etapai: L0 – visas pasaulis; L1 – 2×2; L2 – 4×4 kadrai, kuriuose yra sausumos (ne daugiau --max2);
  * papildomos vietos – maps/4k/plan.json masyve "extra": [{"name":"…","lon":…,"lat":…,"span":…}]
- * Pagal nutylėjimą prieš piešiant viskas perkuriama: reljefas, upės, gamta, gyvenvietės, keliai, srovės (--no-nature – be to); --q=0.88 – WebP kokybė.
+ * Pagal nutylėjimą prieš piešiant perkuriama tapyta kartografija (kaip „🎨 Perkurti kartografiją“): reljefas, upės,
+ * kalnų grandinės, miškai, gyvenvietės, keliai, srovės; --icons – senasis ikonų stilius, --no-nature – nieko neperkurti; --q=0.88 – WebP kokybė.
  * (span – kadro plotis ilgumos laipsniais; 360 = visas pasaulis, 45 = 8 kartus artimiau).
  * Lapo (skeno) projekcija: {"name":…,"view":"flat","cx":…,"cy":…,"mw":…,"pw":2880,"ph":3840} – centras ir plotis lapo taškais, kadro dydis px. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const URL = process.argv[2] || 'http://localhost:31101/', OUT = process.argv[3] || 'maps/4k';
 const MAX2 = +(process.argv.find(a => a.startsWith('--max2=')) || '--max2=8').slice(7);
-const Q = +(process.argv.find(a => a.startsWith('--q=')) || '--q=0.88').slice(4);
+const Q = +(process.argv.find(a => a.startsWith('--q=')) || '--q=0.88').slice(4), PAINT = !process.argv.includes('--icons');
 const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9A-Za-z]+/g, '_').replace(/^_|_$/g, '').toLowerCase();
 function grid(level) {                       // kadrų centrai: 2^L stulpelių, eilučių – kiek reikia 180° uždengti
   const span = 360 / 2 ** level, h = span * 9 / 16, rows = Math.max(1, Math.ceil(180 / h - 1e-9)), out = [];
@@ -30,7 +31,7 @@ function grid(level) {                       // kadrų centrai: 2^L stulpelių, 
   await p.goto(URL); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats && window.EG4K, null, { timeout: 30000 });
   await p.waitForTimeout(2500);
   if (!process.argv.includes('--no-nature')) {     // reljefas, upės, gamta, gyvenvietės, keliai, srovės – kaip redaktoriaus „Perkurti viską“
-    await p.evaluate(() => rebuildAll());
+    await p.evaluate(pt => rebuildAll({ paint: pt }), PAINT);
     console.log(await p.evaluate(() => document.getElementById('clrMsg').textContent));
   }
   const jobs = [{ name: 'Pasaulis', lon: 0, lat: 0, span: 360 }];

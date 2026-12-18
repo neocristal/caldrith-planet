@@ -2,6 +2,29 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.12.0] – 2026-12-18
+
+### Pridėta
+- **🎨 Perkurti kartografiją – tapytas žemėlapis**:
+  - sausuma nudažoma akvarele pagal klimatą ir aukštį;
+  - kalnai piešiami grandinėmis, miškai – masyvais, dar piešiamos kalvos, kopos ir pelkės;
+  - ženklai nėra objektai: jie piešiami iš reljefo ir klimato pagal detalumo lygius. Artinant atsiranda smulkesnių kalnų ir medžių, tolinant jie tankėja ir susilieja;
+  - ženklai nededami ant upių, kelių, miestų ir pavadinimų;
+  - legendoje rodomi tapyti ženklai;
+  - įjungiama ir išjungiama: *Kartografija → Tapytas žemėlapis*.
+- **Ranka piešto skeno turinys** (`tools/scan_features.py`, `data/scan_features.json`):
+  - 17 upių iš pilko pieštuko, ežerai, kalnynai iš juodo rašalo smailių, sienos;
+  - 70 miestų su vardais pagal apskritimus (◎ – miestas, ○ – miestelis);
+  - skeno srityje kalnai ir reljefas – tik ten, kur nupiešta; generuotos upės ir kaimai ten nededami.
+- Seniau išsaugoti žemėlapiai vieną kartą gauna skeno upes, ežerus, sienas, miestus ir kalnus. Senos sutrupėjusios linijos paslėptos.
+- `source/caldrith_scan_center_hi.webp` – centrinė skeno dalis didesne raiška.
+- `maps/4k` perpieštas tapytu stiliumi. `render_4k.js` pagal nutylėjimą piešia tapytą žemėlapį, o `--icons` – senąjį.
+- 7 nauji naršyklės patikrinimai (iš viso 40) ir pytest testas skeno įrankiui (iš viso 9).
+
+### Pataisyta
+- Tiesiant kelius gyvenvietės nebešalinamos nuo žemėlapio.
+- Skeno miestai tolumoje sumažėja ir neužlipa vienas ant kito; vardai rodomi tik ten, kur telpa.
+
 ## [1.11.0] – 2026-12-18
 
 ### Pridėta

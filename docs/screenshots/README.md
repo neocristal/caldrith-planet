@@ -119,3 +119,7 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 113 | [113_sk1.webp](113_sk1.webp) | Mėnuliai ir saulė |
 | 114 | [114_sk2.webp](114_sk2.webp) | Diena ir naktis |
 | 115 | [115_sk3.webp](115_sk3.webp) | Dangus išjungtas |
+| 116 | [116_paint_far.webp](116_paint_far.webp) | Tapytas žemėlapis – visas lapas |
+| 117 | [117_paint_mid.webp](117_paint_mid.webp) | Tapytas žemėlapis – kalnų grandinės, miškai, miestai |
+| 118 | [118_paint_near.webp](118_paint_near.webp) | Tapytas žemėlapis arti – daugiau detalių |
+| 119 | [119_scan_features.webp](119_scan_features.webp) | Skeno atpažinimas: upės, kalnai, sienos, miestai |
