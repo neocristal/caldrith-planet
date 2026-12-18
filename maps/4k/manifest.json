@@ -1,0 +1,342 @@
+{
+  "planet": "Caldrith",
+  "radius_km": 8282.3,
+  "projection": "equirectangular (lon/lat)",
+  "size_px": [
+    3840,
+    2160
+  ],
+  "generated": "2026-12-18",
+  "items": [
+    {
+      "file": "L0_pasaulis.webp",
+      "name": "Pasaulis",
+      "level": 0,
+      "parent": null,
+      "center": [
+        0,
+        0
+      ],
+      "span_deg": 360,
+      "bounds_deg": [
+        -180,
+        -101.25,
+        180,
+        101.25
+      ],
+      "km_per_px": 13.552,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L1_siaures_vakarai.webp",
+      "name": "Šiaurės vakarai",
+      "level": 1,
+      "parent": "L0_pasaulis.webp",
+      "center": [
+        -90,
+        39.375
+      ],
+      "span_deg": 180,
+      "bounds_deg": [
+        -180,
+        -11.25,
+        0,
+        90
+      ],
+      "km_per_px": 6.776,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L1_siaures_rytai.webp",
+      "name": "Šiaurės rytai",
+      "level": 1,
+      "parent": "L0_pasaulis.webp",
+      "center": [
+        90,
+        39.375
+      ],
+      "span_deg": 180,
+      "bounds_deg": [
+        0,
+        -11.25,
+        180,
+        90
+      ],
+      "km_per_px": 6.776,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L1_pietvakariai.webp",
+      "name": "Pietvakariai",
+      "level": 1,
+      "parent": "L0_pasaulis.webp",
+      "center": [
+        -90,
+        -39.375
+      ],
+      "span_deg": 180,
+      "bounds_deg": [
+        -180,
+        -90,
+        0,
+        11.25
+      ],
+      "km_per_px": 6.776,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L1_pietryciai.webp",
+      "name": "Pietryčiai",
+      "level": 1,
+      "parent": "L0_pasaulis.webp",
+      "center": [
+        90,
+        -39.375
+      ],
+      "span_deg": 180,
+      "bounds_deg": [
+        0,
+        -90,
+        180,
+        11.25
+      ],
+      "km_per_px": 6.776,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_dimano_ilanka.webp",
+      "name": "DIMANO ĮLANKA",
+      "level": 2,
+      "parent": "L1_pietvakariai.webp",
+      "center": [
+        -45,
+        -21.5625
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        -90,
+        -46.875,
+        0,
+        3.75
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_britalija.webp",
+      "name": "BRITALIJA",
+      "level": 2,
+      "parent": "L1_siaures_vakarai.webp",
+      "center": [
+        -45,
+        21.5625
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        -90,
+        -3.75,
+        0,
+        46.875
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_aryno_jura.webp",
+      "name": "ARYNO JŪRA",
+      "level": 2,
+      "parent": "L1_pietryciai.webp",
+      "center": [
+        45,
+        -21.5625
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        0,
+        -46.875,
+        90,
+        3.75
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_egni.webp",
+      "name": "EGNI",
+      "level": 2,
+      "parent": "L1_siaures_rytai.webp",
+      "center": [
+        45,
+        21.5625
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        0,
+        -3.75,
+        90,
+        46.875
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_22_s_135_v.webp",
+      "name": "22° Š 135° V",
+      "level": 2,
+      "parent": "L1_siaures_vakarai.webp",
+      "center": [
+        -135,
+        21.5625
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        -180,
+        -3.75,
+        -90,
+        46.875
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_65_p_45_v.webp",
+      "name": "65° P 45° V",
+      "level": 2,
+      "parent": "L1_pietvakariai.webp",
+      "center": [
+        -45,
+        -64.6875
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        -90,
+        -90,
+        0,
+        -39.375
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_22_p_135_r.webp",
+      "name": "22° P 135° R",
+      "level": 2,
+      "parent": "L1_pietryciai.webp",
+      "center": [
+        135,
+        -21.5625
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        90,
+        -46.875,
+        180,
+        3.75
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L2_65_p_45_r.webp",
+      "name": "65° P 45° R",
+      "level": 2,
+      "parent": "L1_pietryciai.webp",
+      "center": [
+        45,
+        -64.6875
+      ],
+      "span_deg": 90,
+      "bounds_deg": [
+        0,
+        -90,
+        90,
+        -39.375
+      ],
+      "km_per_px": 3.388,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L3_eruskul.webp",
+      "name": "Eruskul",
+      "level": 3,
+      "parent": "L2_aryno_jura.webp",
+      "center": [
+        6.6,
+        -7.9
+      ],
+      "span_deg": 45,
+      "bounds_deg": [
+        -15.9,
+        -20.5562,
+        29.1,
+        4.7562
+      ],
+      "km_per_px": 1.694,
+      "size_px": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "L4_eruskul.webp",
+      "name": "Eruskul",
+      "level": 4,
+      "parent": "L3_eruskul.webp",
+      "center": [
+        6.6,
+        -7.9
+      ],
+      "span_deg": 22.5,
+      "bounds_deg": [
+        -4.65,
+        -14.2281,
+        17.85,
+        -1.5719
+      ],
+      "km_per_px": 0.847,
+      "size_px": [
+        3840,
+        2160
+      ]
+    }
+  ]
+}
