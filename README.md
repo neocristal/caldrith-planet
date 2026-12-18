@@ -185,7 +185,7 @@ Skiltis „Išvalyti ir perkurti“ (šoninėje juostoje, virš „Gamta pagal k
 - **miškai** sudaro masyvus (lapuočių, spygliuočių, atogrąžų). Dar piešiamos kalvos, kopos ir pelkės;
 - **artinant detalių daugėja**: atsiranda smulkesnių kalnų ir medžių, didieji užleidžia vietą smulkesniems. **Tolinant** ženklai mažėja, tankėja ir susilieja į vientisas grandines ir masyvus;
 - ženklai nededami ant upių, kelių, miestų ir pavadinimų. Jūroje lieka laivai, pabaisos ir salelės;
-- įjungti ar išjungti: *Kartografija → Tapytas žemėlapis*.
+- įjungti ar išjungti: *Kartografija → Tapytas žemėlapis*. Nuo 1.12.1 jis įjungtas savaime. Seniau išsaugotame žemėlapyje prieš tai išsaugoma versija, o seni išmėtyti gamtos ženklai išimami.
 
 **Skeno turinys** – `tools/scan_features.py` (didelės raiškos centro skenas `source/caldrith_scan_center_hi.webp` → `data/scan_features.json`):
 
@@ -440,7 +440,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 47 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose):
+Redaktorius naršyklėje (Playwright; 48 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose):
 
 ```bash
 python3 tools/serve.py

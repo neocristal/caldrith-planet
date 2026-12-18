@@ -92,6 +92,7 @@ async function fresh(browser, ctxOpts = {}) {
   // 5. Didelis žemėlapis: 20 000 ženklų, piešimo greitis, saugojimas kai localStorage pilnas
   { const { ctx, p, errs } = await fresh(b);
     const r = await p.evaluate(() => {
+      C().paint = false;                              // ikonų stilius (tapytas tikrinamas atskirai)
       const kinds = ['forest', 'mountain', 'hills', 'conifer', 'swamp', 'desert'];
       for (let i = 0; i < 20000; i++) { const x = 3000 + Math.random() * 9000, y = 3000 + Math.random() * 8000; S.feats.push({ id: S.nid++, l: 'relief', t: 'pt', p: [[Math.round(x), Math.round(y)]], n: '', ic: 'sym:' + kinds[i % 6], u: 3 + Math.random() * 2, g: 'big' + (i % 300) }); }
       ensureLayer('relief', { name: 'Reljefas', stroke: '#2b2620', fill: '#7fae6b', fo: 0, w: 1 });
@@ -231,7 +232,7 @@ async function fresh(browser, ctxOpts = {}) {
 
   // 9. Perkurti viską (reljefas, upės, gamta, gyvenvietės, keliai, srovės) ir išvalyti; viduramžių pergamentas
   { const { ctx, p, errs } = await fresh(b);
-    const r = await p.evaluate(() => rebuildAll());
+    const r = await p.evaluate(() => { C().paint = false; return rebuildAll(); });
     ok('Perkurti viską – upės, gyvenvietės, keliai, srovės', r[0] > 20 && r[1] > 1000 && r[2] > 5 && r[3] > 5 && r[4] > 10, JSON.stringify(r));
     const rv = await p.evaluate(() => { const O = buildOcc(); let sea = 0, t = 0, hand = 0; const H0 = S.feats.filter(f => f.t === 'pt' && f.g !== 'auto');
       for (const f of S.feats) if (f.l === 'rivers' && f.g === 'auto') for (const q of f.p.slice(0, -2)) { t++; if (O.water(q[0], q[1]) === 'sea') sea++; if (H0.some(a => Math.hypot(a.p[0][0] - q[0], a.p[0][1] - q[1]) < 13 * (a.u || 1))) hand++; }
@@ -250,6 +251,8 @@ async function fresh(browser, ctxOpts = {}) {
 
   // 10. Skenas ir tapyta kartografija: upės, ežerai, miestai, kalnai iš skeno; artinant daugėja detalių
   { const { ctx, p, errs } = await fresh(b);
+    const pd = await p.evaluate(() => [paintOn(), S.fixPaint, C().fstyle]);
+    ok('Naujame žemėlapyje tapyta kartografija įjungta', pd[0] && pd[1] === 1 && pd[2] === 'med', JSON.stringify(pd));
     const d = await p.evaluate(() => [S.feats.filter(f => f.g === 'scan' && f.l === 'rivers').length, S.feats.filter(f => f.l === 'towns').length, (S.mtns || []).length, !!S.scanbox, lay('lines').vis]);
     ok('Skeno upės, miestai ir kalnai žemėlapyje', d[0] >= 10 && d[1] === 70 && d[2] > 1000 && d[3] && !d[4], JSON.stringify(d));
     await p.click('#paintNew'); await p.waitForFunction(() => /Perkurta/.test(document.getElementById('clrMsg').textContent), null, { timeout: 60000 });

@@ -3420,6 +3420,17 @@ idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kop
   if (A && A.feats && (A.savedAt || 0) > (S.savedAt || 0) + 1000) { S = A; W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id; PH.eqc = null; uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); draw(); $('ssave').textContent = 'Atkurta iš naršyklės duomenų bazės'; }
 });
 try { setHintOpen(localStorage.getItem(KEY + '_hint') === '1'); } catch (e) { setHintOpen(false); }
+if (!S.fixPaint) setTimeout(async () => {    // vieną kartą: tapyta kartografija įjungiama; seni išmėtyti gamtos ženklai išimami (prieš tai – versija)
+  S.fixPaint = 1; const c = C();
+  if (c.paint == null) {
+    const SEA = /^sym:(waves|ship|island|reef|whirlpool|monster)$/, old = S.feats.filter(f => f.g === 'auto' && f.t === 'pt' && f.l === 'nature' && !isCity(f) && !SEA.test(f.ic || ''));
+    if (old.length) await vSave('prieš tapytą kartografiją', true);
+    c.paint = true; c.frame = c.frame !== false; if (!c.fstyle) c.fstyle = 'med';
+    if (old.length) { const ids = new Set(old.map(f => f.id)); S.feats = S.feats.filter(f => !ids.has(f.id)); }
+    uiCarto(); changed();
+    if (old.length) { $('hint').textContent = 'Įjungta tapyta kartografija: kalnų grandinės ir miškų masyvai. Seni išmėtyti gamtos ženklai (' + old.length + ') išimti; ankstesnis žemėlapis – „Versijos“.'; flashHint(); }
+  } else save();
+}, 400);
 if (!S.fixScan) {                          // vieną kartą: ranka piešto skeno upės, ežerai, sienos, kalnai (miestai – naujas sluoksnis)
   S.fixScan = 1; S.mtns = INIT.mtns || []; S.scanbox = INIT.scanbox || null;
   if (!S.feats.some(f => f.g === 'scan' && f.l !== 'towns')) for (const f of INIT.feats) if (f.g === 'scan' && f.l !== 'towns') S.feats.push(Object.assign(JSON.parse(JSON.stringify(f)), { id: S.nid++ }));
