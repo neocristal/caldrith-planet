@@ -39,6 +39,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 - [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
 - [Mastelis ir retinimas](#mastelis-ir-retinimas)
 - [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
+- [4K žemėlapiai (WebP)](#4k-žemėlapiai-webp)
 - [Projekto struktūra](#projekto-struktūra)
 - [Kaip perstatyti iš šaltinių](#kaip-perstatyti-iš-šaltinių)
 - [Duomenų formatas](#duomenų-formatas)
@@ -54,11 +55,10 @@ Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/> (atnauji
 Vietoje: ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
 
 ```bash
-cd app
-python3 -m http.server 8000
+python3 tools/serve.py
 ```
 
-Tada naršyklėje atidarykite <http://localhost:8000/>.
+Tada naršyklėje atidarykite <http://localhost:31101/> (4K žemėlapiai – <http://localhost:31101/maps/4k/>). Kitas prievadas: `--port N` arba `CALDRITH_PORT=N`; kad būtų pasiekiamas iš kitų tinklo kompiuterių – `--host 0.0.0.0`.
 
 ## Planeta ir mastelis
 
@@ -247,8 +247,38 @@ Kiekvienas miestas tikrinamas pagal tikrus žemėlapio sluoksnius (sausuma, eže
 
 - Pakeitimai saugomi naršyklės `localStorage`, o atsarginė kopija – IndexedDB. Jei žemėlapis per didelis `localStorage`, jis saugomas ir atkuriamas iš IndexedDB.
 - **Failas kompiuteryje** (skiltis „Failas kompiuteryje“): „Išsaugoti į failą…“ – pasirenkamas failas, ir kiekvienas pakeitimas įrašomas ir į jį, todėl išvalius naršyklę darbas nedingsta. „Atidaryti failą…“ įkelia projektą iš failo ir toliau rašo į jį. Perkrovus puslapį naršyklė gali paprašyti leidimo – spauskite „Tęsti įrašymą“. Automatinis įrašymas veikia Chrome ir Edge; Firefox ir Safari failas atsisiunčiamas ir atidaromas rankiniu būdu.
-- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas.
+- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas; **4K WebP** – žr. [4K žemėlapiai](#4k-žemėlapiai-webp).
 - **Importas**: projekto JSON, GeoJSON, Leaflet `data.json`.
+
+## 4K žemėlapiai (WebP)
+
+Visas pasaulis ir artinami etapai – kiekvienas kadras **3840×2160 WebP**, pasaulio (lygiakraštė, lon/lat) projekcija.
+
+| Etapas | Kadro plotis | 1 px ≈ | Kas |
+|---|---|---|---|
+| L0 | 360° | 13,6 km | visas pasaulis |
+| L1 | 180° | 6,8 km | keturi ketvirčiai (2×2) |
+| L2 | 90° | 3,4 km | 4×4 kadrai, kuriuose yra sausumos |
+| L3 | 45° | 1,7 km | pasirinkta vieta (pvz. Eruskul) |
+| L4 | 22,5° | 0,85 km | dar artimiau |
+
+**Redaktoriuje** (skiltis „4K žemėlapiai (WebP)“), su jūsų dabartiniu žemėlapiu:
+- „Visas pasaulis 4K“ – pirmas etapas.
+- „2×2“ prie bet kurio kadro – keturios dvigubai artimesnės dalys (kitas etapas); taip galima artinti bet kurią vietą tiek kartų, kiek reikia.
+- „Ši vieta 4K“ – tai, ką dabar matote ekrane (bet kuriame vaizde), su jūsų pavadinimu.
+- Kadrai saugomi naršyklėje (IndexedDB); paspaudus miniatiūrą – vieta parodoma žemėlapyje; „↓“ – vienas failas, „Atsisiųsti visus (ZIP)“ – visi kadrai ir `manifest.json` (centras, ribos laipsniais, km/px, tėvinis kadras).
+- Safari kol kas nemoka įrašyti WebP – ten kadras įrašomas PNG.
+
+**Saugykloje** – [`maps/4k/`](maps/4k/): pradinio žemėlapio (su išdėstyta gamta) kadrai L0–L4 ir `manifest.json`. Perpiešti:
+
+```bash
+python3 tools/serve.py &
+node tools/render_4k.js http://localhost:31101/ maps/4k
+```
+
+Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span` – kadro plotis laipsniais).
+
+![4K pasaulis](maps/4k/L0_pasaulis.webp)
 
 ## Projekto struktūra
 
@@ -271,12 +301,16 @@ tools/
   map_gen.py            pradinis Leaflet žemėlapio generatorius (originalas)
   px_to_osm.py          pikseliai -> GeoJSON / OSM (originalas)
   cities_to_sqlite.py   miestų aprašymai iš projekto JSON -> SQLite duomenų bazė
+  render_4k.js          4K WebP pasaulio ir artinimo etapų kadrai (Playwright)
+  serve.py              vietinis serveris: redaktorius ir /maps/, prievadas 31101
 data/
   world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
   data.json             pradiniai taškai ir zonos (Leaflet eksportas)
   engarde_world.geojson visas pasaulis GeoJSON (gaublio koordinatės)
   engarde_world.svg     visas pasaulis SVG
   engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
+maps/
+  4k/                   4K WebP žemėlapiai: pasaulis ir artinimo etapai L0–L4, manifest.json, plan.json
 docs/
   screenshots/          visi kūrimo metu padaryti ekrano vaizdai (webp) su aprašymais
 source/
@@ -325,14 +359,14 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 23 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės):
+Redaktorius naršyklėje (Playwright; 27 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP):
 
 ```bash
-cd app && python3 -m http.server 8000
+python3 tools/serve.py
 ```
 
 ```bash
-node tests/e2e/check.js http://localhost:8000/
+node tests/e2e/check.js http://localhost:31101/
 ```
 
 Kitoje naršyklėje: `BROWSER=firefox` arba `BROWSER=webkit` prieš komandą. GitHub Actions paleidžia visas tris naršykles ir dar patikrina, ar `app/index.html` sutampa su `app_template.html` (perstatytas per `build.py`).

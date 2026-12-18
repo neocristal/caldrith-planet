@@ -2,6 +2,17 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.10.0] – 2026-12-18
+
+### Pridėta
+- **4K žemėlapiai (WebP)**: skiltis „4K žemėlapiai (WebP)“ – „Visas pasaulis 4K“, „2×2“ (keturios dvigubai artimesnės dalys – kitas artinimo etapas), „Ši vieta 4K“. Kiekvienas kadras 3840×2160 WebP, saugomas naršyklėje (IndexedDB), atsisiunčiamas po vieną arba visi kartu ZIP su `manifest.json` (centras, ribos, km/px, tėvinis kadras).
+- `maps/4k/`: pradinio žemėlapio 4K kadrai – pasaulis (L0), 4 ketvirčiai (L1), 8 sausumos kadrai (L2), Eruskul L3 ir L4; `tools/render_4k.js` juos perpiešia, `plan.json` – papildomos vietos.
+- `tools/serve.py` – vietinis serveris prievade **31101** (redaktorius ir `/maps/` 4K žemėlapiai); juo naudojasi testai, `render_4k.js` ir CI.
+- 4 nauji naršyklės patikrinimai (4K pasaulis, ekrano vaizdas po piešimo nepakitęs, 2×2 ir ZIP, be klaidų) – iš viso 27.
+
+### Pataisyta
+- 4K kadrai saugomi kaip `ArrayBuffer`, nes Safari/WebKit privačiame lange neįrašo `Blob` į IndexedDB (tada kadrai liktų tik atmintyje).
+
 ## [1.9.0] – 2026-12-14
 
 ### Pridėta

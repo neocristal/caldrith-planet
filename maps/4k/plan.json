@@ -1,0 +1,17 @@
+{
+  "note": "Papildomos vietos 4K kadrams (artinimo etapai): name – pavadinimas, lon/lat – centras laipsniais (R ir Š teigiami), span – kadro plotis ilgumos laipsniais (360 – visas pasaulis, 45 – 8 kartus artimiau).",
+  "extra": [
+    {
+      "name": "Eruskul",
+      "lon": 6.6,
+      "lat": -7.9,
+      "span": 45
+    },
+    {
+      "name": "Eruskul",
+      "lon": 6.6,
+      "lat": -7.9,
+      "span": 22.5
+    }
+  ]
+}
