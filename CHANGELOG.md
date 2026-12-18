@@ -2,6 +2,16 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.12.1] – 2026-12-18
+
+### Pakeista
+- **Tapyta kartografija įjungiama savaime**, kai atidarote redaktorių. Tai vyksta vieną kartą, jei stilius dar nebuvo pasirinktas:
+  - prieš pakeitimą automatiškai išsaugoma versija „prieš tapytą kartografiją“;
+  - išimami seni išmėtyti gamtos ženklai;
+  - jūros ženklai, kaimai, keliai ir jūsų pačių objektai lieka;
+  - grąžinti galima per „Versijos“ arba išjungus *Kartografija → Tapytas žemėlapis*.
+- Naršyklės testai: senojo ikonų stiliaus patikrinimai tapytą režimą išjungia; naujas patikrinimas „Naujame žemėlapyje tapyta kartografija įjungta“ – iš viso 48.
+
 ## [1.12.0] – 2026-12-18
 
 ### Pridėta
