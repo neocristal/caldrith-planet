@@ -1153,19 +1153,30 @@ const PT_RANK = { capital: 0, city: 1, fortress: 1, town: 2, temple: 2, port: 2,
    (≈ 22 px artinant, iki ≈ 90 px ties 5 000 km mastelio liniuote) – iš toli matosi keli bendro vaizdo ženklai,
    artinant jų daugėja. Kiekvienas paliktas „sugeria“ šalia esančius ir nupiešiamas tokio dydžio, kad užimtų jų
    bendrą žemės plotą, bet ne didesnis už tarpą T ir už sausumą, ant kurios stovi (f.fm). */
-const GLYPH = 1.3, K0 = 22 / 26, MIN_PX = 3;
-let KEEP = new Set(), DISP = new Map(), T_PX = 22;
+const GLYPH = 1.3, K0 = 22 / 26, MIN_PX = 12;
+/* Ženklų ir užrašų dydžio ribos ekrane (px). Visi to paties tipo ženklai dauginami iš TO PATIES mastelio koeficiento,
+   todėl jų tarpusavio proporcijos nesikeičia jokiame mastelyje – riba tik sustabdo bendrą augimą ar mažėjimą:
+   U_MAX – didžiausias gamtos ženklas (ledynas, 160 km) ne didesnis kaip tiek px; mažesni lieka proporcingai mažesni;
+   MIN_PX – apibendrintas ženklas ne mažesnis (smulkesnis paslepiamas, o ne piešiamas taškeliu), taip pat ir vandenyje;
+   SYM_K – sutartinių ženklų (gyvenviečių, orientyrų) mastelio koeficiento ribos; TXT_MAX – srities užrašas, kai f.s = 150. */
+const U_MAX = 64, SYM_K = [0.55, 1.7], TXT_MAX = 60;
+let KEEP = new Set(), DISP = new Map(), T_PX = 22, HIDE = new Set(), LBL = new Map(), BLOCK = [], MARKS = { icons: [], labels: [] };
+const uS = s => Math.min(s, U_MAX / (26 * uForKm(160)));          // gamtos ženklų mastelis su bendra viršutine riba
+const txtS = s => Math.min(s, TXT_MAX / 150);
 function viewKmPx() { return view === 'flat' ? kmPerUnit() / fs : view === 'world' ? RKM / (wpx * 57.29578) : RKM / gR; }
 function capK(f, s) { return (f.fm || f.u) * s; }
 function declutter() {
-  TER.done = false; TER.tw = []; TER.tn = [];
-  KEEP = new Set(); DISP = new Map(); const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
+  TER.done = false;
+  KEEP = new Set(); DISP = new Map(); HIDE = new Set(); const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
+  placeMarks(vis);
   T_PX = Math.max(22, Math.min(90, 22 * Math.sqrt(viewKmPx() / 6)));
   const c = [], first = {};
   for (const f of S.feats) {
     if (!f.u || f.t !== 'pt' || !vis[f.l]) continue;
     const q = scr(f.p[0]); if (!q[2] || q[0] < -60 || q[1] < -60 || q[0] > cw + 60 || q[1] > ch + 60) continue;
-    const tk = f.u * q[3]; if (tk >= K0) continue;                       // pakankamai dideli – rodomi tikru dydžiu
+    const tk = f.u * uS(q[3]);
+    if (blocked(q[0], q[1], 13 * Math.min(tk, capK(f, q[3])) * 0.7)) { if (f.id !== sel) HIDE.add(f.id); continue; }   // neužlipa ant gyvenviečių ir užrašų
+    if (tk >= K0) continue;                                              // pakankamai dideli – rodomi tikru dydžiu
     const e = { x: q[0], y: q[1], r: f.r != null ? f.r : (f.id * 0.6180339887) % 1, id: f.id, a: (26 * tk) ** 2, cap: capK(f, q[3]), g: f.g || f.id };
     c.push(e); if (!first[e.g] || e.r < first[e.g].r) first[e.g] = e;
   }
@@ -1184,40 +1195,115 @@ function declutter() {
     if (best) best.sum += e.a;
   }
   for (const e of kept) {
-    const px = Math.min(Math.sqrt(e.sum) * 1.6, T_PX * 0.85, 26 * e.cap);   // ×1.6 – ženklo piešinys užpildo ~40 % savo kvadrato
-    if (px >= MIN_PX) { KEEP.add(e.id); DISP.set(e.id, px / 26); }
+    const px = Math.min(Math.max(Math.sqrt(e.sum) * 1.6, MIN_PX), T_PX * 0.85, U_MAX);   // ×1.6 – ženklo piešinys užpildo ~40 % savo kvadrato
+    if (px > 26 * e.cap + 0.01) continue;                                                 // netelpa savo sausumoje ar jūroje – nerodomas
+    if (blocked(e.x, e.y, px / 2 * 0.7)) { HIDE.add(e.id); continue; }                   // apibendrintas ženklas neužlipa ant gyvenvietės ar užrašo
+    KEEP.add(e.id); DISP.set(e.id, px / 26);
   }
 }
 function ptK(f, s) {
   if (!(s > 0)) return 0;
   const on = f.id === sel;
+  if (!on && HIDE.has(f.id)) return 0;                                    // užleidžia vietą svarbesniam ženklui ar užrašui
   if (f.u) {
-    const tk = f.u * s;
-    if (tk >= K0) return Math.min(tk, capK(f, s), 40);                  // tikras dydis, ne didesnis už savo sausumą
+    const tk = f.u * uS(s);
+    if (tk >= K0) return Math.min(tk, capK(f, s));                       // tikras dydis (iki U_MAX), ne didesnis už savo sausumą
     if (DISP.has(f.id)) return DISP.get(f.id);                            // apibendrintas
     return on ? Math.max(tk, MIN_PX / 26) : 0;
   }
-  const kmpp = kmPerUnit() / s, rank = f.ic && f.ic.startsWith('sym:') ? (PT_RANK[f.ic.slice(4)] != null ? PT_RANK[f.ic.slice(4)] : 3) : 1;
+  return symK(f, s, on);
+}
+const ptRank = f => f.ic && f.ic.startsWith('sym:') ? (PT_RANK[f.ic.slice(4)] != null ? PT_RANK[f.ic.slice(4)] : 3) : 1;
+function symK(f, s, on) {        // sutartinio ženklo dydis: rangas × bendras mastelio koeficientas (ribose SYM_K) – proporcijos tarp rangų pastovios
+  const kmpp = kmPerUnit() / s, rank = ptRank(f);
   if (kmpp > PT_KM[rank] && !on && tool !== 'pt') return 0;
-  return (f.z || 1) * [1.6, 1.3, 1.1, 1][rank] * Math.max(0.35, Math.min(1.7, Math.pow(24 / kmpp, 0.45)));
+  return Math.min(4, Math.max(0.5, f.z || 1)) * [1.6, 1.3, 1.1, 1][rank] * Math.max(SYM_K[0], Math.min(SYM_K[1], Math.pow(24 / kmpp, 0.45)));
+}
+const LBL_FONT = '600 12px system-ui,sans-serif', lblW = new Map();
+function labelW(t) { let w = lblW.get(t); if (w == null) { ctx.save(); ctx.font = LBL_FONT; w = ctx.measureText(t).width; ctx.restore(); lblW.set(t, w); } return w; }
+const rOv = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+function blocked(x, y, r) {      // ar apskritimas užlipa ant jau padėto sutartinio ženklo ar užrašo
+  for (const b of BLOCK) { const dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]); if (dx * dx + dy * dy < r * r) return true; }
+  return false;
+}
+/* Sutartiniai ženklai ir jų užrašai dedami pagal svarbą (sostinė → miestas → … → orientyras):
+   ženklas, užlipantis ant svarbesnio, šiame mastelyje nerodomas; užrašas ieško laisvos vietos (po, virš, dešinėje, kairėje, įstrižai),
+   neužlipdamas ant kitų užrašų ir ženklų ir kuo mažiau kirsdamas kelius, upes ir sienas. Gamtos ženklai paskui užleidžia vietą jiems. */
+function placeMarks(vis) {
+  LBL = new Map(); BLOCK = []; MARKS = { icons: [], labels: [] };
+  const P = [];
+  for (const f of S.feats) {
+    if (f.t !== 'pt' || f.u || !vis[f.l]) continue;
+    const q = scr(f.p[0]); if (!q[2] || q[0] < -80 || q[1] < -80 || q[0] > cw + 80 || q[1] > ch + 80) continue;
+    const on = f.id === sel, k = symK(f, q[3], on); if (!k) continue;
+    const isSym = f.ic && f.ic.startsWith('sym:'), h = isSym ? 10 * GLYPH * k * 0.8 : f.ic ? 10 * k * 0.9 : 6;   // matoma ženklo pusė
+    P.push({ f, x: q[0], y: q[1], k, h, on, rank: ptRank(f), isSym });
+  }
+  P.sort((a, b) => (b.on - a.on) || a.rank - b.rank || (b.f.z || 1) - (a.f.z || 1) || a.f.id - b.f.id);
+  const icons = [];
+  for (const e of P) {
+    const r = [e.x - e.h, e.y - e.h, e.x + e.h, e.y + e.h], a = (2 * e.h) ** 2;
+    if (!e.on && icons.some(o => rOv(r, o.r) > 0.2 * Math.min(a, o.a))) { HIDE.add(e.f.id); continue; }
+    e.r = r; e.a = a; icons.push(e); BLOCK.push(r);
+  }
+  // linijos ekrane (keliai, upės, sienos) – užrašas stengiasi jų nekirsti
+  const C = 64, grid = new Map(), K = (i, j) => i * 100003 + j, segs = [];
+  if (icons.some(e => e.f.n)) for (const f of S.feats) {
+    if (f.t !== 'line' || !vis[f.l] || !LINE_OBST.has(f.l)) continue;
+    let pv = null;
+    for (const p of f.p) { const q = scr(p); if (pv && q[2] && pv[2] && Math.abs(q[0] - pv[0]) < cw) { const x0 = Math.min(pv[0], q[0]), x1 = Math.max(pv[0], q[0]), y0 = Math.min(pv[1], q[1]), y1 = Math.max(pv[1], q[1]);
+      if (x1 > -20 && y1 > -20 && x0 < cw + 20 && y0 < ch + 20) { const s = [pv[0], pv[1], q[0], q[1]]; segs.push(s); for (let i = Math.floor(x0 / C); i <= Math.floor(x1 / C); i++) for (let j = Math.floor(y0 / C); j <= Math.floor(y1 / C); j++) { const kk = K(i, j); (grid.get(kk) || grid.set(kk, []).get(kk)).push(s); } } } pv = q; }
+  }
+  const cross = r => { let n = 0; const seen = new Set();
+    for (let i = Math.floor(r[0] / C); i <= Math.floor(r[2] / C); i++) for (let j = Math.floor(r[1] / C); j <= Math.floor(r[3] / C); j++) for (const s of grid.get(K(i, j)) || []) { if (seen.has(s)) continue; seen.add(s); if (segRect(s, r)) n++; }
+    return n; };
+  const areas = [];                // srities ir jūros užrašai – geriau jų nedengti
+  if (icons.some(e => e.f.n)) for (const f of S.feats) if (f.t === 'text' && f.n && vis[f.l]) { const q = scr(f.p[0]); if (!q[2]) continue; const px = (f.s || 150) * txtS(q[3]); if (px < 4.5) continue;
+    const hw = f.n.length * px * 0.42, hh = px * 0.55; if (q[0] + hw > 0 && q[0] - hw < cw && q[1] + hh > 0 && q[1] - hh < ch) areas.push([q[0] - hw, q[1] - hh, q[0] + hw, q[1] + hh]); }
+  const labels = [];
+  for (const e of icons) {
+    const f = e.f; if (!f.n || !(e.k >= 0.95 || e.on || (e.isSym && e.rank === 0))) continue;
+    const w = labelW(f.n), hw = w / 2 + 2, hh = 8, g = e.h + 2;
+    const cand = [[0, g + hh], [0, -g - hh], [g + hw, 0], [-g - hw, 0], [g * 0.75 + hw, g * 0.75 + hh], [-g * 0.75 - hw, g * 0.75 + hh], [g * 0.75 + hw, -g * 0.75 - hh], [-g * 0.75 - hw, -g * 0.75 - hh]];
+    let best = null, bp = 1e9;
+    for (let c = 0; c < cand.length; c++) {
+      const x = e.x + cand[c][0], y = e.y + cand[c][1], r = [x - hw, y - hh, x + hw, y + hh];
+      if (r[0] < 0 || r[1] < 0 || r[2] > cw || r[3] > ch) continue;
+      if (labels.some(o => rOv(r, o) > 1) || icons.some(o => o !== e && rOv(r, o.r) > 4)) continue;
+      const pen = cross(r) * 3 + areas.reduce((n, o) => n + (rOv(r, o) > 0 ? 2 : 0), 0) + c * 0.5; if (pen < bp) { bp = pen; best = [x, y, r]; if (!pen) break; }
+    }
+    if (!best && (e.on || e.rank === 0)) {          // sostinės ir pažymėto užrašas rodomas visada – po juo esantys smulkesni ženklai paslepiami
+      const y = e.y + g + hh, r = [e.x - hw, y - hh, e.x + hw, y + hh]; best = [e.x, y, r];
+      for (let i = icons.length - 1; i >= 0; i--) { const o = icons[i]; if (o !== e && !o.on && o.rank > e.rank && rOv(r, o.r) > 4) { HIDE.add(o.f.id); LBL.delete(o.f.id); icons.splice(i, 1); BLOCK.splice(BLOCK.indexOf(o.r), 1); } }
+    }
+    if (!best) continue;
+    LBL.set(f.id, best); labels.push(best[2]); BLOCK.push(best[2]);
+  }
+  MARKS = { icons: icons.map(e => ({ id: e.f.id, kind: e.isSym ? e.f.ic.slice(4) : e.f.ic || 'dot', r: e.r, px: 2 * e.h / 0.8 })), labels: [...LBL].map(([id, b]) => ({ id, r: b[2] })), segs: segs.length };
+}
+const LINE_OBST = new Set(['roads', 'rivers', 'borders', 'lines', 'trails', 'searoutes']);
+function segRect(s, r) {         // ar atkarpa kerta stačiakampį (Liang–Barsky)
+  let t0 = 0, t1 = 1; const dx = s[2] - s[0], dy = s[3] - s[1];
+  for (const [p, q] of [[-dx, s[0] - r[0]], [dx, r[2] - s[0]], [-dy, s[1] - r[1]], [dy, r[3] - s[1]]]) {
+    if (p === 0) { if (q < 0) return false; } else { const t = q / p; if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } }
+  }
+  return true;
 }
 function drawLabel(f, L, x, y, s) {
   if (f.t === 'pt') {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const town = f.l === 'towns', k = town ? ptK(f, s) * Math.max(0.42, Math.min(1, 7 / viewKmPx())) : ptK(f, s), isSym = f.ic && f.ic.startsWith('sym:'); if (!k) return;             // skeno miestai: neužlipa vienas ant kito, vardas – tik priartinus ir jei telpa
-    if (town) { const dd = 17 * k; if (TER.tw.some(q => Math.abs(q[0] - x) < dd && Math.abs(q[1] - y) < dd * 0.9)) return; TER.tw.push([x, y]); }
+    const k = ptK(f, s), isSym = f.ic && f.ic.startsWith('sym:'); if (!k) return;
     if (f.a && (isSym || f.ic)) { ctx.save(); ctx.translate(x, y); ctx.rotate(f.a * Math.PI / 180); }
     const ox = f.a ? 0 : x, oy = f.a ? 0 : y;
     if (isSym) drawSym(ctx, f.ic.slice(4), ox, oy, GLYPH * k, f.v != null ? f.v : f.id);
     else if (f.ic) { ctx.font = Math.round(20 * k) + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#000'; ctx.fillText(f.ic, ox, oy); }
     if (f.a && (isSym || f.ic)) ctx.restore();
     if (!isSym && !f.ic) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = L.stroke; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    let showN = f.n && (k >= 0.95 || f.id === sel || (isSym && PT_RANK[f.ic.slice(4)] === 0));
-    if (showN && town && f.id !== sel) { const wN = f.n.length * 7 + 6, yN = y + 8 + 11 * k; if (viewKmPx() > (f.ic === 'sym:city' ? 9 : 5) || TER.tn.some(b => Math.abs(b[0] - x) < (b[2] + wN) / 2 && Math.abs(b[1] - yN) < 13)) showN = false; else TER.tn.push([x, yN, wN]); }
-    if (showN) { const pn = paintOn(); ctx.font = pn ? '600 12.5px Georgia,"Times New Roman",serif' : '600 12px system-ui,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = pn ? 'rgba(246,238,214,.9)' : 'rgba(255,255,255,.85)'; ctx.strokeText(f.n, x, y + 8 + 11 * k); ctx.fillStyle = pn ? '#2b1d10' : '#1b2530'; ctx.fillText(f.n, x, y + 8 + 11 * k); }
+    const lb = f.n && LBL.get(f.id), pn = paintOn();
+    if (lb) { ctx.font = LBL_FONT; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = pn ? 'rgba(246,238,214,.9)' : 'rgba(255,255,255,.85)'; ctx.strokeText(f.n, lb[0], lb[1]); ctx.fillStyle = pn ? '#2b1d10' : '#1b2530'; ctx.fillText(f.n, lb[0], lb[1]); }
     return;
   }
-  const px = (f.s || 150) * s; if (px < 4.5) return;
+  const px = (f.s || 150) * txtS(s); if (px < 4.5) return;
   ctx.save(); ctx.translate(x, y); if (f.r) ctx.rotate(f.r * Math.PI / 180);
   ctx.font = (L.it ? 'italic ' : '') + px.toFixed(1) + 'px Georgia,"Times New Roman",serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1753,7 +1839,7 @@ function scr(p) {   // žemėlapio taškas -> [ekrano x, y, ar matomas, mastelis
 function hitBox(f) {
   const q = scr(f.p[0]); if (!q[2]) return null;
   if (f.t === 'pt') { const k = ptK(f, q[3]); if (!k) return null; const r = Math.max(5, 13 * k); return [q[0] - r, q[1] - r, q[0] + r, q[1] + r]; }
-  const px = (f.s || 150) * q[3], h = Math.max(px * 0.7, 10), w = Math.max((f.n || '').length * px * 0.42, 10);
+  const px = (f.s || 150) * txtS(q[3]), h = Math.max(px * 0.7, 10), w = Math.max((f.n || '').length * px * 0.42, 10);
   return [q[0] - w, q[1] - h, q[0] + w, q[1] + h];
 }
 function segDist(px, py, a, b) {
@@ -3013,7 +3099,7 @@ window.EG4K = { canvas: k4Canvas, land: k4Land, name: k4Name, box: k4Box, kids: 
    Detalumo lygiai: L lygio langelis = 8/2^L laipsnio; ženklas rodomas, kol jo dydis ekrane tarp min ir max taškų.
    Artinant atsiranda smulkesnių lygių ženklų (daugiau kalnų, medžių), tolinant jie mažėja, tankėja ir susilieja. */
 const paintOn = () => !!(S && S.carto && S.carto.paint);
-const TER = { done: false, spr: null, mt: null, mtKey: '', tw: [], tn: [] };
+const TER = { done: false, spr: null, mt: null, mtKey: '' };
 const TER_BASE = new Set(['phys', 'land', 'gen', 'water']);
 const PNT = { key: '', pe: null, d: null, fo: null, dr: null, co: null, sw: null, el: null, flat: null, fkey: '', glob: null, gkey: '' };
 const PW = 900, PHh = 450;

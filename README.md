@@ -6,6 +6,22 @@ Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių prik
 
 ---
 
+## Kaip atrodo naujas žemėlapis
+
+Tapyta kartografija (1.12.0), sukurta iš ranka piešto skeno: kalnų grandinės ten, kur jos nupieštos, skeno upės ir 70 miestų su vardais, akvarelės sausuma, miškų masyvai, viduramžių pergamentas su užsirietusiais kampais.
+
+| Visas lapas (toli) | Vidutinis priartinimas |
+|---|---|
+| ![Toli](docs/screenshots/116_paint_far.webp) | ![Vidutiniškai](docs/screenshots/117_paint_mid.webp) |
+| **Arti – daugiau kalnų ir medžių** | **Pasaulio vaizdas** |
+| ![Arti](docs/screenshots/118_paint_near.webp) | ![Pasaulis](docs/screenshots/120_paint_world.webp) |
+| **Gaublys su mėnuliais** | **Skeno atpažinimas** (mėlyna – upės, ruda – kalnai, raudona – sienos, žalia – miestai) |
+| ![Gaublys](docs/screenshots/121_paint_globe.webp) | ![Skenas](docs/screenshots/119_scan_features.webp) |
+| **Ranka piešto žemėlapio sritis 4K** ([visas dydis](maps/4k/L3_caldrith_skenas.webp)) | **Visas pasaulis 4K** ([visas dydis](maps/4k/L0_pasaulis.webp)) |
+| ![Skeno sritis 4K](docs/screenshots/122_paint_scan_4k.webp) | ![Pasaulis 4K](docs/screenshots/123_paint_world_4k.webp) |
+
+Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/).
+
 ## Ekrano vaizdai
 
 | | |
@@ -25,6 +41,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 
 ## Turinys
 
+- [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis)
 - [Ekrano vaizdai](#ekrano-vaizdai)
 - [Greitas paleidimas](#greitas-paleidimas)
 - [Planeta ir mastelis](#planeta-ir-mastelis)
@@ -423,7 +440,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 40 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai):
+Redaktorius naršyklėje (Playwright; 47 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose):
 
 ```bash
 python3 tools/serve.py

@@ -119,7 +119,11 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 113 | [113_sk1.webp](113_sk1.webp) | Mėnuliai ir saulė |
 | 114 | [114_sk2.webp](114_sk2.webp) | Diena ir naktis |
 | 115 | [115_sk3.webp](115_sk3.webp) | Dangus išjungtas |
-| 116 | [116_paint_far.webp](116_paint_far.webp) | Tapytas žemėlapis – visas lapas |
+| 116 | [116_paint_far.webp](116_paint_far.webp) | Tapytas žemėlapis – visas lapas (toli) |
 | 117 | [117_paint_mid.webp](117_paint_mid.webp) | Tapytas žemėlapis – kalnų grandinės, miškai, miestai |
 | 118 | [118_paint_near.webp](118_paint_near.webp) | Tapytas žemėlapis arti – daugiau detalių |
 | 119 | [119_scan_features.webp](119_scan_features.webp) | Skeno atpažinimas: upės, kalnai, sienos, miestai |
+| 120 | [120_paint_world.webp](120_paint_world.webp) | Tapytas žemėlapis – pasaulio vaizdas |
+| 121 | [121_paint_globe.webp](121_paint_globe.webp) | Tapytas žemėlapis – gaublys su mėnuliais |
+| 122 | [122_paint_scan_4k.webp](122_paint_scan_4k.webp) | Ranka piešto žemėlapio sritis 4K (sumažinta peržiūra) |
+| 123 | [123_paint_world_4k.webp](123_paint_world_4k.webp) | Visas pasaulis 4K (sumažinta peržiūra) |

@@ -19,11 +19,14 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 - Seniau išsaugoti žemėlapiai vieną kartą gauna skeno upes, ežerus, sienas, miestus ir kalnus. Senos sutrupėjusios linijos paslėptos.
 - `source/caldrith_scan_center_hi.webp` – centrinė skeno dalis didesne raiška.
 - `maps/4k` perpieštas tapytu stiliumi. `render_4k.js` pagal nutylėjimą piešia tapytą žemėlapį, o `--icons` – senąjį.
-- 7 nauji naršyklės patikrinimai (iš viso 40) ir pytest testas skeno įrankiui (iš viso 9).
+- README: galerija „Kaip atrodo naujas žemėlapis“ (toli, vidutiniškai, arti, pasaulis, gaublys, skeno atpažinimas, 4K); nauji ekrano vaizdai `docs/screenshots/116–123`.
+- 7 nauji naršyklės patikrinimai skenui ir tapytai kartografijai, 7 – ženklų dydžiams ir susidūrimams (iš viso 47); pytest testas skeno įrankiui (iš viso 9).
 
 ### Pataisyta
+- **Ženklai keičiant mastelį**: gamtos ir jūros ženklai nebeauga be galo (anksčiau priartinus kopa siekė ~600 px) – visi dauginami iš to paties mastelio koeficiento, kuris ribojamas taip, kad didžiausias ženklas (ledynas, 160 km) būtų ne didesnis kaip 64 px; tarpusavio proporcijos išlieka. Nutolinus jie nebetampa 3 px taškeliais: mažiausiai 12 px (ir vandenyje), o kas netelpa – paslepiama. Gyvenviečių ženklai – ne mažesni kaip 14 px, sostinės ir kaimo santykis visada 1,6. Srities užrašai (pvz. „BRUKANAR“) ribojami iki 60 px.
+- **Užrašai ir ženklai neužlipa vienas ant kito**: gyvenvietės dedamos pagal svarbą (sostinė → miestas → miestelis → kaimas → orientyrai), mažiau svarbi, užlipanti ant svarbesnės, tame mastelyje nerodoma. Užrašas ieško laisvos vietos aplink ženklą (po, virš, šonuose, įstrižai), neužlipa ant kitų užrašų ir ženklų, stengiasi nekirsti kelių, upių, sienų ir srities užrašų. Gamtos ženklai užleidžia vietą gyvenvietėms ir jų užrašams. Veikia plokščiame, pasaulio ir gaublio vaizduose.
 - Tiesiant kelius gyvenvietės nebešalinamos nuo žemėlapio.
-- Skeno miestai tolumoje sumažėja ir neužlipa vienas ant kito; vardai rodomi tik ten, kur telpa.
+- Skeno miestai išdėstomi ta pačia ženklų ir užrašų tvarka: neužlipa vienas ant kito, vardai – tik ten, kur telpa.
 
 ## [1.11.0] – 2026-12-18
 
