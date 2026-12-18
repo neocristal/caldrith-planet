@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* 4K žemėlapiai (3840×2160 WebP) iš redaktoriaus: visas pasaulis ir artinami etapai.
  *
- *   cd app && python3 -m http.server 8000 &
- *   node tools/render_4k.js http://localhost:8000/ maps/4k
+ *   python3 tools/serve.py &            (prievadas 31101)
+ *   node tools/render_4k.js http://localhost:31101/ maps/4k
  *
  * Etapai: L0 – visas pasaulis; L1 – 2×2; L2 – 4×4 kadrai, kuriuose yra sausumos (ne daugiau --max2);
  * papildomos vietos – maps/4k/plan.json masyve "extra": [{"name":"…","lon":…,"lat":…,"span":…}]
@@ -10,7 +10,7 @@
  * (span – kadro plotis ilgumos laipsniais; 360 = visas pasaulis, 45 = 8 kartus artimiau). */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const URL = process.argv[2] || 'http://localhost:8000/', OUT = process.argv[3] || 'maps/4k';
+const URL = process.argv[2] || 'http://localhost:31101/', OUT = process.argv[3] || 'maps/4k';
 const MAX2 = +(process.argv.find(a => a.startsWith('--max2=')) || '--max2=8').slice(7);
 const Q = +(process.argv.find(a => a.startsWith('--q=')) || '--q=0.88').slice(4);
 const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9A-Za-z]+/g, '_').replace(/^_|_$/g, '').toLowerCase();

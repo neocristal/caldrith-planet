@@ -55,11 +55,10 @@ Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/> (atnauji
 Vietoje: ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
 
 ```bash
-cd app
-python3 -m http.server 8000
+python3 tools/serve.py
 ```
 
-Tada naršyklėje atidarykite <http://localhost:8000/>.
+Tada naršyklėje atidarykite <http://localhost:31101/> (4K žemėlapiai – <http://localhost:31101/maps/4k/>). Kitas prievadas: `--port N` arba `CALDRITH_PORT=N`; kad būtų pasiekiamas iš kitų tinklo kompiuterių – `--host 0.0.0.0`.
 
 ## Planeta ir mastelis
 
@@ -273,8 +272,8 @@ Visas pasaulis ir artinami etapai – kiekvienas kadras **3840×2160 WebP**, pas
 **Saugykloje** – [`maps/4k/`](maps/4k/): pradinio žemėlapio (su išdėstyta gamta) kadrai L0–L4 ir `manifest.json`. Perpiešti:
 
 ```bash
-cd app && python3 -m http.server 8000 &
-node tools/render_4k.js http://localhost:8000/ maps/4k
+python3 tools/serve.py &
+node tools/render_4k.js http://localhost:31101/ maps/4k
 ```
 
 Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span` – kadro plotis laipsniais).
@@ -303,6 +302,7 @@ tools/
   px_to_osm.py          pikseliai -> GeoJSON / OSM (originalas)
   cities_to_sqlite.py   miestų aprašymai iš projekto JSON -> SQLite duomenų bazė
   render_4k.js          4K WebP pasaulio ir artinimo etapų kadrai (Playwright)
+  serve.py              vietinis serveris: redaktorius ir /maps/, prievadas 31101
 data/
   world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
   data.json             pradiniai taškai ir zonos (Leaflet eksportas)
@@ -362,11 +362,11 @@ python3 -m pytest tests
 Redaktorius naršyklėje (Playwright; 27 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP):
 
 ```bash
-cd app && python3 -m http.server 8000
+python3 tools/serve.py
 ```
 
 ```bash
-node tests/e2e/check.js http://localhost:8000/
+node tests/e2e/check.js http://localhost:31101/
 ```
 
 Kitoje naršyklėje: `BROWSER=firefox` arba `BROWSER=webkit` prieš komandą. GitHub Actions paleidžia visas tris naršykles ir dar patikrina, ar `app/index.html` sutampa su `app_template.html` (perstatytas per `build.py`).

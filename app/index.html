@@ -2817,9 +2817,15 @@ function k4Canvas(o) {                                    // nupiešia kadrą 38
 const k4Blob = (c, q) => new Promise(res => c.toBlob(b => res(b), 'image/webp', q || 0.9));
 function k4File(r) { const slug = String(r.name || 'vieta').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9A-Za-z]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'vieta'; return 'L' + r.level + '_' + slug + (r.id != null ? '_' + r.id : '') + (r.type === 'image/webp' ? '.webp' : '.png'); }
 function k4Meta(r) { const b = k4Box(r); return { file: k4File(r), name: r.name, level: r.level, parent: r.parent || null, center: [+r.lon.toFixed(4), +r.lat.toFixed(4)], span_deg: +r.span.toFixed(4), bounds_deg: b.map(v => +v.toFixed(4)), km_per_px: +(r.span * K4DEG / K4.W).toFixed(3), size_px: [K4.W, K4.H], created: new Date(r.t).toISOString() }; }
-async function k4All() { const db = await vOpen(); if (!db) return K4.mem.slice(); return new Promise(res => { const r = db.transaction('k4').objectStore('k4').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res(K4.mem.slice()); }); }
-async function k4Put(rec) { const db = await vOpen(); if (!db) { rec.id = Date.now() + K4.mem.length; K4.mem.push(rec); return rec.id; } return new Promise(res => { const t = db.transaction('k4', 'readwrite'), q = t.objectStore('k4').add(rec); q.onsuccess = () => rec.id = q.result; t.oncomplete = () => res(rec.id); t.onerror = () => { rec.id = Date.now(); K4.mem.push(rec); res(rec.id); }; }); }
-async function k4Del(id) { const db = await vOpen(); K4.mem = K4.mem.filter(v => v.id !== id); if (!db) return; return new Promise(res => { const t = db.transaction('k4', 'readwrite'); t.objectStore('k4').delete(id); t.oncomplete = res; t.onerror = res; }); }
+const k4Out = r => { if (!r.blob && r.buf) r.blob = new Blob([r.buf], { type: r.type }); return r; };
+async function k4All() { const db = await vOpen(); let a = []; if (db) a = await new Promise(res => { try { const r = db.transaction('k4').objectStore('k4').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); } catch (e) { res([]); } }); return a.concat(K4.mem).map(k4Out); }
+async function k4Put(rec) {                              // paveikslas saugomas kaip ArrayBuffer (Safari privačiame lange Blob į IndexedDB neįrašo)
+  const db = await vOpen(), mem = () => { rec.id = Date.now() + K4.mem.length; K4.mem.push(rec); return rec.id; };
+  if (!db) return mem();
+  const row = Object.assign({}, rec, { buf: await rec.blob.arrayBuffer() }); delete row.blob;
+  return new Promise(res => { try { const t = db.transaction('k4', 'readwrite'), q = t.objectStore('k4').add(row); q.onsuccess = () => rec.id = q.result; t.oncomplete = () => res(rec.id); t.onerror = t.onabort = () => res(mem()); } catch (e) { res(mem()); } });
+}
+async function k4Del(id) { const db = await vOpen(); const n = K4.mem.length; K4.mem = K4.mem.filter(v => v.id !== id); if (!db || K4.mem.length < n) return; return new Promise(res => { const t = db.transaction('k4', 'readwrite'); t.objectStore('k4').delete(id); t.oncomplete = res; t.onerror = res; }); }
 async function k4Shot(o, name) {                          // padaro, įrašo ir grąžina įrašą
   o = k4Norm(o); const all = await k4All();
   const par = all.filter(r => r.span > o.span * 1.01).filter(r => { const b = k4Box(r); let lo = o.lon; while (lo < b[0]) lo += 360; while (lo > b[2]) lo -= 360; return lo >= b[0] && o.lat >= b[1] && o.lat <= b[3]; }).sort((a, b) => a.span - b.span)[0];

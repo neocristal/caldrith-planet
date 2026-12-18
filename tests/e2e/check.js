@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Caldrith redaktoriaus patikra naršyklėje (Playwright: Chromium, Firefox, WebKit).
-   Naudojimas:  cd app && python3 -m http.server 8000   ir kitame lange:  node tests/e2e/check.js http://localhost:8000/
+   Naudojimas:  python3 tools/serve.py   ir kitame lange:  node tests/e2e/check.js   (numatytasis adresas http://localhost:31101/)
    Kita naršyklė:  BROWSER=firefox node tests/e2e/check.js …   (chromium – numatytoji, firefox, webkit)
    Kiekvienas patikrinimas spausdina OK arba KLAIDA; išėjimo kodas 1, jei bent vienas nepavyko. */
 const { chromium, firefox, webkit, devices } = require('playwright');
@@ -9,7 +9,7 @@ const engine = { chromium, firefox, webkit }[BROWSER];
 if (!engine) { console.error('Nežinoma naršyklė: ' + BROWSER); process.exit(2); }
 const phone = { ...devices['iPhone 13'] }; delete phone.defaultBrowserType;
 if (BROWSER === 'firefox') delete phone.isMobile;   // Firefox nepalaiko isMobile
-const URL = process.argv[2] || 'http://localhost:8000/';
+const URL = process.argv[2] || 'http://localhost:31101/';
 const OUT = process.argv[3] || '';
 const results = [];
 const ok = (name, cond, info = '') => { results.push([cond ? 'OK' : 'KLAIDA', name, info]); };
@@ -157,15 +157,17 @@ async function fresh(browser, ctxOpts = {}) {
 
   // 8. 4K žemėlapiai: visas pasaulis, 2×2 artinimas, ZIP su manifest.json; ekrano vaizdas atkuriamas
   { const { ctx, p, errs } = await fresh(b);
+    const k4Wait = async n => { await p.waitForFunction(n => /Nepavyko/.test(document.getElementById('kMsg').textContent) || (document.querySelectorAll('#kList .k4').length === n && /Paruošta/.test(document.getElementById('kMsg').textContent)), n, { timeout: 180000 }).catch(() => {}); return p.evaluate(() => [document.querySelectorAll('#kList .k4').length, document.getElementById('kMsg').textContent]); };
     const v0 = await p.evaluate(() => [view, cw, ch, document.getElementById('cv').width]);
-    await p.click('#kWorld'); await p.waitForFunction(() => document.querySelectorAll('#kList .k4').length === 1 && /Paruošta/.test(document.getElementById('kMsg').textContent), null, { timeout: 60000 });
-    const w = await p.evaluate(async () => { const r = (await k4All())[0], bm = await createImageBitmap(r.blob); return [r.type, bm.width, bm.height, r.level, r.name, view, cw, ch, document.getElementById('cv').width]; });
+    await p.click('#kWorld'); const m1 = await k4Wait(1);
+    const w = m1[0] === 1 ? await p.evaluate(async () => { const r = (await k4All())[0], bm = await createImageBitmap(r.blob); return [r.type, bm.width, bm.height, r.level, r.name, view, cw, ch, document.getElementById('cv').width]; }) : [m1[1]];
     const webpOk = BROWSER === 'webkit' ? /image\/(webp|png)/.test(w[0]) : w[0] === 'image/webp';
     ok('4K pasaulis – 3840×2160 ' + (BROWSER === 'webkit' ? 'WebP/PNG' : 'WebP'), webpOk && w[1] === 3840 && w[2] === 2160 && w[3] === 0, w.slice(0, 5).join(' · '));
     ok('Po 4K piešimo ekrano vaizdas nepakitęs', w[5] === v0[0] && w[6] === v0[1] && w[7] === v0[2] && w[8] === v0[3], JSON.stringify([v0, w.slice(5)]));
-    await p.click('#kList .k4 .bt button'); await p.waitForFunction(() => document.querySelectorAll('#kList .k4').length === 5 && /Paruošta/.test(document.getElementById('kMsg').textContent), null, { timeout: 120000 });
-    const k = await p.evaluate(async () => { const a = await k4All(), w = a.find(r => r.level === 0), kids = a.filter(r => r.level === 1); const z = await zipBlob([{ name: 'manifest.json', data: '{}' }, ...a.map(r => ({ name: k4File(r), data: r.blob }))]), u = new Uint8Array(await z.slice(0, 2).arrayBuffer());
-      return [kids.length, kids.every(r => r.parent === w.id && Math.abs(r.span - 180) < 1e-9), String.fromCharCode(u[0], u[1]), z.size]; });
+    let k = ['nėra pasaulio kadro'];
+    if (m1[0] === 1) { await p.click('#kList .k4 .bt button'); const m2 = await k4Wait(5);
+      k = m2[0] === 5 ? await p.evaluate(async () => { const a = await k4All(), w = a.find(r => r.level === 0), kids = a.filter(r => r.level === 1); const z = await zipBlob([{ name: 'manifest.json', data: '{}' }, ...a.map(r => ({ name: k4File(r), data: r.blob }))]), u = new Uint8Array(await z.slice(0, 2).arrayBuffer());
+        return [kids.length, kids.every(r => r.parent === w.id && Math.abs(r.span - 180) < 1e-9), String.fromCharCode(u[0], u[1]), z.size]; }) : [m2[1]]; }
     ok('2×2 artinimas – 4 kadrai L1 su tėviniu pasauliu; ZIP', k[0] === 4 && k[1] && k[2] === 'PK' && k[3] > 1000, JSON.stringify(k));
     ok('4K – be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }

@@ -34,4 +34,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm i playwright@1 && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: (cd app && python3 -m http.server 8000 &) && sleep 2 && BROWSER=${{ matrix.browser }} node tests/e2e/check.js http://localhost:8000/
+      - run: (python3 tools/serve.py &) && sleep 2 && BROWSER=${{ matrix.browser }} node tests/e2e/check.js http://localhost:31101/
