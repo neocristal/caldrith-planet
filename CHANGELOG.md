@@ -2,6 +2,17 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.11.0] – 2026-12-18
+
+### Pridėta
+- **Viduramžių pergamentas** (Kartografija → Stilius, numatytasis): pergamento tekstūra, dėmės, patamsėję kraštai, languota kraštinė, užsirietę pergamento kampai, pavadinimas ant juostos. Veikia visuose vaizduose ir 4K kadruose.
+- **Išvalyti ir perkurti**:
+  - „Išvalyti pažymėtus“ pašalina pasirinktas grupes (miestus, upes, kelius, gamtą, skeno linijas, valstybes, sroves, pavadinimus, savo objektus). Sausuma ir jūros lieka. Prieš valant automatiškai išsaugoma versija, Ctrl+Z viską grąžina.
+  - „↻ Perkurti viską“ sugeneruoja naują reljefą, upes, gamtą, kaimus, miestelius ir miestus, kelius ir sroves.
+- **Upės pagal reljefą**: teka nuo kalnų į jūrą ar ežerą (prioritetinis užliejimas ir nuotėkio kaupimas), su intakais, tolygiai po visas sausumas; ranka sudėtų ženklų nekerta.
+- 4K kadrai ir lapo (skeno) projekcijoje, bet kokio dydžio: `maps/4k/L3_caldrith_skenas.webp` – ranka piešto žemėlapio sritis 2880×3840. `maps/4k` perpieštas nauju stiliumi su upėmis.
+- 6 nauji naršyklės patikrinimai – iš viso 33.
+
 ## [1.10.0] – 2026-12-18
 
 ### Pridėta
