@@ -2,6 +2,13 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pataisyta
+- **Ženklai keičiant mastelį**: gamtos ir jūros ženklai nebeauga be galo (anksčiau priartinus kopa siekė ~600 px) – visi dauginami iš to paties mastelio koeficiento, kuris ribojamas taip, kad didžiausias ženklas (ledynas, 160 km) būtų ne didesnis kaip 64 px; tarpusavio proporcijos išlieka. Nutolinus jie nebetampa 3 px taškeliais: mažiausiai 12 px (ir vandenyje), o kas netelpa – paslepiama. Gyvenviečių ženklai – ne mažesni kaip 14 px, sostinės ir kaimo santykis visada 1,6. Srities užrašai (pvz. „BRUKANAR“) ribojami iki 60 px.
+- **Užrašai ir ženklai neužlipa vienas ant kito**: gyvenvietės dedamos pagal svarbą (sostinė → miestas → miestelis → kaimas → orientyrai), mažiau svarbi, užlipanti ant svarbesnės, tame mastelyje nerodoma. Užrašas ieško laisvos vietos aplink ženklą (po, virš, šonuose, įstrižai), neužlipa ant kitų užrašų ir ženklų, stengiasi nekirsti kelių, upių, sienų ir srities užrašų. Gamtos ženklai užleidžia vietą gyvenvietėms ir jų užrašams. Veikia plokščiame, pasaulio ir gaublio vaizduose.
+- 7 nauji naršyklės patikrinimai (dydžių ribos, proporcijos, susidūrimai 14 mastelių trijuose vaizduose) – iš viso 40.
+
 ## [1.11.0] – 2026-12-18
 
 ### Pridėta
