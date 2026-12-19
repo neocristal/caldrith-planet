@@ -2,6 +2,18 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README:
+  - turinyje pridėti trūkę skyriai: „Fizinis žemėlapis“, „Vandenynų srovės“, „Miestai: planas ir aprašymas“, „Testai“;
+  - tekstų skaičius pataisytas į 638;
+  - „Greitas paleidimas“ nurodo į „Linux serveris (ZIP)“;
+  - nurodyta, kur rasti GitHub Actions paketą (*Actions → dist → Artifacts → caldrith-planet-server*, 90 dienų) ir kaip gauti pastovią nuorodą (Release).
+
+### Patikrinta
+- „dist“ darbo eiga `main` šakoje veikia: sukurtas paketas `caldrith-planet-server` (~20 MB, abu ZIP).
+
 ## [1.14.0] – 2026-12-19
 
 ### Pridėta
