@@ -626,5 +626,15 @@
  "Gamta (sugeneruota)": "自然（生成）",
  "▾ suskleisti": "▾ たたむ",
  "suskleisti": "たたむ",
- "išskleisti": "ひらく"
+ "išskleisti": "ひらく",
+ "Serveris (Linux)": "サーバー（Linux）",
+ "Įdėti 4K žemėlapius iš šios naršyklės": "このブラウザーの4K地図を含める",
+ "⬇ Serverio paketas (ZIP)": "⬇ サーバーパッケージ（ZIP）",
+ "Paketas su redaktoriumi, jūsų dabartiniu žemėlapiu, ikonomis ir serveriu. Linux serveryje: išpakuokite ir paleiskite": "エディター、現在の地図、アイコン、サーバーをまとめたパッケージ。Linuxサーバーでは展開して次を実行：",
+ "(prievadas 31101) arba nuolat veikiančiai paslaugai –": "（ポート31101）。常駐サービスにする場合 –",
+ ". Instrukcija – SERVER.md.": "。説明 – SERVER.md。",
+ "Ruošiamas serverio paketas…": "サーバーパッケージを準備中…",
+ "Nepavyko gauti redaktoriaus failo (index.html).": "エディターのファイル（index.html）を取得できませんでした。",
+ "Paketas paruoštas:": "パッケージ完成：",
+ "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "サーバーで unzip してから python3 tools/serve.py --host 0.0.0.0"
 }

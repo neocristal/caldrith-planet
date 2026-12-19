@@ -231,6 +231,12 @@ footer b{color:var(--text);font-weight:500}
     <p class="small" id="vMsg" style="margin:6px 0 0">Versijos saugomos šioje naršyklėje su data ir laiku. Prieš „Perkurti visą florą“ ir „Iš naujo“ versija išsaugoma automatiškai. Svarbias versijas atsisiųskite.</p>
   </section>
   <section>
+    <h2>Serveris (Linux)</h2>
+    <div class="row" style="margin:0"><input type="checkbox" id="srvMaps"><label for="srvMaps" style="min-width:0;flex:1">Įdėti 4K žemėlapius iš šios naršyklės</label></div>
+    <div class="row"><button id="srvZip" class="on">⬇ Serverio paketas (ZIP)</button></div>
+    <p class="small" id="srvMsg" style="margin:6px 0 0">Paketas su redaktoriumi, jūsų dabartiniu žemėlapiu, ikonomis ir serveriu. Linux serveryje: išpakuokite ir paleiskite <code>python3 tools/serve.py --host 0.0.0.0</code> (prievadas 31101) arba nuolat veikiančiai paslaugai – <code>sudo sh deploy/install.sh</code>. Instrukcija – SERVER.md.</p>
+  </section>
+  <section>
     <h2>4K žemėlapiai (WebP)</h2>
     <div class="row" style="margin:0"><button id="kWorld" class="on" title="Visas pasaulis 3840×2160">Visas pasaulis 4K</button><button id="kHere" title="Dabar matoma vieta 3840×2160 (pasaulio projekcija)">Ši vieta 4K</button></div>
     <div class="row"><input type="text" id="kName" placeholder="Vietos pavadinimas (nebūtinas)"></div>
@@ -3551,6 +3557,24 @@ $('i18nAdd').onclick = () => { const code = ($('i18nCode').value || '').trim().t
   const from = $('i18nFrom').value || 'en'; IL.custom[code] = { name, dict: from === 'lt' ? {} : i18nDict(from) };
   for (const f of S.feats) if (f.tr && f.tr[from]) f.tr[code] = f.tr[code] || f.tr[from];
   IL.lang = IL.edit = code; ilSave(); $('i18nCode').value = $('i18nName').value = ''; i18nApply(); i18nUi(); uiLayers(); uiProps(); $('i18nMsg').textContent = tr('Pridėta kalba:') + ' ' + name + '. ' + tr('Tekstus išverskite sąraše aukščiau.'); };
+/* ---------- serverio paketas: redaktorius su dabartiniu žemėlapiu, ikonos, serveris, diegimas ---------- */
+const SRV_FILES = /*SRVFILES*/{};
+async function serverZip() {
+  const msg = $('srvMsg'), say = t => msg.textContent = tr(t); say('Ruošiamas serverio paketas…');
+  let html = null; try { const r = await fetch('index.html', { cache: 'no-store' }); if (r.ok) html = await r.text(); } catch (e) {}
+  const a = html ? html.indexOf('/*INIT>*/') : -1, b = html ? html.indexOf('/*<INIT*/') : -1;
+  if (a < 0 || b < a) { say('Nepavyko gauti redaktoriaus failo (index.html).'); return; }
+  html = html.slice(0, a + 9) + clean().replace(/<\//g, '<\\/') + html.slice(b);          // dabartinis žemėlapis – pradinis
+  const P = 'caldrith-planet/', files = [{ name: P + 'app/index.html', data: new Blob([html], { type: 'text/html' }) }];
+  for (const f of ['icons/atlas.webp', 'icons/city_atlas.webp', 'icons/manifest.json']) { try { const r = await fetch(f); if (r.ok) files.push({ name: P + 'app/' + f, data: await r.blob() }); } catch (e) {} }
+  for (const f in SRV_FILES) files.push({ name: P + f, data: SRV_FILES[f] });
+  let nm = 0;
+  if ($('srvMaps').checked) for (const r of await k4All()) { files.push({ name: P + 'maps/4k/' + k4File(r), data: r.blob }); nm++; }
+  if (!nm) files.push({ name: P + 'maps/4k/.keep', data: '' });
+  const z = await zipBlob(files);
+  msg.textContent = (await k4Save('caldrith-planet-server.zip', z)) ? tr('Paketas paruoštas:') + ' ' + (z.size / 1048576).toFixed(1) + ' MB' + (nm ? ', 4K: ' + nm : '') + '. ' + tr('Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0') : tr('Nepavyko atsisiųsti.');
+}
+$('srvZip').onclick = () => serverZip();
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); k4Render(); i18nUi(); i18nApply(); uiSky();
 idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kopija (pvz. netilpo į localStorage) – ji atkuriama
   if (!js) return; let A; try { A = JSON.parse(js); } catch (e) { return; }
