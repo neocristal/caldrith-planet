@@ -63,6 +63,9 @@ Visi kūrimo metu padaryti ekrano vaizdai (125) – [docs/screenshots](docs/scre
 - [Tapyta kartografija ir skenas](#tapyta-kartografija-ir-ranka-piešto-skeno-turinys)
 - [Gamta pagal klimatą](#gamta-pagal-klimatą)
 - [Valstybės ir karo zonos](#valstybės-ir-karo-zonos)
+- [Fizinis žemėlapis (sluoksnis)](#fizinis-žemėlapis-sluoksnis)
+- [Vandenynų srovės](#vandenynų-srovės)
+- [Miestai: planas ir aprašymas](#miestai-planas-ir-aprašymas)
 - [Kartografija](#kartografija)
 - [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
 - [Mastelis ir retinimas](#mastelis-ir-retinimas)
@@ -72,6 +75,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (125) – [docs/screenshots](docs/scre
 - [Kalbos ir tekstai](#kalbos-ir-tekstai)
 - [Projekto struktūra](#projekto-struktūra)
 - [Kaip perstatyti iš šaltinių](#kaip-perstatyti-iš-šaltinių)
+- [Testai](#testai)
 - [Duomenų formatas](#duomenų-formatas)
 - [Žinomi apribojimai](#žinomi-apribojimai)
 - [Licencija](#licencija)
@@ -89,6 +93,8 @@ python3 tools/serve.py
 ```
 
 Tada naršyklėje atidarykite <http://localhost:31101/> (4K žemėlapiai – <http://localhost:31101/maps/4k/>). Kitas prievadas: `--port N` arba `CALDRITH_PORT=N`; kad būtų pasiekiamas iš kitų tinklo kompiuterių – `--host 0.0.0.0`.
+
+Savo Linux serveryje – žr. [Linux serveris (ZIP)](#linux-serveris-zip): atsisiųskite ZIP iš redaktoriaus arba GitHub ir paleiskite `python3 tools/serve.py --host 0.0.0.0` arba `sudo sh deploy/install.sh`.
 
 ## Planeta ir mastelis
 
@@ -375,7 +381,7 @@ Redaktorių galima paleisti savo Linux serveryje. Reikia tik **Python 3**, priev
 
 **Kur gauti ZIP:**
 - **Iš redaktoriaus** – skiltis „Serveris (Linux)“ → **⬇ Serverio paketas (ZIP)**. Pakete yra redaktorius su **jūsų dabartiniu žemėlapiu** kaip pradiniu, ikonos, serveris ir diegimo failai. Pažymėjus „Įdėti 4K žemėlapius iš šios naršyklės“, pridedami ir jūsų 4K kadrai.
-- **Iš GitHub** – po kiekvieno pakeitimo `main` šakoje GitHub Actions („dist“) sukuria `caldrith-planet-<versija>.zip` (su `maps/4k`) ir `-lite.zip` (be jų). Juos rasite *Actions → dist → Artifacts*, o sukūrus laidą (Release) jie prisegami prie jos automatiškai.
+- **Iš GitHub** – po kiekvieno pakeitimo `main` šakoje GitHub Actions („dist“) sukuria `caldrith-planet-<versija>.zip` (su `maps/4k`, ~17 MB) ir `-lite.zip` (be jų, ~3 MB). Abu yra *Actions → dist →* paskutinis paleidimas *→ Artifacts → caldrith-planet-server*. GitHub juos laiko 90 dienų. Sukūrus laidą (Release), abu ZIP prisegami prie jos automatiškai – tai pastovi atsisiuntimo nuoroda.
 - **Vietoje:** `python3 tools/make_dist.py` (arba `--no-maps`) → `dist/`.
 
 **Paleisti:**
@@ -414,7 +420,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (628). `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (638). `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
