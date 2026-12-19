@@ -129,3 +129,5 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 123 | [123_paint_world_4k.webp](123_paint_world_4k.webp) | Visas pasaulis 4K (sumažinta peržiūra) |
 | 124 | [124_lang_en.webp](124_lang_en.webp) | Redaktorius anglų kalba |
 | 125 | [125_lang_ja.webp](125_lang_ja.webp) | Redaktorius japonų kalba |
+| 126 | [126_names_en.webp](126_names_en.webp) | Žemėlapio užrašai anglų kalba, suskleistos šoninės juostos skiltys |
+| 127 | [127_names_ja.webp](127_names_ja.webp) | Žemėlapio užrašai japonų kalba (katakana) |

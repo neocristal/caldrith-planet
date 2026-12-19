@@ -636,5 +636,7 @@
  "Ruošiamas serverio paketas…": "サーバーパッケージを準備中…",
  "Nepavyko gauti redaktoriaus failo (index.html).": "エディターのファイル（index.html）を取得できませんでした。",
  "Paketas paruoštas:": "パッケージ完成：",
- "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "サーバーで unzip してから python3 tools/serve.py --host 0.0.0.0"
+ "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "サーバーで unzip してから python3 tools/serve.py --host 0.0.0.0",
+ "Spustelėkite – suskleisti ar išskleisti; su Shift – visas skiltis": "クリックで折りたたみ・展開（Shift付きで全セクション）",
+ "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "新しい名前を入力してください（自動保存）。Enter – 完了、Esc – 取消。"
 }
