@@ -2,11 +2,11 @@
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.14.0**:
+Dabartinė versija – **1.15.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
-- redaktorius **6 kalbomis** (lietuvių, anglų, lenkų, japonų, vokiečių, prancūzų), tekstus galima perrašyti ir pridėti savo kalbų;
+- redaktorius ir **žemėlapio užrašai 6 kalbomis** (lietuvių, anglų, lenkų, japonų, vokiečių, prancūzų), tekstus galima perrašyti ir pridėti savo kalbų;
 - **ZIP paketas Linux serveriui** (prievadas 31101, systemd, Docker).
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
@@ -46,7 +46,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (125) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (127) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -71,6 +71,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (125) – [docs/screenshots](docs/scre
 - [Mastelis ir retinimas](#mastelis-ir-retinimas)
 - [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
 - [4K žemėlapiai (WebP)](#4k-žemėlapiai-webp)
+- [Šoninė juosta ir pavadinimų keitimas](#šoninė-juosta-ir-pavadinimų-keitimas)
 - [Linux serveris (ZIP)](#linux-serveris-zip)
 - [Kalbos ir tekstai](#kalbos-ir-tekstai)
 - [Projekto struktūra](#projekto-struktūra)
@@ -375,6 +376,16 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
 
 ![Caldrith skeno sritis viduramžių stiliumi](maps/4k/L3_caldrith_skenas.webp)
 
+## Šoninė juosta ir pavadinimų keitimas
+
+- **Kiekvieną šoninės juostos skiltį** (Sluoksniai, Ženklai, Pažymėtas objektas, Kartografija ir kitas) galima suskleisti ir išskleisti paspaudus jos antraštę. Su **Shift** suskleidžiamos arba išskleidžiamos visos skiltys. Veikia ir klaviatūra (Enter / tarpas). Būsena įsimenama naršyklėje.
+- **Pavadinimai išsaugomi patys**, kai baigiate rašyti – be Enter ar mygtuko. Taip veikia:
+  - laukelis „Pavadinimas“ skiltyje „Pažymėtas objektas“;
+  - sluoksnio pavadinimas;
+  - miesto aprašymo langas („Atšaukti“ grąžina pakeitimus);
+  - vertimų ir žemėlapio pavadinimų sąrašai.
+- **Miesto ar kito užrašo pavadinimą galima keisti tiesiai žemėlapyje:** dukart spustelėkite vardą ir rašykite. Išsaugoma automatiškai; Enter – baigti, Esc – atšaukti. Kai pasirinkta kita kalba, įrašomas tos kalbos vertimas.
+
 ## Linux serveris (ZIP)
 
 Redaktorių galima paleisti savo Linux serveryje. Reikia tik **Python 3**, prievadas **31101**. Išsami instrukcija – [SERVER.md](SERVER.md).
@@ -414,17 +425,23 @@ Redaktorius veikia **lietuvių, anglų, lenkų, japonų, vokiečių ir prancūz�
 
 Skiltyje **„Kalbos ir tekstai“** galima:
 - **perrašyti bet kurį tekstą** bet kuria kalba, ir lietuvišką: sąraše „Sąsajos tekstai“ kairėje matyti lietuviškas šaltinis, o laukelyje – dabartinis tekstas. Paieška padeda rasti reikiamą;
-- **žemėlapio pavadinimus kiekviena kalba** („Žemėlapio pavadinimai“): pvz. „MILTOS JŪRA“ → „MILTOS SEA“. Bendrieji žodžiai (jūra, įlanka, sala, srovė) išverčiami savaime, o savo vertimą galima įrašyti kiekvienam pavadinimui;
+- **žemėlapio užrašai keičiasi kartu su kalba**:
+  - aprašomieji pavadinimai verčiami („Paslėptas lobis“ → „Hidden Treasure“);
+  - jūros ir įlankos verčiamos pilnai („MILTOS JŪRA“ → „MILTA SEA“, „ミルタ海“);
+  - kraštų ir miestų vardai japoniškai rašomi katakana;
+  - srovių pavadinimai sudaromi pagal kalbą („Warm Britalija Current“);
+  - paruošti vertimai – `i18n/names.json` (126 pavadinimai);
+  - savo vertimą galima įrašyti skiltyje „Žemėlapio pavadinimai“ arba tiesiog pervadinus objektą, kai pasirinkta kita kalba – lietuviškas originalas lieka;
 - **pridėti naują kalbą**: įveskite kodą (pvz. `es`) ir pavadinimą, pasirinkite, iš kurios kalbos nukopijuoti, ir verskite sąraše;
 - **eksportuoti ir importuoti** kalbos failą (JSON: `code`, `name`, `dict`, `names`), kad vertimą galėtumėte perkelti ar duoti kitam.
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (638). `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (640), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
-| ![English](docs/screenshots/124_lang_en.webp) | ![日本語](docs/screenshots/125_lang_ja.webp) |
+| ![English](docs/screenshots/126_names_en.webp) | ![日本語](docs/screenshots/127_names_ja.webp) |
 
 ## Projekto struktūra
 
@@ -529,7 +546,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 58 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP)):
+Redaktorius naršyklėje (Playwright; 66 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje):
 
 ```bash
 python3 tools/serve.py
@@ -562,7 +579,7 @@ Redaktoriaus būsena (projekto JSON):
 - Koordinatės – originalaus 14 736 px pločio paveikslo pikseliai, `y` žemyn.
 - `t`: `poly`, `line`, `pt` (ženklas), `text` (užrašas).
 - Ženklas: `ic` = `sym:<rūšis>` arba `sym:img_<ikona>`; `u` – teptuko ženklo dydis žemėlapio vienetais, `r` – retinimo rangas, `v` – piešinio variantas, `g` – brūkšnio grupė (`auto` – sugeneruota, `scan` – iš skeno).
-- `tr` – pavadinimo vertimai pagal kalbą, pvz. `{"en": "MILTOS SEA"}`.
+- `tr` – savi pavadinimo vertimai pagal kalbą, pvz. `{"en": "MILTA SEA"}`; jei nėra – imama iš `i18n/names.json`.
 - `carto.paint` – tapyta kartografija; `carto.fstyle` – `med` (viduramžių pergamentas) arba `plain`; `carto.pseed` – reljefo sėkla.
 - `mtns` – skeno kalnų tankio taškai `[x, y, tankis]`; `scanbox` – ranka piešto skeno ribos lapo koordinatėmis.
 - Kalbų pakeitimai saugomi atskirai nuo žemėlapio (`localStorage`, raktas `engarde_i18n`): `{ "lang": "en", "over": { "en": { "Pasaulis": "Planet" } }, "custom": { "es": { "name": "Español", "dict": { … } } } }`.

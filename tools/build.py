@@ -127,8 +127,10 @@ I18 = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..", "i18n")
 tr = {}
 if os.path.isdir(I18):
     for fn in sorted(os.listdir(I18)):
-        if fn.endswith(".json") and fn != "keys.json": tr[fn[:-5]] = json.load(open(os.path.join(I18, fn), encoding="utf-8"))
+        if fn.endswith(".json") and fn not in ("keys.json", "names.json"): tr[fn[:-5]] = json.load(open(os.path.join(I18, fn), encoding="utf-8"))
 html = html.replace("/*I18N*/{}", json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
+NM = os.path.join(I18, "names.json")
+html = html.replace("/*NAMES*/{}", json.dumps(json.load(open(NM, encoding="utf-8")) if os.path.exists(NM) else {}, ensure_ascii=False, separators=(",", ":")))
 print("vertimai:", ", ".join("%s %d" % (k, len(v)) for k, v in tr.items()))
 open("index.html", "w", encoding="utf-8").write(html)
 print("index.html", len(html)//1024, "KB,", len(feats), "objektai")

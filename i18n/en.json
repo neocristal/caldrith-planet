@@ -636,5 +636,7 @@
  "Ruošiamas serverio paketas…": "Preparing the server package…",
  "Nepavyko gauti redaktoriaus failo (index.html).": "Could not get the editor file (index.html).",
  "Paketas paruoštas:": "Package ready:",
- "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "On the server: unzip, then python3 tools/serve.py --host 0.0.0.0"
+ "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "On the server: unzip, then python3 tools/serve.py --host 0.0.0.0",
+ "Spustelėkite – suskleisti ar išskleisti; su Shift – visas skiltis": "Click to collapse or expand; with Shift – all sections",
+ "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "Type the new name – it is saved automatically. Enter – done, Esc – cancel."
 }

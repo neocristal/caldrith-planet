@@ -2,17 +2,26 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.15.0] – 2026-12-19
+
+### Pridėta
+- **Žemėlapio užrašai keičiasi pagal kalbą**:
+  - `i18n/names.json` – 126 pavadinimai 5 kalbomis: aprašomieji išversti, jūros ir įlankos pilnai, kraštai ir miestai japoniškai katakana;
+  - srovių pavadinimai sudaromi pagal kalbą;
+  - užrašai pakeičiami ir SVG eksporte bei miesto plane;
+  - pervadinus objektą, kai pasirinkta kita kalba, įrašomas vertimas, o lietuviškas originalas lieka;
+  - sava kalba pavadinimus perima iš kalbos, iš kurios nukopijuota.
+- **Suskleidžiamos šoninės juostos skiltys**: paspaudus antraštę (su Shift – visos skiltys, veikia ir klaviatūra); būsena įsimenama.
+- **Pavadinimai išsaugomi rašant**, be Enter: sluoksnio pavadinimas, miesto aprašymo langas („Atšaukti“ grąžina pakeitimus), vertimų ir žemėlapio pavadinimų sąrašai.
+- **Pavadinimo keitimas žemėlapyje**: dukart spustelėkite miesto vardą ar užrašą ir rašykite (Enter – baigti, Esc – atšaukti).
+- 8 nauji naršyklės patikrinimai (iš viso 66).
 
 ### Pakeista
 - README:
-  - turinyje pridėti trūkę skyriai: „Fizinis žemėlapis“, „Vandenynų srovės“, „Miestai: planas ir aprašymas“, „Testai“;
-  - tekstų skaičius pataisytas į 638;
-  - „Greitas paleidimas“ nurodo į „Linux serveris (ZIP)“;
-  - nurodyta, kur rasti GitHub Actions paketą (*Actions → dist → Artifacts → caldrith-planet-server*, 90 dienų) ir kaip gauti pastovią nuorodą (Release).
-
-### Patikrinta
-- „dist“ darbo eiga `main` šakoje veikia: sukurtas paketas `caldrith-planet-server` (~20 MB, abu ZIP).
+  - pilnas turinys (pridėti skyriai „Fizinis žemėlapis“, „Vandenynų srovės“, „Miestai: planas ir aprašymas“, „Testai“);
+  - naujas skyrius „Šoninė juosta ir pavadinimų keitimas“;
+  - GitHub paketo vieta (*Actions → dist → Artifacts → caldrith-planet-server*);
+  - nauji ekrano vaizdai (126–127).
 
 ## [1.14.0] – 2026-12-19
 

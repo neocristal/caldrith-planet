@@ -636,5 +636,7 @@
  "Ruošiamas serverio paketas…",
  "Nepavyko gauti redaktoriaus failo (index.html).",
  "Paketas paruoštas:",
- "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0"
+ "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0",
+ "Spustelėkite – suskleisti ar išskleisti; su Shift – visas skiltis",
+ "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti."
 ]

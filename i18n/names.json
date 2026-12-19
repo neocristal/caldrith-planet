@@ -1,0 +1,884 @@
+{
+ "Aryno jūra": {
+  "en": "Arynas Sea",
+  "pl": "Morze Arynas",
+  "ja": "アリナス海",
+  "de": "Arynas-Meer",
+  "fr": "Mer d'Arynas"
+ },
+ "Ežeras": {
+  "en": "Lake",
+  "pl": "Jezioro",
+  "ja": "湖",
+  "de": "See",
+  "fr": "Lac"
+ },
+ "KANLARA": {
+  "en": "KANLARA",
+  "pl": "KANLARA",
+  "ja": "カンララ",
+  "de": "KANLARA",
+  "fr": "KANLARA"
+ },
+ "KLAGAR": {
+  "en": "KLAGAR",
+  "pl": "KLAGAR",
+  "ja": "クラガル",
+  "de": "KLAGAR",
+  "fr": "KLAGAR"
+ },
+ "BOUTA": {
+  "en": "BOUTA",
+  "pl": "BOUTA",
+  "ja": "ボウタ",
+  "de": "BOUTA",
+  "fr": "BOUTA"
+ },
+ "MILTA": {
+  "en": "MILTA",
+  "pl": "MILTA",
+  "ja": "ミルタ",
+  "de": "MILTA",
+  "fr": "MILTA"
+ },
+ "ŠENE": {
+  "en": "ŠENE",
+  "pl": "ŠENE",
+  "ja": "シェネ",
+  "de": "ŠENE",
+  "fr": "ŠENE"
+ },
+ "ALOGEJA": {
+  "en": "ALOGEJA",
+  "pl": "ALOGEJA",
+  "ja": "アロゲヤ",
+  "de": "ALOGEJA",
+  "fr": "ALOGEJA"
+ },
+ "EGNI": {
+  "en": "EGNI",
+  "pl": "EGNI",
+  "ja": "エグニ",
+  "de": "EGNI",
+  "fr": "EGNI"
+ },
+ "BLADAI": {
+  "en": "BLADAI",
+  "pl": "BLADAI",
+  "ja": "ブラダイ",
+  "de": "BLADAI",
+  "fr": "BLADAI"
+ },
+ "TADUR": {
+  "en": "TADUR",
+  "pl": "TADUR",
+  "ja": "タドゥル",
+  "de": "TADUR",
+  "fr": "TADUR"
+ },
+ "EVLIN": {
+  "en": "EVLIN",
+  "pl": "EVLIN",
+  "ja": "エヴリン",
+  "de": "EVLIN",
+  "fr": "EVLIN"
+ },
+ "RUNUSIJA": {
+  "en": "RUNUSIJA",
+  "pl": "RUNUSIJA",
+  "ja": "ルヌシヤ",
+  "de": "RUNUSIJA",
+  "fr": "RUNUSIJA"
+ },
+ "KALGUNDA": {
+  "en": "KALGUNDA",
+  "pl": "KALGUNDA",
+  "ja": "カルグンダ",
+  "de": "KALGUNDA",
+  "fr": "KALGUNDA"
+ },
+ "LUKVIDIJA": {
+  "en": "LUKVIDIJA",
+  "pl": "LUKVIDIJA",
+  "ja": "ルクヴィディヤ",
+  "de": "LUKVIDIJA",
+  "fr": "LUKVIDIJA"
+ },
+ "WARUTA": {
+  "en": "WARUTA",
+  "pl": "WARUTA",
+  "ja": "ヴァルタ",
+  "de": "WARUTA",
+  "fr": "WARUTA"
+ },
+ "BRITALIJA": {
+  "en": "BRITALIJA",
+  "pl": "BRITALIJA",
+  "ja": "ブリタリヤ",
+  "de": "BRITALIJA",
+  "fr": "BRITALIJA"
+ },
+ "DAGLAGA": {
+  "en": "DAGLAGA",
+  "pl": "DAGLAGA",
+  "ja": "ダグラガ",
+  "de": "DAGLAGA",
+  "fr": "DAGLAGA"
+ },
+ "ADLIJA": {
+  "en": "ADLIJA",
+  "pl": "ADLIJA",
+  "ja": "アドリヤ",
+  "de": "ADLIJA",
+  "fr": "ADLIJA"
+ },
+ "ERUSKUL": {
+  "en": "ERUSKUL",
+  "pl": "ERUSKUL",
+  "ja": "エルスクル",
+  "de": "ERUSKUL",
+  "fr": "ERUSKUL"
+ },
+ "OMOGAL": {
+  "en": "OMOGAL",
+  "pl": "OMOGAL",
+  "ja": "オモガル",
+  "de": "OMOGAL",
+  "fr": "OMOGAL"
+ },
+ "PINIGAR": {
+  "en": "PINIGAR",
+  "pl": "PINIGAR",
+  "ja": "ピニガル",
+  "de": "PINIGAR",
+  "fr": "PINIGAR"
+ },
+ "RIGAN": {
+  "en": "RIGAN",
+  "pl": "RIGAN",
+  "ja": "リガン",
+  "de": "RIGAN",
+  "fr": "RIGAN"
+ },
+ "PUR": {
+  "en": "PUR",
+  "pl": "PUR",
+  "ja": "プル",
+  "de": "PUR",
+  "fr": "PUR"
+ },
+ "AZADIKAN": {
+  "en": "AZADIKAN",
+  "pl": "AZADIKAN",
+  "ja": "アザディカン",
+  "de": "AZADIKAN",
+  "fr": "AZADIKAN"
+ },
+ "VEGENIJA": {
+  "en": "VEGENIJA",
+  "pl": "VEGENIJA",
+  "ja": "ヴェゲニヤ",
+  "de": "VEGENIJA",
+  "fr": "VEGENIJA"
+ },
+ "DILAN": {
+  "en": "DILAN",
+  "pl": "DILAN",
+  "ja": "ディラン",
+  "de": "DILAN",
+  "fr": "DILAN"
+ },
+ "BRUKANAR": {
+  "en": "BRUKANAR",
+  "pl": "BRUKANAR",
+  "ja": "ブルカナル",
+  "de": "BRUKANAR",
+  "fr": "BRUKANAR"
+ },
+ "LIKRA": {
+  "en": "LIKRA",
+  "pl": "LIKRA",
+  "ja": "リクラ",
+  "de": "LIKRA",
+  "fr": "LIKRA"
+ },
+ "DIMANGA": {
+  "en": "DIMANGA",
+  "pl": "DIMANGA",
+  "ja": "ディマンガ",
+  "de": "DIMANGA",
+  "fr": "DIMANGA"
+ },
+ "AMANDA": {
+  "en": "AMANDA",
+  "pl": "AMANDA",
+  "ja": "アマンダ",
+  "de": "AMANDA",
+  "fr": "AMANDA"
+ },
+ "ŽENE": {
+  "en": "ŽENE",
+  "pl": "ŽENE",
+  "ja": "ジェネ",
+  "de": "ŽENE",
+  "fr": "ŽENE"
+ },
+ "SUNDOSO": {
+  "en": "SUNDOSO",
+  "pl": "SUNDOSO",
+  "ja": "スンドソ",
+  "de": "SUNDOSO",
+  "fr": "SUNDOSO"
+ },
+ "NIBULA": {
+  "en": "NIBULA",
+  "pl": "NIBULA",
+  "ja": "ニブラ",
+  "de": "NIBULA",
+  "fr": "NIBULA"
+ },
+ "DAKENIJA": {
+  "en": "DAKENIJA",
+  "pl": "DAKENIJA",
+  "ja": "ダケニヤ",
+  "de": "DAKENIJA",
+  "fr": "DAKENIJA"
+ },
+ "ARADIJA": {
+  "en": "ARADIJA",
+  "pl": "ARADIJA",
+  "ja": "アラディヤ",
+  "de": "ARADIJA",
+  "fr": "ARADIJA"
+ },
+ "MIGLOS SALA": {
+  "en": "ISLAND OF MIST",
+  "pl": "WYSPA MGŁY",
+  "ja": "霧の島",
+  "de": "NEBELINSEL",
+  "fr": "ÎLE DES BRUMES"
+ },
+ "MILTOS JŪRA": {
+  "en": "MILTA SEA",
+  "pl": "MORZE MILTA",
+  "ja": "ミルタ海",
+  "de": "MILTA-MEER",
+  "fr": "MER DE MILTA"
+ },
+ "NEPRASIOVICŲ JŪRA": {
+  "en": "SEA OF THE NEPRASIOVIČIAI",
+  "pl": "MORZE NEPRASIOVIČIAI",
+  "ja": "ネプラシオヴィチェイ海",
+  "de": "NEPRASIOVIČIAI-MEER",
+  "fr": "MER DES NEPRASIOVIČIAI"
+ },
+ "NAŠLAIČIŲ JŪRA": {
+  "en": "ORPHANS' SEA",
+  "pl": "MORZE SIEROT",
+  "ja": "孤児の海",
+  "de": "WAISENMEER",
+  "fr": "MER DES ORPHELINS"
+ },
+ "ARYNO JŪRA": {
+  "en": "ARYNAS SEA",
+  "pl": "MORZE ARYNAS",
+  "ja": "アリナス海",
+  "de": "ARYNAS-MEER",
+  "fr": "MER D'ARYNAS"
+ },
+ "DIMANO ĮLANKA": {
+  "en": "DIMANAS BAY",
+  "pl": "ZATOKA DIMANAS",
+  "ja": "ディマナス湾",
+  "de": "DIMANAS-BUCHT",
+  "fr": "BAIE DE DIMANAS"
+ },
+ "DAKENIJOS ĮLANKA": {
+  "en": "DAKENIJA BAY",
+  "pl": "ZATOKA DAKENIJA",
+  "ja": "ダケニヤ湾",
+  "de": "DAKENIJA-BUCHT",
+  "fr": "BAIE DE DAKENIJA"
+ },
+ "Eruskul Fortress": {
+  "en": "Eruskul Fortress",
+  "pl": "Twierdza Eruskul",
+  "ja": "エルスクル要塞",
+  "de": "Festung Eruskul",
+  "fr": "Forteresse d'Eruskul"
+ },
+ "Mūšis prie Britalijos": {
+  "en": "Battle of Britalija",
+  "pl": "Bitwa pod Britaliją",
+  "ja": "ブリタリヤの戦い",
+  "de": "Schlacht bei Britalija",
+  "fr": "Bataille de Britalija"
+ },
+ "Valstiečių sukilimas": {
+  "en": "Peasants' Revolt",
+  "pl": "Powstanie chłopskie",
+  "ja": "農民反乱",
+  "de": "Bauernaufstand",
+  "fr": "Révolte paysanne"
+ },
+ "Didysis potvynis": {
+  "en": "Great Flood",
+  "pl": "Wielka powódź",
+  "ja": "大洪水",
+  "de": "Große Flut",
+  "fr": "Grande inondation"
+ },
+ "Pastebėtas Hidra": {
+  "en": "Hydra Sighted",
+  "pl": "Dostrzeżono Hydrę",
+  "ja": "ヒドラ目撃",
+  "de": "Hydra gesichtet",
+  "fr": "Hydre aperçue"
+ },
+ "Paslėptas lobis": {
+  "en": "Hidden Treasure",
+  "pl": "Ukryty skarb",
+  "ja": "隠された財宝",
+  "de": "Verborgener Schatz",
+  "fr": "Trésor caché"
+ },
+ "Siaubingas drakonas": {
+  "en": "Fearsome Dragon",
+  "pl": "Straszliwy smok",
+  "ja": "恐ろしい竜",
+  "de": "Schrecklicher Drache",
+  "fr": "Dragon redoutable"
+ },
+ "Island of the Wind": {
+  "en": "Island of the Wind",
+  "pl": "Wyspa Wiatru",
+  "ja": "風の島",
+  "de": "Insel des Windes",
+  "fr": "Île du Vent"
+ },
+ "Wind land": {
+  "en": "Wind land",
+  "pl": "Kraina Wiatru",
+  "ja": "風の国",
+  "de": "Windland",
+  "fr": "Terre du Vent"
+ },
+ "Naujas žemynas": {
+  "en": "New Continent",
+  "pl": "Nowy kontynent",
+  "ja": "新大陸",
+  "de": "Neuer Kontinent",
+  "fr": "Nouveau continent"
+ },
+ "Sala": {
+  "en": "Island",
+  "pl": "Wyspa",
+  "ja": "島",
+  "de": "Insel",
+  "fr": "Île"
+ },
+ "Suplan": {
+  "en": "Suplan",
+  "pl": "Suplan",
+  "ja": "スプラン",
+  "de": "Suplan",
+  "fr": "Suplan"
+ },
+ "Sanamin": {
+  "en": "Sanamin",
+  "pl": "Sanamin",
+  "ja": "サナミン",
+  "de": "Sanamin",
+  "fr": "Sanamin"
+ },
+ "Anadga": {
+  "en": "Anadga",
+  "pl": "Anadga",
+  "ja": "アナドガ",
+  "de": "Anadga",
+  "fr": "Anadga"
+ },
+ "Nakoli": {
+  "en": "Nakoli",
+  "pl": "Nakoli",
+  "ja": "ナコリ",
+  "de": "Nakoli",
+  "fr": "Nakoli"
+ },
+ "Norneling": {
+  "en": "Norneling",
+  "pl": "Norneling",
+  "ja": "ノルネリング",
+  "de": "Norneling",
+  "fr": "Norneling"
+ },
+ "Vuetrauks": {
+  "en": "Vuetrauks",
+  "pl": "Vuetrauks",
+  "ja": "ヴエトラウクス",
+  "de": "Vuetrauks",
+  "fr": "Vuetrauks"
+ },
+ "Tunuja": {
+  "en": "Tunuja",
+  "pl": "Tunuja",
+  "ja": "トゥヌヤ",
+  "de": "Tunuja",
+  "fr": "Tunuja"
+ },
+ "Tanu": {
+  "en": "Tanu",
+  "pl": "Tanu",
+  "ja": "タヌ",
+  "de": "Tanu",
+  "fr": "Tanu"
+ },
+ "Meneburg": {
+  "en": "Meneburg",
+  "pl": "Meneburg",
+  "ja": "メネブルグ",
+  "de": "Meneburg",
+  "fr": "Meneburg"
+ },
+ "Navgad": {
+  "en": "Navgad",
+  "pl": "Navgad",
+  "ja": "ナヴガド",
+  "de": "Navgad",
+  "fr": "Navgad"
+ },
+ "Alkorf": {
+  "en": "Alkorf",
+  "pl": "Alkorf",
+  "ja": "アルコルフ",
+  "de": "Alkorf",
+  "fr": "Alkorf"
+ },
+ "Henri": {
+  "en": "Henri",
+  "pl": "Henri",
+  "ja": "ヘンリ",
+  "de": "Henri",
+  "fr": "Henri"
+ },
+ "Masar": {
+  "en": "Masar",
+  "pl": "Masar",
+  "ja": "マサル",
+  "de": "Masar",
+  "fr": "Masar"
+ },
+ "Bodesberg": {
+  "en": "Bodesberg",
+  "pl": "Bodesberg",
+  "ja": "ボデスベルグ",
+  "de": "Bodesberg",
+  "fr": "Bodesberg"
+ },
+ "Gabenhafen": {
+  "en": "Gabenhafen",
+  "pl": "Gabenhafen",
+  "ja": "ガベンハフェン",
+  "de": "Gabenhafen",
+  "fr": "Gabenhafen"
+ },
+ "Paf": {
+  "en": "Paf",
+  "pl": "Paf",
+  "ja": "パフ",
+  "de": "Paf",
+  "fr": "Paf"
+ },
+ "Danei": {
+  "en": "Danei",
+  "pl": "Danei",
+  "ja": "ダネイ",
+  "de": "Danei",
+  "fr": "Danei"
+ },
+ "Šanava": {
+  "en": "Šanava",
+  "pl": "Šanava",
+  "ja": "シャナヴァ",
+  "de": "Šanava",
+  "fr": "Šanava"
+ },
+ "Kapernik": {
+  "en": "Kapernik",
+  "pl": "Kapernik",
+  "ja": "カペルニク",
+  "de": "Kapernik",
+  "fr": "Kapernik"
+ },
+ "Zukov": {
+  "en": "Zukov",
+  "pl": "Zukov",
+  "ja": "ズコヴ",
+  "de": "Zukov",
+  "fr": "Zukov"
+ },
+ "Varen": {
+  "en": "Varen",
+  "pl": "Varen",
+  "ja": "ヴァレン",
+  "de": "Varen",
+  "fr": "Varen"
+ },
+ "Avinal": {
+  "en": "Avinal",
+  "pl": "Avinal",
+  "ja": "アヴィナル",
+  "de": "Avinal",
+  "fr": "Avinal"
+ },
+ "Engora": {
+  "en": "Engora",
+  "pl": "Engora",
+  "ja": "エンゴラ",
+  "de": "Engora",
+  "fr": "Engora"
+ },
+ "Vitogol": {
+  "en": "Vitogol",
+  "pl": "Vitogol",
+  "ja": "ヴィトゴル",
+  "de": "Vitogol",
+  "fr": "Vitogol"
+ },
+ "Stašuv": {
+  "en": "Stašuv",
+  "pl": "Stašuv",
+  "ja": "スタシュヴ",
+  "de": "Stašuv",
+  "fr": "Stašuv"
+ },
+ "Surensk": {
+  "en": "Surensk",
+  "pl": "Surensk",
+  "ja": "スレンスク",
+  "de": "Surensk",
+  "fr": "Surensk"
+ },
+ "Avorov": {
+  "en": "Avorov",
+  "pl": "Avorov",
+  "ja": "アヴォロヴ",
+  "de": "Avorov",
+  "fr": "Avorov"
+ },
+ "Dumule": {
+  "en": "Dumule",
+  "pl": "Dumule",
+  "ja": "ドゥムレ",
+  "de": "Dumule",
+  "fr": "Dumule"
+ },
+ "Raveno": {
+  "en": "Raveno",
+  "pl": "Raveno",
+  "ja": "ラヴェノ",
+  "de": "Raveno",
+  "fr": "Raveno"
+ },
+ "Lemje": {
+  "en": "Lemje",
+  "pl": "Lemje",
+  "ja": "レミェ",
+  "de": "Lemje",
+  "fr": "Lemje"
+ },
+ "Iloar": {
+  "en": "Iloar",
+  "pl": "Iloar",
+  "ja": "イロアル",
+  "de": "Iloar",
+  "fr": "Iloar"
+ },
+ "Astorga": {
+  "en": "Astorga",
+  "pl": "Astorga",
+  "ja": "アストルガ",
+  "de": "Astorga",
+  "fr": "Astorga"
+ },
+ "Geror": {
+  "en": "Geror",
+  "pl": "Geror",
+  "ja": "ゲロル",
+  "de": "Geror",
+  "fr": "Geror"
+ },
+ "Novobarsk": {
+  "en": "Novobarsk",
+  "pl": "Novobarsk",
+  "ja": "ノヴォバルスク",
+  "de": "Novobarsk",
+  "fr": "Novobarsk"
+ },
+ "Chaleg": {
+  "en": "Chaleg",
+  "pl": "Chaleg",
+  "ja": "ハレグ",
+  "de": "Chaleg",
+  "fr": "Chaleg"
+ },
+ "Berubal": {
+  "en": "Berubal",
+  "pl": "Berubal",
+  "ja": "ベルバル",
+  "de": "Berubal",
+  "fr": "Berubal"
+ },
+ "Degele": {
+  "en": "Degele",
+  "pl": "Degele",
+  "ja": "デゲレ",
+  "de": "Degele",
+  "fr": "Degele"
+ },
+ "Balesko": {
+  "en": "Balesko",
+  "pl": "Balesko",
+  "ja": "バレスコ",
+  "de": "Balesko",
+  "fr": "Balesko"
+ },
+ "Valokos": {
+  "en": "Valokos",
+  "pl": "Valokos",
+  "ja": "ヴァロコス",
+  "de": "Valokos",
+  "fr": "Valokos"
+ },
+ "Kalidar": {
+  "en": "Kalidar",
+  "pl": "Kalidar",
+  "ja": "カリダル",
+  "de": "Kalidar",
+  "fr": "Kalidar"
+ },
+ "Avlad": {
+  "en": "Avlad",
+  "pl": "Avlad",
+  "ja": "アヴラド",
+  "de": "Avlad",
+  "fr": "Avlad"
+ },
+ "Vaskeu": {
+  "en": "Vaskeu",
+  "pl": "Vaskeu",
+  "ja": "ヴァスケウ",
+  "de": "Vaskeu",
+  "fr": "Vaskeu"
+ },
+ "Vaziru": {
+  "en": "Vaziru",
+  "pl": "Vaziru",
+  "ja": "ヴァジル",
+  "de": "Vaziru",
+  "fr": "Vaziru"
+ },
+ "Bušir": {
+  "en": "Bušir",
+  "pl": "Bušir",
+  "ja": "ブシル",
+  "de": "Bušir",
+  "fr": "Bušir"
+ },
+ "Skurela": {
+  "en": "Skurela",
+  "pl": "Skurela",
+  "ja": "スクレラ",
+  "de": "Skurela",
+  "fr": "Skurela"
+ },
+ "Kalesija": {
+  "en": "Kalesija",
+  "pl": "Kalesija",
+  "ja": "カレシヤ",
+  "de": "Kalesija",
+  "fr": "Kalesija"
+ },
+ "Curecija": {
+  "en": "Curecija",
+  "pl": "Curecija",
+  "ja": "ツレツィヤ",
+  "de": "Curecija",
+  "fr": "Curecija"
+ },
+ "Sapa": {
+  "en": "Sapa",
+  "pl": "Sapa",
+  "ja": "サパ",
+  "de": "Sapa",
+  "fr": "Sapa"
+ },
+ "Teres": {
+  "en": "Teres",
+  "pl": "Teres",
+  "ja": "テレス",
+  "de": "Teres",
+  "fr": "Teres"
+ },
+ "Jundala": {
+  "en": "Jundala",
+  "pl": "Jundala",
+  "ja": "ユンダラ",
+  "de": "Jundala",
+  "fr": "Jundala"
+ },
+ "Kedesa": {
+  "en": "Kedesa",
+  "pl": "Kedesa",
+  "ja": "ケデサ",
+  "de": "Kedesa",
+  "fr": "Kedesa"
+ },
+ "Vegeacija": {
+  "en": "Vegeacija",
+  "pl": "Vegeacija",
+  "ja": "ヴェゲアツィヤ",
+  "de": "Vegeacija",
+  "fr": "Vegeacija"
+ },
+ "Delf": {
+  "en": "Delf",
+  "pl": "Delf",
+  "ja": "デルフ",
+  "de": "Delf",
+  "fr": "Delf"
+ },
+ "Karsal": {
+  "en": "Karsal",
+  "pl": "Karsal",
+  "ja": "カルサル",
+  "de": "Karsal",
+  "fr": "Karsal"
+ },
+ "Luva": {
+  "en": "Luva",
+  "pl": "Luva",
+  "ja": "ルヴァ",
+  "de": "Luva",
+  "fr": "Luva"
+ },
+ "Ketuan": {
+  "en": "Ketuan",
+  "pl": "Ketuan",
+  "ja": "ケトゥアン",
+  "de": "Ketuan",
+  "fr": "Ketuan"
+ },
+ "Felido": {
+  "en": "Felido",
+  "pl": "Felido",
+  "ja": "フェリド",
+  "de": "Felido",
+  "fr": "Felido"
+ },
+ "Kesana": {
+  "en": "Kesana",
+  "pl": "Kesana",
+  "ja": "ケサナ",
+  "de": "Kesana",
+  "fr": "Kesana"
+ },
+ "Pestina": {
+  "en": "Pestina",
+  "pl": "Pestina",
+  "ja": "ペスティナ",
+  "de": "Pestina",
+  "fr": "Pestina"
+ },
+ "Gadames": {
+  "en": "Gadames",
+  "pl": "Gadames",
+  "ja": "ガダメス",
+  "de": "Gadames",
+  "fr": "Gadames"
+ },
+ "El-Chaif": {
+  "en": "El-Chaif",
+  "pl": "El-Chaif",
+  "ja": "エル・ハイフ",
+  "de": "El-Chaif",
+  "fr": "El-Chaif"
+ },
+ "Mekns": {
+  "en": "Mekns",
+  "pl": "Mekns",
+  "ja": "メクンス",
+  "de": "Mekns",
+  "fr": "Mekns"
+ },
+ "Tamis": {
+  "en": "Tamis",
+  "pl": "Tamis",
+  "ja": "タミス",
+  "de": "Tamis",
+  "fr": "Tamis"
+ },
+ "Debdu": {
+  "en": "Debdu",
+  "pl": "Debdu",
+  "ja": "デブドゥ",
+  "de": "Debdu",
+  "fr": "Debdu"
+ },
+ "Kalsat-Biša": {
+  "en": "Kalsat-Biša",
+  "pl": "Kalsat-Biša",
+  "ja": "カルサト・ビシャ",
+  "de": "Kalsat-Biša",
+  "fr": "Kalsat-Biša"
+ },
+ "Abcha": {
+  "en": "Abcha",
+  "pl": "Abcha",
+  "ja": "アブハ",
+  "de": "Abcha",
+  "fr": "Abcha"
+ },
+ "Es-Nasr": {
+  "en": "Es-Nasr",
+  "pl": "Es-Nasr",
+  "ja": "エス・ナスル",
+  "de": "Es-Nasr",
+  "fr": "Es-Nasr"
+ },
+ "Halidan": {
+  "en": "Halidan",
+  "pl": "Halidan",
+  "ja": "ハリダン",
+  "de": "Halidan",
+  "fr": "Halidan"
+ },
+ "Brezina": {
+  "en": "Brezina",
+  "pl": "Brezina",
+  "ja": "ブレジナ",
+  "de": "Brezina",
+  "fr": "Brezina"
+ },
+ "Asgazi": {
+  "en": "Asgazi",
+  "pl": "Asgazi",
+  "ja": "アスガジ",
+  "de": "Asgazi",
+  "fr": "Asgazi"
+ },
+ "Valstybė": {
+  "en": "State",
+  "pl": "Państwo",
+  "ja": "国家",
+  "de": "Staat",
+  "fr": "État"
+ },
+ "Upė": {
+  "en": "River",
+  "pl": "Rzeka",
+  "ja": "川",
+  "de": "Fluss",
+  "fr": "Rivière"
+ }
+}

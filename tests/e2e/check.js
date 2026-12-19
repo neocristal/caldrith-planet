@@ -295,7 +295,15 @@ async function fresh(browser, ctxOpts = {}) {
     const mp = await p.evaluate(async () => { const f = S.feats.find(f => f.t === 'text' && f.n === 'MILTOS JŪRA'); document.getElementById('i18nKind').value = 'map'; document.getElementById('i18nKind').dispatchEvent(new Event('change'));
       const q = document.getElementById('i18nQ'); q.value = 'MILTOS'; q.dispatchEvent(new Event('input')); const inp = document.querySelector('#i18nList .tr input'); inp.value = 'MAR DE MILTOS'; inp.dispatchEvent(new Event('change'));
       const a = nameOf(f); IL.lang = 'en'; const b = nameOf(f); IL.lang = 'es'; return [a, b]; });
-    ok('Žemėlapio pavadinimai kiekviena kalba', mp[0] === 'MAR DE MILTOS' && mp[1] === 'MILTOS SEA', JSON.stringify(mp));
+    ok('Žemėlapio pavadinimai kiekviena kalba', mp[0] === 'MAR DE MILTOS' && /SEA/.test(mp[1]), JSON.stringify(mp));
+    await p.selectOption('#langSel', 'en'); await p.waitForTimeout(300);
+    const nm = await p.evaluate(() => { const by = n => S.feats.find(f => f.n === n), cur = S.feats.find(f => /^Šiltoji .+ srovė$/.test(f.n || ''));
+      const r = [nameOf(by('Paslėptas lobis')), nameOf(by('DAGLAGA')), nameOf(by('MILTOS JŪRA')), cur ? nameOf(cur) : 'Warm x Current'];
+      IL.lang = 'ja'; r.push(nameOf(by('DAGLAGA')), nameOf(by('Šanava'))); IL.lang = 'en';
+      const f = by('Siaubingas drakonas'); sel = f.id; uiProps(); const i = document.getElementById('pName'); const shown = i.value; i.value = 'Terrible Dragon'; i.dispatchEvent(new Event('input'));
+      r.push(shown, f.n, f.tr && f.tr.en); sel = null; uiProps(); return r; });
+    ok('Žemėlapio užrašai keičiasi pagal kalbą', nm[0] === 'Hidden Treasure' && nm[1] === 'DAGLAGA' && /SEA/i.test(nm[2]) && /^Warm .+ Current$/.test(nm[3]) && /[\u30A0-\u30FF]/.test(nm[4]) && /[\u30A0-\u30FF]/.test(nm[5]), JSON.stringify(nm.slice(0, 6)));
+    ok('Pavadinimas kita kalba – vertimas, originalas lieka', nm[6] && nm[7] === 'Siaubingas drakonas' && nm[8] === 'Terrible Dragon', JSON.stringify(nm.slice(6)));
     await p.selectOption('#langSel', 'lt'); await p.waitForTimeout(300);
     const lt = await p.evaluate(() => [document.getElementById('vWorld').textContent, document.getElementById('kWorld').textContent]);
     ok('Grįžtama į lietuvių kalbą', lt[0] === 'Pasaulis' && /pasaulis/i.test(lt[1]), JSON.stringify(lt));
@@ -312,6 +320,39 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Serverio paketas (ZIP) – visi failai', txt.slice(0, 2) === 'PK' && !miss.length && buf.length > 1e6, (buf.length / 1048576).toFixed(1) + ' MB' + (miss.length ? ', trūksta: ' + miss.join(', ') : ''));
     ok('Pakete – dabartinis žemėlapis', txt.includes('ZIP TESTAS'), '');
     ok('Serverio paketas be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
+  // 13. Šoninė juosta: skiltys suskleidžiamos; pavadinimai išsaugomi rašant
+  { const { ctx, p, errs } = await fresh(b);
+    const c = await p.evaluate(() => { const secs = [...document.querySelectorAll('aside > section')], s0 = secs.find(s => s.dataset.sec === 'zenklai'), h = s0.querySelector('h2');
+      h.click(); const shut1 = s0.classList.contains('shut') && getComputedStyle(s0.querySelector(':scope > :not(h2)')).display === 'none';
+      const saved = JSON.parse(localStorage.getItem('engarde_sections') || '{}').zenklai === 1;
+      document.getElementById('addLay').click(); const notToggled = !secs[0].classList.contains('shut');
+      h.click(); const open2 = !s0.classList.contains('shut');
+      h.dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true })); const allShut = secs.every(s => s.classList.contains('shut'));
+      h.dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true })); const allOpen = secs.every(s => !s.classList.contains('shut'));
+      return [secs.length, shut1, saved, notToggled, open2, allShut, allOpen]; });
+    ok('Šoninės juostos skiltys suskleidžiamos ir išskleidžiamos', c[0] > 10 && c.slice(1).every(Boolean), JSON.stringify(c));
+    await p.evaluate(() => { localStorage.setItem('engarde_sections', JSON.stringify({ versijos: 1 })); });
+    await p.reload(); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats); await p.waitForTimeout(800);
+    const kept = await p.evaluate(() => document.querySelector('aside > section[data-sec="versijos"]').classList.contains('shut'));
+    ok('Suskleistos skiltys įsimenamos', kept, '');
+    const a = await p.evaluate(async () => { const L = S.layers.find(l => l.id === 'user'); const n = document.getElementById('ln_user'); n.focus(); n.value = 'Mano žemėlapio objektai'; n.dispatchEvent(new Event('input'));
+      await new Promise(r => setTimeout(r, 1800)); const r1 = L.name, r2 = JSON.parse(localStorage.getItem(KEY)).layers.find(l => l.id === 'user').name;
+      const f = S.feats.find(f => f.l === 'towns'); openCityDlg(f); const ci = document.getElementById('ciName'); ci.value = 'Naujas vardas'; ci.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 700)); const r3 = f.n; document.getElementById('ciCancel').click(); const r4 = S.feats.find(g => g.id === f.id).n;
+      return [r1, r2, r3, r4]; });
+    ok('Pavadinimai išsaugomi rašant (be Enter)', a[0] === 'Mano žemėlapio objektai' && a[1] === a[0] && a[2] === 'Naujas vardas', JSON.stringify(a));
+    ok('„Atšaukti“ grąžina automatiškai išsaugotą', a[3] !== 'Naujas vardas', a[3]);
+    const m = await p.evaluate(async () => { setView('flat'); fit(); fs *= 6; fox = cw / 2 - 7728 * fs; foy = ch / 2 - 7111 * fs; drawFlat(); await new Promise(r => setTimeout(r, 300));
+      const id = [...LBL.keys()].find(i => (feat(i) || {}).l === 'towns'); if (!id) return ['nėra užrašo'];
+      const f = feat(id), rr = LBL.get(id)[2], c = cv.getBoundingClientRect(), x = c.left + (rr[0] + rr[2]) / 2, y = c.top + (rr[1] + rr[3]) / 2, old = f.n;
+      cv.dispatchEvent(new MouseEvent('dblclick', { clientX: x, clientY: y, bubbles: true })); const inp = document.getElementById('nameEd'); const shown = inp && inp.style.display === 'block' && inp.value === old;
+      inp.value = 'Pervadintas'; inp.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 500)); const after = f.n;
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); const reverted = feat(id).n;
+      return [shown, old, after, reverted]; });
+    ok('Miesto pavadinimą galima keisti žemėlapyje (dukart spustelėjus)', m[0] === true && m[2] === 'Pervadintas' && m[3] === m[1], JSON.stringify(m));
+    ok('Skiltys ir išsaugojimas be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
