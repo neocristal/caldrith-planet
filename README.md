@@ -59,6 +59,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 - [Mastelis ir retinimas](#mastelis-ir-retinimas)
 - [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
 - [4K žemėlapiai (WebP)](#4k-žemėlapiai-webp)
+- [Kalbos ir tekstai](#kalbos-ir-tekstai)
 - [Projekto struktūra](#projekto-struktūra)
 - [Kaip perstatyti iš šaltinių](#kaip-perstatyti-iš-šaltinių)
 - [Duomenų formatas](#duomenų-formatas)
@@ -358,6 +359,24 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
 
 ![Caldrith skeno sritis viduramžių stiliumi](maps/4k/L3_caldrith_skenas.webp)
 
+## Kalbos ir tekstai
+
+Redaktorius veikia **lietuvių, anglų, lenkų, japonų, vokiečių ir prancūzų** kalbomis. Kalbą pasirinkite viršutinėje juostoje; numatytoji – lietuvių.
+
+Skiltyje **„Kalbos ir tekstai“** galima:
+- **perrašyti bet kurį tekstą** bet kuria kalba, ir lietuvišką: sąraše „Sąsajos tekstai“ kairėje matyti lietuviškas šaltinis, o laukelyje – dabartinis tekstas. Paieška padeda rasti reikiamą;
+- **žemėlapio pavadinimus kiekviena kalba** („Žemėlapio pavadinimai“): pvz. „MILTOS JŪRA“ → „MILTOS SEA“. Bendrieji žodžiai (jūra, įlanka, sala, srovė) išverčiami savaime, o savo vertimą galima įrašyti kiekvienam pavadinimui;
+- **pridėti naują kalbą**: įveskite kodą (pvz. `es`) ir pavadinimą, pasirinkite, iš kurios kalbos nukopijuoti, ir verskite sąraše;
+- **eksportuoti ir importuoti** kalbos failą (JSON: `code`, `name`, `dict`, `names`), kad vertimą galėtumėte perkelti ar duoti kitam.
+
+Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
+
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (628). `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+
+| Anglų | Japonų |
+|---|---|
+| ![English](docs/screenshots/124_lang_en.webp) | ![日本語](docs/screenshots/125_lang_ja.webp) |
+
 ## Projekto struktūra
 
 ```
@@ -389,6 +408,9 @@ data/
   engarde_world.geojson visas pasaulis GeoJSON (gaublio koordinatės)
   engarde_world.svg     visas pasaulis SVG
   engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
+i18n/
+  <kalba>.json          vertimai (en, pl, ja, de, fr); raktas – lietuviškas tekstas
+  keys.json             visų sąsajos tekstų sąrašas
 maps/
   4k/                   4K WebP žemėlapiai: pasaulis ir artinimo etapai L0–L4, manifest.json, plan.json
 docs/
@@ -440,7 +462,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 48 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose):
+Redaktorius naršyklėje (Playwright; 55 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba):
 
 ```bash
 python3 tools/serve.py

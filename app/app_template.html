@@ -82,6 +82,10 @@ footer b{color:var(--text);font-weight:500}
 #kList .k4 img{width:72px;height:40px;object-fit:cover;border-radius:3px;cursor:pointer}
 #kList .k4 .bt{grid-column:1/3;display:flex;gap:4px;flex-wrap:wrap}
 #kList .k4 button{padding:2px 7px;font-size:12px}
+#i18nList .tr{display:grid;grid-template-columns:1fr;gap:1px;padding:3px 5px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+#i18nList .tr small{color:var(--muted,#8a99a6);font-size:11px;white-space:pre-wrap}
+#i18nList .tr input{width:100%;box-sizing:border-box;font-size:12.5px}
+#i18nList .tr.ch input{border-color:var(--accent)}
 #pal .cat{grid-column:1/-1;font-size:11px;color:var(--muted);margin-top:5px}
 #pal details{grid-column:1/-1;margin-top:4px}
 #pal summary{cursor:pointer;font-size:12px;color:var(--text)}
@@ -108,6 +112,8 @@ footer b{color:var(--text);font-weight:500}
   <h1>EnGarde · Caldrith</h1>
   <div class="grp" role="group" aria-label="Vaizdas">
     <button id="vFlat">Žemėlapis</button><button id="vWorld">Pasaulis</button><button id="vGlobe">Gaublys</button>
+  </div>
+  <div class="grp" data-notr><select id="langSel" title="Kalba / Language" aria-label="Kalba / Language" style="max-width:120px"></select>
   </div>
   <div class="grp" role="group" aria-label="Įrankiai" id="tools">
     <button data-tool="sel" class="on" title="Žymėti ir tampyti taškus (V)">Žymėti</button>
@@ -187,6 +193,18 @@ footer b{color:var(--text);font-weight:500}
     <div class="row"><button id="cuGo">Sugeneruoti vandenynų sroves</button></div>
     <div class="row"><button id="cuW" style="border-color:#c8452c">+ Šilta srovė</button><button id="cuC" style="border-color:#2f6fb3">+ Šalta srovė</button><button id="cuDel">Pašalinti sugeneruotas</button></div>
     <p class="small" id="cuMsg" style="margin:6px 0 0">Šiltos – raudonos, šaltos – mėlynos, rodyklės rodo tekėjimo kryptį. Pavadinimas suteikiamas pagal artimiausią kraštą. Ranka: pasirinkite šiltą ar šaltą ir tempkite kryptimi, kuria teka.</p>
+  </section>
+  <section>
+    <h2 id="i18nH">Kalbos ir tekstai</h2>
+    <div class="row" style="margin:0"><label for="i18nLang" id="i18nLL">Kalba</label><select id="i18nLang" data-notr></select></div>
+    <div class="row"><input type="search" id="i18nQ" placeholder="Ieškoti teksto…" style="flex:1"></div>
+    <div class="row"><select id="i18nKind" style="flex:1"><option value="ui">Sąsajos tekstai</option><option value="map">Žemėlapio pavadinimai</option></select></div>
+    <div id="i18nList" data-notr style="max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:3px;margin-top:4px"></div>
+    <div class="row"><button id="i18nExp">Eksportuoti</button><button id="i18nImp">Importuoti</button><button id="i18nRst" title="Pašalinti savo pakeitimus šiai kalbai">Atkurti</button></div>
+    <div class="row"><input type="text" id="i18nCode" placeholder="kodas (pvz. es)" style="width:90px"><input type="text" id="i18nName" placeholder="pavadinimas (Español)" style="flex:1"></div>
+    <div class="row"><select id="i18nFrom" data-notr style="flex:1"></select><button id="i18nAdd">＋ Pridėti kalbą</button></div>
+    <input type="file" id="i18nFile" accept=".json,application/json" style="display:none">
+    <p class="small" id="i18nMsg" style="margin:6px 0 0">Bet kurį tekstą galima perrašyti – ir lietuvišką. Pakeitimai saugomi šioje naršyklėje; „Eksportuoti“ – atsisiųsti kalbos failą (JSON), „Importuoti“ – įkelti.</p>
   </section>
   <section>
     <h2>Išvalyti ir perkurti</h2>
@@ -284,6 +302,70 @@ footer b{color:var(--text);font-weight:500}
 const INIT = /*DATA*/;
 const KEY = 'engarde_vector_v1', RKM = 6371 * 1.3, CIRC = 2 * Math.PI * RKM;
 const $ = id => document.getElementById(id);
+/* ================= Kalbos: vertimai, tekstų perrašymas, naujos kalbos =================
+   Sąsajos tekstai verčiami pagal lietuvišką šaltinį (pilnas tekstas arba jo dalys tarp skaičių ir vardų).
+   Naudotojo pakeitimai ir naujos kalbos saugomi atskirai (localStorage „engarde_i18n“), todėl atnaujinus redaktorių jie išlieka. */
+const I18N_BASE = /*I18N*/{};
+const LANG_NAMES = { lt: 'Lietuvių', en: 'English', pl: 'Polski', ja: '日本語', de: 'Deutsch', fr: 'Français' };
+const I18N_KEY = 'engarde_i18n';
+const IL = (() => { let o = null; try { o = JSON.parse(localStorage.getItem(I18N_KEY) || 'null'); } catch (e) {} o = o || {}; o.custom = o.custom || {}; o.over = o.over || {};
+  if (!o.lang) o.lang = 'lt'; return o; })();
+function ilSave() { try { localStorage.setItem(I18N_KEY, JSON.stringify(IL)); } catch (e) {} }
+const langs = () => Object.assign({}, LANG_NAMES, ...Object.entries(IL.custom).map(([k, v]) => ({ [k]: v.name || k })));
+const TRX = { lang: null, exact: new Map(), re: null, map: null, ccache: new Map() };
+function i18nDict(code) { return Object.assign({}, code === 'lt' ? {} : (I18N_BASE[code] || (IL.custom[code] && IL.custom[code].dict) || {}), IL.over[code] || {}); }
+function trBuild() {
+  const D = i18nDict(IL.lang), keys = Object.keys(D).filter(k => D[k] != null && D[k] !== '' && D[k] !== k);
+  TRX.lang = IL.lang; TRX.map = D; TRX.exact = new Map(keys.map(k => [k, D[k]])); TRX.ccache = new Map();
+  keys.sort((a, b) => b.length - a.length);
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pat = keys.map(k => (/^[\p{L}\p{N}]/u.test(k) ? '(?<![\\p{L}\\p{N}])' : '') + esc(k) + (/[\p{L}\p{N}]$/u.test(k) ? '(?![\\p{L}\\p{N}])' : ''));
+  try { TRX.re = pat.length ? new RegExp(pat.join('|'), 'gu') : null; } catch (e) { TRX.re = null; }
+}
+function tr(s) {                           // sąsajos tekstas -> pasirinkta kalba
+  if (typeof s !== 'string' || !s || TRX.exact.size === 0) return s;
+  const t = s.trim(), ex = TRX.exact.get(t); if (ex != null) return s.replace(t, ex);
+  return TRX.re ? s.replace(TRX.re, m => TRX.exact.get(m) ?? m).replace(/ {2,}/g, ' ') : s;
+}
+const COMPL = { en: 'NSEW', pl: 'NSEW', de: 'NSOW', fr: 'NSEO', ja: '北南東西' };
+function trC(s) {                          // ant drobės – tik pilni tekstai (legenda, projekcija) ir koordinačių raidės; vardai neliečiami
+  if (typeof s !== 'string' || IL.lang === 'lt' && TRX.exact.size === 0) return s;
+  let v = TRX.ccache.get(s);
+  if (v === undefined) { const t = TRX.exact.get(s.trim()); v = t != null ? s.replace(s.trim(), t) : s;
+    const cp = COMPL[IL.lang]; if (cp && t == null) { const m = /^(\d+(?:[.,]\d+)?)° ([ŠPRV])$/.exec(s); if (m) v = m[1] + '° ' + cp['ŠPRV'.indexOf(m[2])]; }
+    TRX.ccache.set(s, v); }
+  return v;
+}
+// žemėlapio pavadinimai: savas vertimas (f.tr[kalba]) arba bendrųjų žodžių vertimas (jūra, įlanka, sala, srovė…)
+const GENW = {
+  en: { 'JŪRA': 'SEA', 'ĮLANKA': 'BAY', 'SALA': 'ISLAND', 'SALOS': 'ISLANDS', 'Šiltoji': 'Warm', 'Šaltoji': 'Cold', 'srovė': 'Current', 'šilta': 'warm', 'šalta': 'cold' },
+  pl: { 'JŪRA': 'MORZE', 'ĮLANKA': 'ZATOKA', 'SALA': 'WYSPA', 'SALOS': 'WYSPY', 'Šiltoji': 'Ciepły', 'Šaltoji': 'Zimny', 'srovė': 'prąd', 'šilta': 'ciepły', 'šalta': 'zimny' },
+  ja: { 'JŪRA': '海', 'ĮLANKA': '湾', 'SALA': '島', 'SALOS': '諸島', 'Šiltoji': '暖流', 'Šaltoji': '寒流', 'srovė': '海流', 'šilta': '暖流', 'šalta': '寒流' },
+  de: { 'JŪRA': 'MEER', 'ĮLANKA': 'BUCHT', 'SALA': 'INSEL', 'SALOS': 'INSELN', 'Šiltoji': 'Warme', 'Šaltoji': 'Kalte', 'srovė': 'Strömung', 'šilta': 'warm', 'šalta': 'kalt' },
+  fr: { 'JŪRA': 'MER', 'ĮLANKA': 'BAIE', 'SALA': 'ÎLE', 'SALOS': 'ÎLES', 'Šiltoji': 'Courant chaud', 'Šaltoji': 'Courant froid', 'srovė': '', 'šilta': 'chaud', 'šalta': 'froid' } };
+function nameOf(f) {
+  if (!f || !f.n) return f && f.n; const L = IL.lang;
+  if (f.tr && f.tr[L]) return f.tr[L];
+  const G = GENW[L]; if (!G) return f.n;
+  return f.n.replace(/[\p{L}]+/gu, w => G[w] != null ? G[w] : w).replace(/\s{2,}/g, ' ').trim();
+}
+// drobė: legendos, projekcijos ir kiti pilni tekstai verčiami piešiant
+(() => { const P = CanvasRenderingContext2D.prototype, f0 = P.fillText, s0 = P.strokeText, m0 = P.measureText;
+  P.fillText = function (t, ...a) { return f0.call(this, trC(t), ...a); }; P.strokeText = function (t, ...a) { return s0.call(this, trC(t), ...a); }; P.measureText = function (t) { return m0.call(this, trC(t)); }; })();
+// DOM: tekstai ir atributai verčiami, pirminis (lietuviškas) tekstas įsimenamas
+const TR_ORIG = new WeakMap(), TR_LAST = new WeakMap(), TR_ATTR = ['title', 'placeholder', 'aria-label'];
+const trSkip = n => { const e = n.nodeType === 1 ? n : n.parentElement; return !e || !!e.closest('script,style,textarea,[data-notr]'); };
+function trText(n) { if (trSkip(n)) return; if (TR_LAST.get(n) !== n.data) TR_ORIG.set(n, n.data); const v = tr(TR_ORIG.get(n)); if (n.data !== v) n.data = v; TR_LAST.set(n, n.data); }
+function trEl(e) { if (trSkip(e)) return; let o = TR_ORIG.get(e); if (!o) TR_ORIG.set(e, o = {}); const L = TR_LAST.get(e) || {};
+  for (const a of TR_ATTR) { if (!e.hasAttribute(a)) continue; const cur = e.getAttribute(a); if (L[a] !== cur) o[a] = cur; const v = tr(o[a]); if (cur !== v) e.setAttribute(a, v); L[a] = v; } TR_LAST.set(e, L); }
+function trTree(root) {
+  if (root.nodeType === 3) return trText(root); if (root.nodeType !== 1 || trSkip(root)) return; trEl(root);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n; while ((n = w.nextNode())) n.nodeType === 3 ? (n.data.trim() && trText(n)) : trEl(n);
+}
+function i18nApply() { trBuild(); document.documentElement.lang = IL.lang; trTree(document.body); if (typeof draw === 'function' && S) draw(); }
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') trText(m.target); else if (m.type === 'attributes') trEl(m.target); else for (const n of m.addedNodes) trTree(n); } })
+  .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTR });
+trBuild();
 const cv = $('cv'), ctx = cv.getContext('2d');
 let wpx = 4, wcx = 0, wcy = 0;           // pasaulio (lygiakraščio) vaizdo mastelis px/laipsniui ir centras
 let S, W, H, view = 'flat', tool = 'sel', actLay, sel = null, selV = -1, draft = null, mouse = null;
@@ -696,12 +778,12 @@ function drawCurrents(L, feats) {
     }
     if (f.temp && q.length > 2 && far < 25) { const mi = Math.floor(q.length / 2), mq = q[mi]; if (mq[2]) drawSym(ctx, f.temp === 'cold' ? 'curcold' : 'curwarm', mq[0], mq[1], 0.85, f.id); }
     let sl = 0; for (let k = 1; k < q.length; k++) if (q[k][2] && q[k - 1][2] && Math.abs(q[k][0] - q[k - 1][0]) < jump) sl += Math.hypot(q[k][0] - q[k - 1][0], q[k][1] - q[k - 1][1]);
-    if (f.n && q.length > 3 && far < 25 && sl > ctx.measureText(f.n).width * 1.3 + 60) {             // pavadinimas palei srovę, tik jei telpa
+    if (f.n && q.length > 3 && far < 25 && sl > ctx.measureText(nameOf(f)).width * 1.3 + 60) {             // pavadinimas palei srovę, tik jei telpa
       const a = q[Math.floor(q.length / 2) - 1], b = q[Math.floor(q.length / 2) + 1];
       if (a[2] && b[2] && Math.abs(a[0] - b[0]) < jump) {
         let ang = Math.atan2(b[1] - a[1], b[0] - a[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
         ctx.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ctx.rotate(ang); ctx.font = 'italic 600 11px Georgia,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.font = 'italic 700 12px Georgia,serif'; const tg = f.temp === 'cold' ? ' · šalta' : f.temp === 'warm' ? ' · šilta' : ''; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(f.n + tg, 0, -7); ctx.fillStyle = col; ctx.fillText(f.n + tg, 0, -7);
+        ctx.font = 'italic 700 12px Georgia,serif'; const tg = f.temp === 'cold' ? ' · ' + tr('šalta') : f.temp === 'warm' ? ' · ' + tr('šilta') : '', nm = nameOf(f); ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(nm + tg, 0, -7); ctx.fillStyle = col; ctx.fillText(nm + tg, 0, -7);
       }
     }
     ctx.restore();
@@ -1263,7 +1345,7 @@ function placeMarks(vis) {
   const labels = [];
   for (const e of icons) {
     const f = e.f; if (!f.n || !(e.k >= 0.95 || e.on || (e.isSym && e.rank === 0))) continue;
-    const w = labelW(f.n), hw = w / 2 + 2, hh = 8, g = e.h + 2;
+    const w = labelW(nameOf(f)), hw = w / 2 + 2, hh = 8, g = e.h + 2;
     const cand = [[0, g + hh], [0, -g - hh], [g + hw, 0], [-g - hw, 0], [g * 0.75 + hw, g * 0.75 + hh], [-g * 0.75 - hw, g * 0.75 + hh], [g * 0.75 + hw, -g * 0.75 - hh], [-g * 0.75 - hw, -g * 0.75 - hh]];
     let best = null, bp = 1e9;
     for (let c = 0; c < cand.length; c++) {
@@ -1300,7 +1382,7 @@ function drawLabel(f, L, x, y, s) {
     if (f.a && (isSym || f.ic)) ctx.restore();
     if (!isSym && !f.ic) { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = L.stroke; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
     const lb = f.n && LBL.get(f.id), pn = paintOn();
-    if (lb) { ctx.font = LBL_FONT; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = pn ? 'rgba(246,238,214,.9)' : 'rgba(255,255,255,.85)'; ctx.strokeText(f.n, lb[0], lb[1]); ctx.fillStyle = pn ? '#2b1d10' : '#1b2530'; ctx.fillText(f.n, lb[0], lb[1]); }
+    if (lb) { ctx.font = LBL_FONT; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = pn ? 'rgba(246,238,214,.9)' : 'rgba(255,255,255,.85)'; ctx.strokeText(nameOf(f), lb[0], lb[1]); ctx.fillStyle = pn ? '#2b1d10' : '#1b2530'; ctx.fillText(nameOf(f), lb[0], lb[1]); }
     return;
   }
   const px = (f.s || 150) * txtS(s); if (px < 4.5) return;
@@ -1309,7 +1391,7 @@ function drawLabel(f, L, x, y, s) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   try { ctx.letterSpacing = (px * 0.12).toFixed(1) + 'px'; } catch (e) {}
   ctx.lineWidth = Math.max(2, px / 5); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineJoin = 'round';
-  ctx.strokeText(f.n, 0, 0); ctx.fillStyle = L.stroke; ctx.fillText(f.n, 0, 0);
+  const nm = nameOf(f); ctx.strokeText(nm, 0, 0); ctx.fillStyle = L.stroke; ctx.fillText(nm, 0, 0);
   ctx.restore();
 }
 function arrowsFor(fs_, L) {           // kryptis: rodyklių galvutės kas ~90 px ekrane
@@ -2617,14 +2699,14 @@ function uiLayers() {
     const d = document.createElement('div'); d.className = 'lay' + (L.id === actLay ? ' act' : '');
     d.innerHTML = `<input type="checkbox" id="lv_${L.id}" title="Rodyti" aria-label="Rodyti sluoksnį" ${L.vis ? 'checked' : ''}>
       <input type="checkbox" id="lk_${L.id}" title="Užrakinti" aria-label="Užrakinti sluoksnį" ${L.lock ? 'checked' : ''}>
-      <input type="text" id="ln_${L.id}" aria-label="Sluoksnio pavadinimas" value="${esc(L.name)}">
+      <input type="text" id="ln_${L.id}" aria-label="Sluoksnio pavadinimas" value="${esc(tr(L.name))}">
       <input type="color" id="ls_${L.id}" title="Linijos ir teksto spalva" aria-label="Linijos spalva" value="${L.stroke}">
       <input type="color" id="lf_${L.id}" title="Užpildo spalva" aria-label="Užpildo spalva" value="${L.fill}">`;
     const [v, k, n, s, f] = d.querySelectorAll('input');
     v.onchange = () => { L.vis = v.checked; changed(); };
     k.onchange = () => { L.lock = k.checked; if (sel && feat(sel) && feat(sel).l === L.id) { sel = null; uiProps(); } changed(); };
     n.onfocus = () => { if (actLay !== L.id) { actLay = L.id; box.querySelectorAll('.lay').forEach(x => x.classList.remove('act')); d.classList.add('act'); uiActive(); hint(); } };
-    n.onchange = () => { snap(); L.name = n.value || 'Sluoksnis'; uiProps(); hint(); changed(); };
+    n.onchange = () => { if (n.value === tr(L.name)) return; snap(); L.name = n.value || 'Sluoksnis'; uiProps(); hint(); changed(); };
     s.oninput = () => { L.stroke = s.value; changed(); }; f.oninput = () => { L.fill = f.value; changed(); };
     d.onclick = e => { if (e.target === d) n.focus(); };
     box.appendChild(d);
@@ -3414,7 +3496,62 @@ async function rebuildAll(o = {}) {
 }
 $('allNew').onclick = () => rebuildAll();
 $('paintNew').onclick = () => rebuildAll({ paint: true });
-load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); k4Render(); uiSky();
+/* ---------- skiltis „Kalbos ir tekstai“ ---------- */
+function langOpts(sel) { const v = sel.value; sel.innerHTML = ''; for (const [k, n] of Object.entries(langs())) { const o = document.createElement('option'); o.value = k; o.textContent = n + (k.length <= 3 ? ' (' + k + ')' : ''); sel.appendChild(o); } if (v) sel.value = v; }
+const i18nKeys = () => { const set = new Set(); for (const c in I18N_BASE) for (const k in I18N_BASE[c]) set.add(k); for (const c in IL.custom) for (const k in IL.custom[c].dict || {}) set.add(k); for (const c in IL.over) for (const k in IL.over[c]) set.add(k); return [...set]; };
+const edLang = () => (IL.edit && langs()[IL.edit]) ? IL.edit : IL.lang;
+function i18nUi() { langOpts($('langSel')); $('langSel').value = IL.lang; langOpts($('i18nLang')); $('i18nLang').value = edLang(); langOpts($('i18nFrom')); if (!$('i18nFrom').value || $('i18nFrom').value === 'lt') $('i18nFrom').value = 'en'; i18nList(); }
+function i18nList() {
+  const box = $('i18nList'), code = edLang(), q = ($('i18nQ').value || '').trim().toLowerCase(), kind = $('i18nKind').value; box.innerHTML = '';
+  const row = (src, val, ph, on, changedRow) => { const d = document.createElement('div'); d.className = 'tr' + (changedRow ? ' ch' : ''); const sm = document.createElement('small'); sm.textContent = src; const inp = document.createElement('input'); inp.type = 'text'; inp.value = val; inp.placeholder = ph || ''; inp.onchange = () => { on(inp.value); d.classList.add('ch'); }; d.append(sm, inp); box.appendChild(d); };
+  let n = 0;
+  if (kind === 'ui') {
+    const base = code === 'lt' ? {} : (I18N_BASE[code] || (IL.custom[code] && IL.custom[code].dict) || {}), over = IL.over[code] || {};
+    for (const k of i18nKeys().sort((a, b) => a.localeCompare(b, 'lt'))) {
+      const cur = over[k] != null ? over[k] : code === 'lt' ? k : (base[k] || '');
+      if (q && !k.toLowerCase().includes(q) && !String(cur).toLowerCase().includes(q)) continue;
+      if (++n > 200) break;
+      row(k, cur, code === 'lt' ? k : base[k] || k, v => { const O = IL.over[code] || (IL.over[code] = {}); const def = code === 'lt' ? k : base[k]; if (!v || v === def) delete O[k]; else O[k] = v; ilSave(); if (code === IL.lang) i18nApply(); }, over[k] != null);
+    }
+  } else {
+    const seen = new Set();
+    for (const f of S.feats) {
+      if (!f.n || (f.t !== 'text' && f.t !== 'pt') || seen.has(f.n + f.l)) continue; seen.add(f.n + f.l);
+      const cur = code === 'lt' ? f.n : (f.tr && f.tr[code]) || '';
+      if (q && !f.n.toLowerCase().includes(q) && !cur.toLowerCase().includes(q)) continue;
+      if (++n > 200) break;
+      const L0 = IL.lang; IL.lang = code; const auto = nameOf({ n: f.n }); IL.lang = L0;
+      row(f.n + '  ·  ' + ((lay(f.l) || {}).name || f.l), cur, auto, v => { snap(); const same = S.feats.filter(g => g.n === f.n && g.l === f.l);
+        for (const g of same) { if (code === 'lt') { if (v) g.n = v; } else { g.tr = g.tr || {}; if (v) g.tr[code] = v; else delete g.tr[code]; } } lblW.clear && lblW.clear(); changed(); }, !!(f.tr && f.tr[code]));
+    }
+  }
+  if (!n) box.innerHTML = '<p class="small" style="margin:0">' + esc(tr('Nieko nerasta.')) + '</p>';
+  else if (n > 200) { const p = document.createElement('p'); p.className = 'small'; p.style.margin = '0'; p.textContent = tr('Rodomi pirmi 200 – patikslinkite paiešką.'); box.appendChild(p); }
+}
+$('langSel').onchange = e => { IL.lang = e.target.value; IL.edit = e.target.value; ilSave(); i18nApply(); i18nUi(); uiLayers(); uiProps(); uiCarto(); if (typeof lblW !== 'undefined' && lblW.clear) lblW.clear(); draw(); };
+$('i18nLang').onchange = e => { IL.edit = e.target.value; ilSave(); i18nList(); };
+$('i18nQ').oninput = () => i18nList(); $('i18nKind').onchange = () => i18nList();
+$('i18nExp').onclick = () => { const code = edLang(), D = code === 'lt' ? Object.fromEntries(i18nKeys().map(k => [k, (IL.over.lt || {})[k] || k])) : i18nDict(code);
+  const names = {}; for (const f of S.feats) if (f.tr && f.tr[code] && f.n) names[f.n] = f.tr[code];
+  k4Save('caldrith_kalba_' + code + '.json', new Blob([JSON.stringify({ code, name: langs()[code], dict: D, names }, null, 1)], { type: 'application/json' })); };
+$('i18nImp').onclick = () => $('i18nFile').click();
+$('i18nFile').onchange = async e => { const fl = e.target.files[0]; e.target.value = ''; if (!fl) return;
+  try { const o = JSON.parse(await fl.text()), dict = o.dict || o, code = String(o.code || edLang()).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 10) || edLang();
+    if (LANG_NAMES[code] && code !== 'lt') { const base = I18N_BASE[code] || {}, O = {}; for (const k in dict) if (dict[k] && dict[k] !== base[k]) O[k] = dict[k]; IL.over[code] = O; }
+    else if (code === 'lt') IL.over.lt = Object.fromEntries(Object.entries(dict).filter(([k, v]) => v && v !== k));
+    else IL.custom[code] = { name: o.name || code, dict };
+    if (o.names) { snap(); for (const f of S.feats) if (f.n && o.names[f.n]) { f.tr = f.tr || {}; f.tr[code] = o.names[f.n]; } changed(); }
+    IL.edit = code; ilSave(); if (code === IL.lang) i18nApply(); i18nUi(); $('i18nMsg').textContent = tr('Įkelta kalba:') + ' ' + (langs()[code] || code) + ' (' + Object.keys(dict).length + ')';
+  } catch (err) { $('i18nMsg').textContent = tr('Netinkamas failas.'); } };
+let i18nArm = 0;
+$('i18nRst').onclick = () => { const code = edLang(); if (Date.now() - i18nArm > 4000) { i18nArm = Date.now(); $('i18nMsg').textContent = tr('Spauskite dar kartą – bus pašalinti jūsų pakeitimai šiai kalbai.'); return; }
+  i18nArm = 0; delete IL.over[code]; ilSave(); if (code === IL.lang) i18nApply(); i18nList(); $('i18nMsg').textContent = tr('Pakeitimai pašalinti.'); };
+$('i18nAdd').onclick = () => { const code = ($('i18nCode').value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 10), name = ($('i18nName').value || '').trim() || code;
+  if (!code || langs()[code]) { $('i18nMsg').textContent = tr('Įveskite naują kalbos kodą (pvz. es, it, uk).'); return; }
+  const from = $('i18nFrom').value || 'en'; IL.custom[code] = { name, dict: from === 'lt' ? {} : i18nDict(from) };
+  for (const f of S.feats) if (f.tr && f.tr[from]) f.tr[code] = f.tr[code] || f.tr[from];
+  IL.lang = IL.edit = code; ilSave(); $('i18nCode').value = $('i18nName').value = ''; i18nApply(); i18nUi(); uiLayers(); uiProps(); $('i18nMsg').textContent = tr('Pridėta kalba:') + ' ' + name + '. ' + tr('Tekstus išverskite sąraše aukščiau.'); };
+load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); k4Render(); i18nUi(); i18nApply(); uiSky();
 idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kopija (pvz. netilpo į localStorage) – ji atkuriama
   if (!js) return; let A; try { A = JSON.parse(js); } catch (e) { return; }
   if (A && A.feats && (A.savedAt || 0) > (S.savedAt || 0) + 1000) { S = A; W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id; PH.eqc = null; uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); draw(); $('ssave').textContent = 'Atkurta iš naršyklės duomenų bazės'; }
