@@ -1,0 +1,17 @@
+# Caldrith žemėlapio redaktorius – systemd paslauga (įdiegia deploy/install.sh)
+[Unit]
+Description=Caldrith map editor (static web server, port 31101)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/caldrith/tools/serve.py --host 0.0.0.0 --port 31101
+WorkingDirectory=/opt/caldrith
+DynamicUser=yes
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sudeda vektorius (world_data.json) + užrašus + jūsų data.json į vieną index.html redaktorių.
 Naudojimas: python build.py world_data.json [data.json]"""
-import json, sys
+import json, sys, os
 wd = json.load(open(sys.argv[1]))
 W, H = wd["W"], wd["H"]; S = W / 2000
 layers = [
@@ -114,7 +114,14 @@ if os.path.exists(SF):
         if l["id"] in ("lines", "detail"): l["vis"] = False
     print("skenas:", len(sf.get("rivers", [])), "upės,", len(sf.get("cities", [])), "miestai,", len(mtns), "kalnų taškai")
 state = dict(W=W, H=H, ext=150, nid=nid, layers=layers, feats=feats, patches=patches, mtns=mtns, scanbox=scanbox, fixScan=1)
-html = open("app_template.html", encoding="utf-8").read().replace("/*DATA*/", json.dumps(state, ensure_ascii=False, separators=(",", ":")))
+html = open("app_template.html", encoding="utf-8").read().replace("/*DATA*/", "/*INIT>*/" + json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "/*<INIT*/")
+# serverio paketo failai (redaktoriaus mygtukas „Serverio paketas (ZIP)“)
+RT = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..")
+srv = {}
+for f in ["tools/serve.py", "deploy/install.sh", "deploy/caldrith.service", "Dockerfile", "SERVER.md", "LICENSE"]:
+    q = os.path.join(RT, f)
+    if os.path.exists(q): srv[f] = open(q, encoding="utf-8").read()
+html = html.replace("/*SRVFILES*/{}", json.dumps(srv, ensure_ascii=False).replace("</", "<\\/"))
 # --- vertimai: i18n/<kalba>.json (raktas – lietuviškas tekstas)
 I18 = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..", "i18n")
 tr = {}

@@ -2,7 +2,16 @@
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
+Dabartinė versija – **1.14.0**:
+- **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
+- ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
+- **4K WebP** žemėlapiai;
+- redaktorius **6 kalbomis** (lietuvių, anglų, lenkų, japonų, vokiečių, prancūzų), tekstus galima perrašyti ir pridėti savo kalbų;
+- **ZIP paketas Linux serveriui** (prievadas 31101, systemd, Docker).
+
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
+
+> **English:** Caldrith is a browser-based fantasy world-map editor: a hand-drawn scan turned into an editable vector map with a painted medieval style, a world view and a globe, 4K WebP export, and a UI in Lithuanian, English, Polish, Japanese, German and French (switch in the top bar; any text can be rewritten and new languages added). Start it with `python3 tools/serve.py` and open <http://localhost:31101/>. To run it on a Linux server, use the editor's “Server package (ZIP)” button or the GitHub Actions *dist* artifact; see [SERVER.md](SERVER.md).
 
 ---
 
@@ -37,7 +46,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/screenshots/README.md).
+Visi kūrimo metu padaryti ekrano vaizdai (125) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -59,6 +68,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (115) – [docs/screenshots](docs/scre
 - [Mastelis ir retinimas](#mastelis-ir-retinimas)
 - [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
 - [4K žemėlapiai (WebP)](#4k-žemėlapiai-webp)
+- [Linux serveris (ZIP)](#linux-serveris-zip)
 - [Kalbos ir tekstai](#kalbos-ir-tekstai)
 - [Projekto struktūra](#projekto-struktūra)
 - [Kaip perstatyti iš šaltinių](#kaip-perstatyti-iš-šaltinių)
@@ -359,6 +369,39 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
 
 ![Caldrith skeno sritis viduramžių stiliumi](maps/4k/L3_caldrith_skenas.webp)
 
+## Linux serveris (ZIP)
+
+Redaktorių galima paleisti savo Linux serveryje. Reikia tik **Python 3**, prievadas **31101**. Išsami instrukcija – [SERVER.md](SERVER.md).
+
+**Kur gauti ZIP:**
+- **Iš redaktoriaus** – skiltis „Serveris (Linux)“ → **⬇ Serverio paketas (ZIP)**. Pakete yra redaktorius su **jūsų dabartiniu žemėlapiu** kaip pradiniu, ikonos, serveris ir diegimo failai. Pažymėjus „Įdėti 4K žemėlapius iš šios naršyklės“, pridedami ir jūsų 4K kadrai.
+- **Iš GitHub** – po kiekvieno pakeitimo `main` šakoje GitHub Actions („dist“) sukuria `caldrith-planet-<versija>.zip` (su `maps/4k`) ir `-lite.zip` (be jų). Juos rasite *Actions → dist → Artifacts*, o sukūrus laidą (Release) jie prisegami prie jos automatiškai.
+- **Vietoje:** `python3 tools/make_dist.py` (arba `--no-maps`) → `dist/`.
+
+**Paleisti:**
+
+```bash
+unzip caldrith-planet-*.zip && cd caldrith-planet
+```
+
+```bash
+python3 tools/serve.py --host 0.0.0.0
+```
+
+**Nuolat veikianti paslauga (systemd, `/opt/caldrith`):**
+
+```bash
+sudo sh deploy/install.sh
+```
+
+**Docker:**
+
+```bash
+docker build -t caldrith . && docker run -d --restart unless-stopped -p 31101:31101 caldrith
+```
+
+Serveris tik atiduoda failus. Kiekvieno žmogaus pakeitimai lieka jo naršyklėje, todėl bendro redagavimo nėra. Viešam adresui su HTTPS serverį dėkite už nginx ar Caddy.
+
 ## Kalbos ir tekstai
 
 Redaktorius veikia **lietuvių, anglų, lenkų, japonų, vokiečių ir prancūzų** kalbomis. Kalbą pasirinkite viršutinėje juostoje; numatytoji – lietuvių.
@@ -401,6 +444,7 @@ tools/
   render_4k.js          4K WebP pasaulio ir artinimo etapų kadrai (Playwright)
   scan_features.py      skenas -> upės, ežerai, kalnai, sienos, miestai (data/scan_features.json)
   serve.py              vietinis serveris: redaktorius ir /maps/, prievadas 31101
+  make_dist.py          ZIP paketas Linux serveriui (dist/)
 data/
   world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
   data.json             pradiniai taškai ir zonos (Leaflet eksportas)
@@ -408,6 +452,11 @@ data/
   engarde_world.geojson visas pasaulis GeoJSON (gaublio koordinatės)
   engarde_world.svg     visas pasaulis SVG
   engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
+deploy/
+  install.sh            įdiegimas į /opt/caldrith kaip systemd paslauga
+  caldrith.service      systemd paslauga (prievadas 31101)
+Dockerfile              Docker atvaizdas
+SERVER.md               paleidimas Linux serveryje
 i18n/
   <kalba>.json          vertimai (en, pl, ja, de, fr); raktas – lietuviškas tekstas
   keys.json             visų sąsajos tekstų sąrašas
@@ -448,10 +497,22 @@ python3 tools/make_atlas.py /tmp/aplinka/manifest.json app/icons
 
 Miestų lapams `make_city_atlas.py` naudoja keturis sukarpytus aplankus (vasara, ruduo, žiema, vasara 2). Žiemos lapą automatinis karpymas suliejo, jis karpytas pagal eilučių ribas – žr. `CHANGELOG.md`.
 
-3. Surinkti redaktorių:
+3. Ištraukti ranka piešto skeno turinį: upes, ežerus, kalnus, sienas ir miestus. Miestų vardai surašyti įrankyje (`CITIES`):
+
+```bash
+python3 tools/scan_features.py source/caldrith_scan_center_hi.webp data/scan_features.json
+```
+
+4. Surinkti redaktorių. `build.py` paima ir `data/scan_features.json`, ir vertimus iš `i18n/*.json`:
 
 ```bash
 cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
+```
+
+5. Jei norite, perpiešti 4K žemėlapius (veikiant `tools/serve.py`):
+
+```bash
+node tools/render_4k.js http://localhost:31101/ maps/4k
 ```
 
 ## Testai
@@ -462,7 +523,7 @@ cd app && python3 ../tools/build.py ../data/world_data.json ../data/data.json
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 55 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba):
+Redaktorius naršyklėje (Playwright; 58 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP)):
 
 ```bash
 python3 tools/serve.py
@@ -494,12 +555,18 @@ Redaktoriaus būsena (projekto JSON):
 
 - Koordinatės – originalaus 14 736 px pločio paveikslo pikseliai, `y` žemyn.
 - `t`: `poly`, `line`, `pt` (ženklas), `text` (užrašas).
-- Ženklas: `ic` = `sym:<rūšis>` arba `sym:img_<ikona>`; `u` – teptuko ženklo dydis žemėlapio vienetais, `r` – retinimo rangas, `v` – piešinio variantas, `g` – brūkšnio grupė.
+- Ženklas: `ic` = `sym:<rūšis>` arba `sym:img_<ikona>`; `u` – teptuko ženklo dydis žemėlapio vienetais, `r` – retinimo rangas, `v` – piešinio variantas, `g` – brūkšnio grupė (`auto` – sugeneruota, `scan` – iš skeno).
+- `tr` – pavadinimo vertimai pagal kalbą, pvz. `{"en": "MILTOS SEA"}`.
+- `carto.paint` – tapyta kartografija; `carto.fstyle` – `med` (viduramžių pergamentas) arba `plain`; `carto.pseed` – reljefo sėkla.
+- `mtns` – skeno kalnų tankio taškai `[x, y, tankis]`; `scanbox` – ranka piešto skeno ribos lapo koordinatėmis.
+- Kalbų pakeitimai saugomi atskirai nuo žemėlapio (`localStorage`, raktas `engarde_i18n`): `{ "lang": "en", "over": { "en": { "Pasaulis": "Planet" } }, "custom": { "es": { "name": "Español", "dict": { … } } } }`.
 
 ## Žinomi apribojimai
 
-- Vidinės linijos (sienos, upės, kalnų ženklai) skenuotoje dalyje trūkinėja – vektorizuota iš 2000 px kopijos.
-- Pavadinimai perskaityti iš skeno ranka, vietos apytikslės.
+- Skeno turinys atpažintas automatiškai. Kai kurios upės nutrūksta ties raidėmis, o Avorovo ežero nepavyko atpažinti. Senos sutrupėjusios linijos paslėptos, bet liko sluoksnių sąraše.
+- Pavadinimai ir 70 miestų vardų perskaityti iš skeno rankiniu būdu (`tools/scan_features.py`, `CITIES`), todėl kai kurie gali būti netikslūs.
+- Vertimus atliko AI, žmogus jų netikrino. Kai kurie sakiniai sudaryti iš dalių, todėl vietomis žodžių tvarka nenatūrali; pataisyti galima skiltyje „Kalbos ir tekstai“.
+- Tapytas žemėlapis piešiamas lėčiau nei ikonos (serveryje be vaizdo plokštės ~0,1 s kadrui).
 - Duomenys saugomi naršyklėje ir (pasirinktinai) faile kompiuteryje; bendro redagavimo debesyje nėra.
 - Metų laikas keičiamas visam žemėlapiui.
 

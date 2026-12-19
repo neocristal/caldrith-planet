@@ -2,6 +2,26 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.14.0] – 2026-12-19
+
+### Pridėta
+- **Paketas Linux serveriui (ZIP)**:
+  - **Redaktoriuje** – skiltis „Serveris (Linux)“ → „⬇ Serverio paketas (ZIP)“. Pakete yra redaktorius su dabartiniu žemėlapiu kaip pradiniu, ikonos, `tools/serve.py`, `deploy/` ir Dockerfile. Jei norite, pridedami ir 4K kadrai iš naršyklės.
+  - **GitHub Actions „dist“** – po kiekvieno pakeitimo `main` šakoje sukuria `caldrith-planet-<versija>.zip` (su 4K) ir `-lite.zip`; sukūrus laidą, juos prisega prie jos.
+  - `tools/make_dist.py` – tas pats paketas vietoje.
+- `deploy/install.sh` (įdiegimas į `/opt/caldrith`, systemd paslauga, prievadas keičiamas `PORT=`), `deploy/caldrith.service`, `Dockerfile`, `SERVER.md` (lietuviškai ir angliškai).
+- Naujų tekstų vertimai į 5 kalbas (iš viso 638 tekstai).
+- 3 nauji naršyklės patikrinimai (iš viso 58).
+
+### Pakeista
+- README:
+  - įžanga su dabartine versija ir trumpu aprašu anglų kalba;
+  - nauji skyriai „Linux serveris (ZIP)“ ir projekto struktūra;
+  - „Kaip perstatyti“ papildyta skeno (`scan_features.py`), vertimų ir 4K žingsniais;
+  - „Duomenų formatas“ – nauji laukai (`tr`, `carto.paint`, `carto.fstyle`, `mtns`, `scanbox`, kalbų saugykla);
+  - atnaujinti „Žinomi apribojimai“ ir ekrano vaizdų skaičius (125).
+- CI: kodo atsisiuntimas kartojamas iki 4 kartų, kai GitHub tinklas nutrūksta („RPC failed“).
+
 ## [1.13.0] – 2026-12-18
 
 ### Pridėta

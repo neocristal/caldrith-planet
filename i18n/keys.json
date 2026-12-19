@@ -626,5 +626,15 @@
  "Gamta (sugeneruota)",
  "▾ suskleisti",
  "suskleisti",
- "išskleisti"
+ "išskleisti",
+ "Serveris (Linux)",
+ "Įdėti 4K žemėlapius iš šios naršyklės",
+ "⬇ Serverio paketas (ZIP)",
+ "Paketas su redaktoriumi, jūsų dabartiniu žemėlapiu, ikonomis ir serveriu. Linux serveryje: išpakuokite ir paleiskite",
+ "(prievadas 31101) arba nuolat veikiančiai paslaugai –",
+ ". Instrukcija – SERVER.md.",
+ "Ruošiamas serverio paketas…",
+ "Nepavyko gauti redaktoriaus failo (index.html).",
+ "Paketas paruoštas:",
+ "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0"
 ]

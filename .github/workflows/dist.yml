@@ -1,0 +1,36 @@
+name: dist
+
+# Paketai Linux serveriui: caldrith-planet-<versija>.zip (su 4K žemėlapiais) ir -lite.zip (be jų).
+# Po kiekvieno pakeitimo main šakoje – atsisiunčiami iš „Actions“ (artifacts);
+# sukūrus laidą (Release) – prisegami prie jos automatiškai.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
+        run: |
+          for i in 1 2 3 4; do git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" . && break; rm -rf ./* ./.git; sleep $((i * 10)); done
+      - name: Paketai
+        run: |
+          python3 tools/make_dist.py
+          python3 tools/make_dist.py --no-maps
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caldrith-planet-server
+          path: dist/*.zip
+      - name: Prisegti prie laidos
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/*.zip --clobber -R "${{ github.repository }}"

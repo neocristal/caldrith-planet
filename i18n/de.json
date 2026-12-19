@@ -626,5 +626,15 @@
  "Gamta (sugeneruota)": "Natur (generiert)",
  "▾ suskleisti": "▾ einklappen",
  "suskleisti": "einklappen",
- "išskleisti": "ausklappen"
+ "išskleisti": "ausklappen",
+ "Serveris (Linux)": "Server (Linux)",
+ "Įdėti 4K žemėlapius iš šios naršyklės": "4K-Karten aus diesem Browser beifügen",
+ "⬇ Serverio paketas (ZIP)": "⬇ Serverpaket (ZIP)",
+ "Paketas su redaktoriumi, jūsų dabartiniu žemėlapiu, ikonomis ir serveriu. Linux serveryje: išpakuokite ir paleiskite": "Paket mit Editor, Ihrer aktuellen Karte, Symbolen und Server. Auf einem Linux-Server: entpacken und starten mit",
+ "(prievadas 31101) arba nuolat veikiančiai paslaugai –": "(Port 31101) oder als dauerhafter Dienst –",
+ ". Instrukcija – SERVER.md.": ". Anleitung – SERVER.md.",
+ "Ruošiamas serverio paketas…": "Serverpaket wird vorbereitet…",
+ "Nepavyko gauti redaktoriaus failo (index.html).": "Editordatei (index.html) konnte nicht geladen werden.",
+ "Paketas paruoštas:": "Paket bereit:",
+ "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "Auf dem Server: unzip, dann python3 tools/serve.py --host 0.0.0.0"
 }

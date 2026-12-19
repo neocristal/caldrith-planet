@@ -302,6 +302,18 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Kalbos be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 12. Serverio paketas (ZIP): redaktorius su dabartiniu žemėlapiu, ikonos, serveris, diegimas
+  { const { ctx, p, errs } = await fresh(b, { acceptDownloads: true });
+    await p.evaluate(() => { const f = S.feats.find(f => f.n === 'MILTOS JŪRA'); f.n = 'ZIP TESTAS'; changed(); });
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#srvZip')]);
+    const buf = require('fs').readFileSync(await dl.path()), txt = buf.toString('latin1');
+    const need = ['caldrith-planet/app/index.html', 'caldrith-planet/app/icons/atlas.webp', 'caldrith-planet/tools/serve.py', 'caldrith-planet/deploy/install.sh', 'caldrith-planet/deploy/caldrith.service', 'caldrith-planet/SERVER.md', 'caldrith-planet/Dockerfile'];
+    const miss = need.filter(n => !txt.includes(n));
+    ok('Serverio paketas (ZIP) – visi failai', txt.slice(0, 2) === 'PK' && !miss.length && buf.length > 1e6, (buf.length / 1048576).toFixed(1) + ' MB' + (miss.length ? ', trūksta: ' + miss.join(', ') : ''));
+    ok('Pakete – dabartinis žemėlapis', txt.includes('ZIP TESTAS'), '');
+    ok('Serverio paketas be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {
