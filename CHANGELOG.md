@@ -2,6 +2,21 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.20.0] – 2026-12-23
+
+### Pakeista
+- **Apylinkių žemėlapio keliai tiesiami A* paieška:**
+  - vietos tinklelis 10 px langeliais;
+  - kaina skaičiuojama pagal sausumos kaukę (ežerai ir jūra neįveikiami), kalnus (reljefo modelis, skeno kalnynai, kalnagūbriai), pakilimą, upes (kertamos su tiltu) ir esamus kelius (pigesni, todėl keliai jungiasi);
+  - kelias į lapo kraštą veda į sausumos tašką ta kryptimi;
+  - keliai supaprastinami ir išlyginami, bet nekerta vandens.
+  
+  Anksčiau nauji keliai buvo beveik tiesios linijos, kurios kirsdavo kalnus.
+- README, README.en.md, ROADMAP.
+
+### Pridėta
+- Naršyklės patikrinimas „Apylinkių keliai (A*)“: 14 gyvenviečių apylinkėse nė vienas naujas kelias nekerta vandens (iš viso 82). Ekrano vaizdas 134.
+
 ## [1.19.0] – 2026-12-23
 
 ### Pridėta
