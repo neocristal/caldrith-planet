@@ -85,7 +85,11 @@ Visi kūrimo metu padaryti ekrano vaizdai (127) – [docs/screenshots](docs/scre
 
 ## Greitas paleidimas
 
-Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/> (atnaujinamas po kiekvieno pakeitimo `main` šakoje).
+Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/>. Jis atnaujinamas po kiekvieno pakeitimo `main` šakoje, bet **veikia tik įjungus GitHub Pages**. Kol kas Pages saugykloje neįjungtas, todėl adresas neveikia, o darbo eiga „Paskelbti (GitHub Pages)“ baigiasi klaida „Get Pages site failed … Not Found“.
+
+Kaip įjungti: saugyklos **Settings → Pages → Build and deployment → Source: GitHub Actions**. Po kito pakeitimo `main` šakoje, arba paleidus *Actions → Paskelbti (GitHub Pages) → Run workflow*, redaktorius atsiras tuo adresu.
+
+Kol Pages neįjungtas, redaktorių galima atidaryti artefakte, vietoje (žemiau) arba savo serveryje (žr. [Linux serveris (ZIP)](#linux-serveris-zip)).
 
 Vietoje: ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
 
