@@ -2,6 +2,15 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README: sąsajos tekstų skaičius pataisytas į 643 (pridėjus apylinkių vertimus).
+
+### Patikrinta
+- 1.16.0 `main` šakoje: „Testai“ (69 naršyklės ir 9 Python patikrinimai) ir „dist“ (ZIP paketai) sėkmingi.
+- „Paskelbti (GitHub Pages)“ vis dar nepavyksta, nes Pages saugykloje neįjungtas (*Settings → Pages → Source: GitHub Actions*).
+
 ## [1.16.0] – 2026-12-23
 
 ### Pridėta
