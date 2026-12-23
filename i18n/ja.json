@@ -638,5 +638,8 @@
  "Paketas paruoštas:": "パッケージ完成：",
  "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "サーバーで unzip してから python3 tools/serve.py --host 0.0.0.0",
  "Spustelėkite – suskleisti ar išskleisti; su Shift – visas skiltis": "クリックで折りたたみ・展開（Shift付きで全セクション）",
- "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "新しい名前を入力してください（自動保存）。Enter – 完了、Esc – 取消。"
+ "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "新しい名前を入力してください（自動保存）。Enter – 完了、Esc – 取消。",
+ "Apylinkės": "周辺",
+ "apylinkės": "周辺",
+ "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis": "集落や城の周辺の詳細地図"
 }

@@ -131,3 +131,6 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 125 | [125_lang_ja.webp](125_lang_ja.webp) | Redaktorius japonų kalba |
 | 126 | [126_names_en.webp](126_names_en.webp) | Žemėlapio užrašai anglų kalba, suskleistos šoninės juostos skiltys |
 | 127 | [127_names_ja.webp](127_names_ja.webp) | Žemėlapio užrašai japonų kalba (katakana) |
+| 128 | [128_env_engora.webp](128_env_engora.webp) | Engoros apylinkės: miškų lopai, laukai, sodybos, keliai, upė su tiltu |
+| 129 | [129_env_kalidar.webp](129_env_kalidar.webp) | Kalidaro apylinkės: kalnai, kalvos, krantas |
+| 130 | [130_env_asgazi.webp](130_env_asgazi.webp) | Asgazi apylinkės: salos miestas |

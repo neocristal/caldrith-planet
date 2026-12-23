@@ -638,5 +638,8 @@
  "Paketas paruoštas:",
  "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0",
  "Spustelėkite – suskleisti ar išskleisti; su Shift – visas skiltis",
- "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti."
+ "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.",
+ "Apylinkės",
+ "apylinkės",
+ "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis"
 ]

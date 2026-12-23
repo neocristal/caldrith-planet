@@ -355,6 +355,25 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Skiltys ir išsaugojimas be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 14. Apylinkių žemėlapis: miestui, kaimui ir piliai
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(async () => {
+      const out = [];
+      const vil = { id: S.nid++, l: 'user', t: 'pt', p: [S.feats.find(f => f.n === 'Engora').p[0].map(v => v + 40)], n: 'Kaimelis', ic: 'sym:village' };
+      const cas = { id: S.nid++, l: 'user', t: 'pt', p: [S.feats.find(f => f.n === 'Kalidar').p[0].map(v => v - 40)], n: 'Pilis', ic: 'sym:fortress' }; S.feats.push(vil, cas); changed();
+      for (const f of [S.feats.find(g => g.n === 'Engora'), vil, cas]) {
+        sel = f.id; uiProps(); updatePills(); const pill = document.getElementById('cpEnv'); const shown = pill.style.display !== 'none';
+        pill.click(); await new Promise(r => setTimeout(r, 200));
+        out.push([f.n, shown, document.getElementById('cityView').classList.contains('on'), CVMODE, envData && envData.glyphs.length, envData && envData.R]);
+      }
+      const s0 = cityRec(cas).envSeed || 1; document.getElementById('cvNext').click(); const s1 = cityRec(cas).envSeed;
+      document.getElementById('cvMode').click(); const m1 = CVMODE; document.getElementById('cvMode').click(); const m2 = CVMODE;
+      document.getElementById('cvBack').click(); return [out, s1 > s0, m1, m2]; });
+    ok('Apylinkių žemėlapis miestui, kaimui ir piliai', r[0].every(o => o[1] && o[2] && o[3] === 'env' && o[4] > 0) && r[0][1][5] < r[0][0][5], JSON.stringify(r[0]));
+    ok('Apylinkės: kitas variantas ir perjungimas į miesto planą', r[1] && r[2] === 'city' && r[3] === 'env', JSON.stringify(r.slice(1)));
+    ok('Apylinkės be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

@@ -638,5 +638,8 @@
  "Paketas paruoštas:": "Paquet prêt :",
  "Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0": "Sur le serveur : unzip, puis python3 tools/serve.py --host 0.0.0.0",
  "Spustelėkite – suskleisti ar išskleisti; su Shift – visas skiltis": "Cliquez pour replier ou déplier ; avec Maj – toutes les sections",
- "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "Saisissez le nouveau nom – enregistré automatiquement. Entrée – terminer, Échap – annuler."
+ "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "Saisissez le nouveau nom – enregistré automatiquement. Entrée – terminer, Échap – annuler.",
+ "Apylinkės": "Environs",
+ "apylinkės": "environs",
+ "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis": "Carte détaillée des environs du village ou du château"
 }
