@@ -2,13 +2,20 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.16.0] – 2026-12-23
+
+### Pridėta
+- **Apylinkių žemėlapis**: pažymėjus gyvenvietę ar pilį – mygtukas „Apylinkės“; miesto plano lange galima perjungti tarp plano ir apylinkių.
+  - Iš pasaulio duomenų: krantas ir ežerai (vingiuota pakrantė), upės, keliai, kaimyninės gyvenvietės, kalnai (skeno srityje – kur nupiešti), miškai, dykumos ir pelkės pagal klimatą.
+  - Sukuriama: laukai, sodybos ir kaimeliai palei kelius, keliai į kaimynus, tiltai, malūnas. Jei gyvenvietės saloje nėra duomenyse, sala sukuriama.
+  - Dydis pagal tipą (26–60 km spinduliu); „Kitas variantas“ ir PNG.
+- 3 nauji naršyklės patikrinimai (iš viso 69); ekrano vaizdai 128–130.
 
 ### Pakeista
-- README: aprašyta, kad redaktorius adresu `neocristal.github.io/caldrith-planet` veikia tik įjungus GitHub Pages (*Settings → Pages → Source: GitHub Actions*), ir kaip tai padaryti. Kol Pages neįjungtas, darbo eiga „Paskelbti (GitHub Pages)“ baigiasi klaida „Get Pages site failed … Not Found“; tai ne kodo klaida.
-
-### Patikrinta
-- 1.15.0 `main` šakoje: „Testai“ ir „dist“ (ZIP paketai) sėkmingi.
+- README:
+  - redaktorius adresu `neocristal.github.io/caldrith-planet` veikia tik įjungus GitHub Pages (*Settings → Pages → Source: GitHub Actions*);
+  - kol Pages neįjungtas, darbo eiga „Paskelbti (GitHub Pages)“ baigiasi klaida „Get Pages site failed … Not Found“ – tai ne kodo klaida;
+  - naujas skyrius „Apylinkių žemėlapis“.
 
 ## [1.15.0] – 2026-12-19
 
