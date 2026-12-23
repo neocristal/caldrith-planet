@@ -62,3 +62,26 @@ The editor is a static site: only **Python 3** is needed, with no extra packages
 - **Docker:** run `docker build -t caldrith .`, then `docker run -d -p 31101:31101 caldrith`.
 - Each user's edits stay in their own browser (`localStorage`); the server stores nothing.
 - For a public domain with HTTPS, put nginx or Caddy in front of `127.0.0.1:31101`.
+
+## Bendras žemėlapis
+
+Serveris saugo vieną bendrą žemėlapį, kurį mato visi, kas atidaro redaktorių. Redaktoriuje – skiltis **„Bendras žemėlapis (serveris)“**:
+
+- **„⭳ Įkelti iš serverio“** – gauti bendrą žemėlapį (prieš tai jūsų dabartinis išsaugomas kaip versija);
+- **„⭱ Išsaugoti į serverį“** – įrašyti savąjį (reikia rakto);
+- **„Sinchronizuoti automatiškai“** – jūsų pakeitimai įrašomi po 2,5 s pauzės, kitų gaunami kas 15 s;
+- jei kažkas įrašė naujesnę versiją, niekas neperrašoma: galite **įkelti naujesnę** arba **perrašyti savąja**.
+
+Pirmą kartą atidarius redaktorių naršyklėje, kurioje dar nieko nebuvo, bendras žemėlapis įkeliamas automatiškai. Peržiūros režime (`?embed=1`) jis įkeliamas ir atnaujinamas visada.
+
+**Raktas įrašymui:**
+- `install.sh` jį sukuria pats ir išsaugo `/etc/caldrith.env` (`CALDRITH_TOKEN=...`, skaityti gali tik root). Pakeitus – `sudo systemctl restart caldrith`.
+- Docker: `-e CALDRITH_TOKEN=jusu-raktas -v caldrith-data:/data`.
+- Rankiniu būdu: `CALDRITH_TOKEN=jusu-raktas python3 tools/serve.py --host 0.0.0.0`.
+- Be rakto bendrą žemėlapį galima tik skaityti.
+
+**Duomenys:** `/var/lib/caldrith` (systemd), `/data` (Docker) arba `data_shared/` (rankiniu būdu); kitą aplanką nurodo `CALDRITH_DATA` arba `--data`. Ten – `map.json`, `meta.json` ir `history/` su 30 paskutinių versijų. Atsarginei kopijai užtenka nukopijuoti šį aplanką.
+
+**Saugumas:** raktas siunčiamas su kiekvienu įrašymu, todėl viešame serveryje naudokite HTTPS (pvz. nginx su `certbot`, žr. `deploy/web/nginx-caldrith.conf` ir pridėkite `location / { proxy_pass http://127.0.0.1:31101; client_max_body_size 40m; }`).
+
+**API:** `GET /api/map/info`, `GET /api/map`, `PUT /api/map` (antraštės `Authorization: Bearer <raktas>`, `If-Match: <versija>`; 409 – yra naujesnė versija).

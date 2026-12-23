@@ -14,11 +14,11 @@ const OUT = process.argv[3] || '';
 const results = [];
 const ok = (name, cond, info = '') => { results.push([cond ? 'OK' : 'KLAIDA', name, info]); };
 
-async function fresh(browser, ctxOpts = {}) {
+async function fresh(browser, ctxOpts = {}, url = URL) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, ...ctxOpts });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto(URL); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats, null, { timeout: 20000 }); await p.waitForTimeout(1500);
   return { ctx, p, errs };
 }
 
@@ -384,6 +384,34 @@ async function fresh(browser, ctxOpts = {}) {
     const e = await p.evaluate(() => [view, IL.lang, document.body.classList.contains('embed'), getComputedStyle(document.querySelector('aside')).display, getComputedStyle(document.getElementById('tools')).display, document.getElementById('vGlobe').textContent]);
     ok('Nuorodos parametrai: kalba, vaizdas, peržiūros režimas', e[0] === 'world' && e[1] === 'de' && e[2] && e[3] === 'none' && e[4] === 'none' && e[5] !== 'Gaublys', JSON.stringify(e));
     ok('Svetainei be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
+  // 16. Bendras žemėlapis serveryje: atskiras serveris su raktu; du naršyklės langai mato vienas kito pakeitimus
+  { const cp = require('child_process'), os = require('os'), path = require('path'), fs = require('fs');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cald-sh-')), port = 31190 + Math.floor(Math.random() * 50), SU = `http://127.0.0.1:${port}/`;
+    const srv = cp.spawn('python3', [path.join(__dirname, '..', '..', 'tools', 'serve.py'), '--port', String(port), '--data', dir], { env: { ...process.env, CALDRITH_TOKEN: 'bandymas' }, stdio: 'ignore' });
+    try {
+      for (let i = 0; i < 40; i++) { try { const r = await fetch(SU + 'api/map/info'); if (r.ok) break; } catch (e) {} await new Promise(r => setTimeout(r, 250)); }
+      const A = await fresh(b, {}, SU), B = await fresh(b, {}, SU);
+      await A.p.waitForFunction(() => SH.ok); const st = await A.p.textContent('#shStat');
+      await A.p.fill('#shTok', 'blogas'); await A.p.click('#shSave'); await A.p.waitForFunction(() => /raktas|key/i.test($('shMsg').textContent));
+      const bad = await A.p.evaluate(() => SH.ver);
+      await A.p.fill('#shTok', 'bandymas'); await A.p.evaluate(() => { const f = S.feats.find(f => isCity(f)); f.n = 'Bendrasmiestis'; changed(); }); await A.p.click('#shSave');
+      await A.p.waitForFunction(() => SH.ver === 1);
+      ok('Bendras žemėlapis: įrašymas tik su raktu', /su raktu|with key/i.test(st) && bad === 0, st);
+      await B.p.waitForFunction(() => SH.ok); await B.p.click('#shLoad'); await B.p.waitForFunction(() => SH.ver === 1);
+      const got = await B.p.evaluate(() => S.feats.some(f => f.n === 'Bendrasmiestis'));
+      ok('Bendras žemėlapis: kitas langas gauna pakeitimus', got);
+      await A.p.evaluate(() => { S.feats.find(f => f.n === 'Bendrasmiestis').n = 'Antrasvardas'; changed(); }); await A.p.click('#shSave'); await A.p.waitForFunction(() => SH.ver === 2);
+      await B.p.evaluate(() => { S.feats.find(f => isCity(f)).n = 'Konfliktas'; changed(); }); await B.p.fill('#shTok', 'bandymas'); await B.p.click('#shSave');
+      await B.p.waitForFunction(() => $('shConf').style.display !== 'none');
+      ok('Bendras žemėlapis: konfliktas aptinkamas, niekas neperrašoma', fs.readFileSync(path.join(dir, 'map.json'), 'utf8').includes('Antrasvardas') && fs.readdirSync(path.join(dir, 'history')).length === 1);
+      ok('Bendras žemėlapis be klaidų', A.errs.length + B.errs.length === 0, [...A.errs, ...B.errs].join('; '));
+      await A.ctx.close(); await B.ctx.close();
+    } finally { srv.kill(); }
+    const { ctx, p } = await fresh(b); await p.waitForTimeout(800);
+    const ro = await p.evaluate(() => [SH.ok, SH.info && SH.info.writable, $('shStat').textContent]);
+    ok('Serveris be rakto – bendras žemėlapis tik skaitomas', ro[0] === true && ro[1] === false && /tik skaityti|read-only/.test(ro[2]), JSON.stringify(ro));
     await ctx.close(); }
 
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
