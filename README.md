@@ -1,5 +1,7 @@
 # Caldrith planet — EnGarde vektorinis žemėlapis
 
+_English version: [README.en.md](README.en.md)_
+
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
 Dabartinė versija – **1.16.0**:
@@ -12,7 +14,7 @@ Dabartinė versija – **1.16.0**:
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
-> **English:** Caldrith is a browser-based fantasy world-map editor: a hand-drawn scan turned into an editable vector map with a painted medieval style, a world view and a globe, 4K WebP export, and a UI in Lithuanian, English, Polish, Japanese, German and French (switch in the top bar; any text can be rewritten and new languages added). Start it with `python3 tools/serve.py` and open <http://localhost:31101/>. To run it on a Linux server, use the editor's “Server package (ZIP)” button or the GitHub Actions *dist* artifact; see [SERVER.md](SERVER.md).
+> **English:** full documentation in [README.en.md](README.en.md). Caldrith is a browser-based fantasy world-map editor: a hand-drawn scan turned into an editable vector map with a painted medieval style, a world view and a globe, 4K WebP export, and a UI in Lithuanian, English, Polish, Japanese, German and French (switch in the top bar; any text can be rewritten and new languages added). Start it with `python3 tools/serve.py` and open <http://localhost:31101/>. To run it on a Linux server, use the editor's “Server package (ZIP)” button or the GitHub Actions *dist* artifact; see [SERVER.md](SERVER.md).
 
 ---
 
