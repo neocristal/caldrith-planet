@@ -4,13 +4,14 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.16.0**:
+Dabartinė versija – **1.17.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
 - redaktorius ir **žemėlapio užrašai 6 kalbomis** (lietuvių, anglų, lenkų, japonų, vokiečių, prancūzų), tekstus galima perrašyti ir pridėti savo kalbų;
 - **ZIP paketas Linux serveriui** (prievadas 31101, systemd, Docker);
-- **apylinkių žemėlapis** aplink bet kurią gyvenvietę ar pilį.
+- **apylinkių žemėlapis** aplink bet kurią gyvenvietę ar pilį;
+- **paruošta perkelti į svetainę** (statinis paketas, peržiūros režimas įdėti į kitą puslapį).
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -49,7 +50,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (130) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (131) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -75,6 +76,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (130) – [docs/screenshots](docs/scre
 - [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
 - [4K žemėlapiai (WebP)](#4k-žemėlapiai-webp)
 - [Šoninė juosta ir pavadinimų keitimas](#šoninė-juosta-ir-pavadinimų-keitimas)
+- [Svetainė (perkelti į savo svetainę)](#svetainė-perkelti-į-savo-svetainę)
 - [Linux serveris (ZIP)](#linux-serveris-zip)
 - [Kalbos ir tekstai](#kalbos-ir-tekstai)
 - [Projekto struktūra](#projekto-struktūra)
@@ -92,7 +94,7 @@ Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/>. Jis atn
 
 Kaip įjungti: saugyklos **Settings → Pages → Build and deployment → Source: GitHub Actions**. Po kito pakeitimo `main` šakoje, arba paleidus *Actions → Paskelbti (GitHub Pages) → Run workflow*, redaktorius atsiras tuo adresu.
 
-Kol Pages neįjungtas, redaktorių galima atidaryti artefakte, vietoje (žemiau) arba savo serveryje (žr. [Linux serveris (ZIP)](#linux-serveris-zip)).
+Kol Pages neįjungtas, redaktorių galima atidaryti artefakte, vietoje (žemiau), savo svetainėje (žr. [Svetainė](#svetainė-perkelti-į-savo-svetainę)) arba serveryje (žr. [Linux serveris (ZIP)](#linux-serveris-zip)).
 
 Vietoje: ikonos įkeliamos per `fetch`, todėl puslapį reikia atidaryti per vietinį serverį (atidarius `index.html` tiesiai iš disko, ikonų nebus, bet žemėlapis veiks su linijiniais ženklais):
 
@@ -416,6 +418,31 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
   - vertimų ir žemėlapio pavadinimų sąrašai.
 - **Miesto ar kito užrašo pavadinimą galima keisti tiesiai žemėlapyje:** dukart spustelėkite vardą ir rašykite. Išsaugoma automatiškai; Enter – baigti, Esc – atšaukti. Kai pasirinkta kita kalba, įrašomas tos kalbos vertimas.
 
+## Svetainė (perkelti į savo svetainę)
+
+Redaktorius yra statinė svetainė, todėl jį galima įkelti į bet kokį svetainių talpinimą: cPanel ar FTP, Netlify, Cloudflare Pages, GitHub Pages arba savo nginx. Serverio programų ir duomenų bazės nereikia. Išsami instrukcija – [WEB.md](WEB.md).
+
+- **Svetainės paketas:**
+  - redaktoriuje – skiltis „Serveris (Linux)“ → **„⬇ Svetainei (ZIP)“**, su jūsų dabartiniu žemėlapiu;
+  - GitHub – *Actions → dist → Artifacts* → `caldrith-web-<versija>.zip`;
+  - vietoje – `python3 tools/make_dist.py --web`.
+  
+  Pakete `index.html` yra šaknyje, kartu `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf` ir `embed-example.html`.
+- **Įkelti:** visą turinį įkelkite į `public_html/` arba į poaplankį (keliai santykiniai).
+- **Nuorodos parametrai:**
+  - `?lang=en` (`lt`, `en`, `pl`, `ja`, `de`, `fr`) – kalba;
+  - `?view=world` (`flat`, `world`, `globe`) – vaizdas;
+  - `?embed=1` – tik peržiūra: be šoninės juostos ir redagavimo įrankių, bet su vaizdais, kalba, PNG, miestų planais ir apylinkėmis.
+- **Įdėti į kitą puslapį:**
+
+```html
+<iframe src="https://jusu-domenas.lt/zemelapis/index.html?embed=1&lang=lt" style="width:100%;height:80vh;border:0" title="Caldrith žemėlapis" loading="lazy" allowfullscreen></iframe>
+```
+
+![Žemėlapis kitame puslapyje](docs/screenshots/131_embed.webp)
+
+Kiekvieno lankytojo pakeitimai lieka jo naršyklėje. Visi pradeda nuo žemėlapio, įdėto į `index.html`.
+
 ## Linux serveris (ZIP)
 
 Redaktorių galima paleisti savo Linux serveryje. Reikia tik **Python 3**, prievadas **31101**. Išsami instrukcija – [SERVER.md](SERVER.md).
@@ -467,7 +494,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (643), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (647), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -508,8 +535,10 @@ data/
 deploy/
   install.sh            įdiegimas į /opt/caldrith kaip systemd paslauga
   caldrith.service      systemd paslauga (prievadas 31101)
+  web/                  svetainei: .htaccess, _headers, nginx-caldrith.conf, embed-example.html
 Dockerfile              Docker atvaizdas
 SERVER.md               paleidimas Linux serveryje
+WEB.md                  perkėlimas į svetainę (FTP, Netlify, Cloudflare, nginx), įdėjimas į kitą puslapį
 i18n/
   <kalba>.json          vertimai (en, pl, ja, de, fr); raktas – lietuviškas tekstas
   keys.json             visų sąsajos tekstų sąrašas
@@ -576,7 +605,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 69 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis):
+Redaktorius naršyklėje (Playwright; 72 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai):
 
 ```bash
 python3 tools/serve.py

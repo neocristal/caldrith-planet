@@ -641,5 +641,9 @@
  "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.",
  "Apylinkės",
  "apylinkės",
- "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis"
+ "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis",
+ "⬇ Svetainei (ZIP)",
+ "Statinė svetainė: index.html šaknyje, .htaccess, _headers – įkelti per FTP, į Netlify ar Cloudflare Pages",
+ "Svetainės paketas paruoštas:",
+ "Įkelkite visą turinį į svetainės aplanką (pvz. public_html). Instrukcija – WEB.md."
 ]

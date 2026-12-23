@@ -374,6 +374,18 @@ async function fresh(browser, ctxOpts = {}) {
     ok('Apylinkės be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 15. Svetainei: ZIP (index.html šaknyje, .htaccess, _headers) ir nuorodos parametrai (?lang, ?view, ?embed)
+  { const { ctx, p, errs } = await fresh(b, { acceptDownloads: true });
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#webZip')]);
+    const txt = require('fs').readFileSync(await dl.path()).toString('latin1'), need = ['caldrith-web/index.html', 'caldrith-web/icons/atlas.webp', 'caldrith-web/.htaccess', 'caldrith-web/_headers', 'caldrith-web/WEB.md', 'caldrith-web/embed-example.html'];
+    const miss = need.filter(n => !txt.includes(n));
+    ok('Svetainės paketas (ZIP)', txt.slice(0, 2) === 'PK' && !miss.length && !txt.includes('caldrith-web/app/'), miss.join(', '));
+    await p.goto(URL + (URL.includes('?') ? '&' : '?') + 'embed=1&lang=de&view=world'); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats); await p.waitForTimeout(1200);
+    const e = await p.evaluate(() => [view, IL.lang, document.body.classList.contains('embed'), getComputedStyle(document.querySelector('aside')).display, getComputedStyle(document.getElementById('tools')).display, document.getElementById('vGlobe').textContent]);
+    ok('Nuorodos parametrai: kalba, vaizdas, peržiūros režimas', e[0] === 'world' && e[1] === 'de' && e[2] && e[3] === 'none' && e[4] === 'none' && e[5] !== 'Gaublys', JSON.stringify(e));
+    ok('Svetainei be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

@@ -1,0 +1,10 @@
+# Caldrith žemėlapis – Netlify ir Cloudflare Pages
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/index.html
+  Cache-Control: no-cache
+/icons/*
+  Cache-Control: public, max-age=604800
+/maps/*
+  Cache-Control: public, max-age=604800

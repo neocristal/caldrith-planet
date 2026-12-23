@@ -134,3 +134,4 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 128 | [128_env_engora.webp](128_env_engora.webp) | Engoros apylinkės: miškų lopai, laukai, sodybos, keliai, upė su tiltu |
 | 129 | [129_env_kalidar.webp](129_env_kalidar.webp) | Kalidaro apylinkės: kalnai, kalvos, krantas |
 | 130 | [130_env_asgazi.webp](130_env_asgazi.webp) | Asgazi apylinkės: salos miestas |
+| 131 | [131_embed.webp](131_embed.webp) | Žemėlapis įdėtas į kitą svetainės puslapį (peržiūros režimas, ?embed=1) |

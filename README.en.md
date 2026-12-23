@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.16.0**:
+Current version – **1.17.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -73,6 +73,7 @@ All screenshots taken during development (130) – [docs/screenshots](docs/scree
 - [Saving, export, import](#saving-export-import)
 - [4K maps (WebP)](#4k-maps-webp)
 - [Sidebar and renaming](#sidebar-and-renaming)
+- [Website (move to your own site)](#website-move-to-your-own-site)
 - [Linux server (ZIP)](#linux-server-zip)
 - [Languages and texts](#languages-and-texts)
 - [Project structure](#project-structure)
@@ -413,6 +414,31 @@ Additional places are added to `maps/4k/plan.json` (`name`, `lon`, `lat`, `span`
   - the city description window (**“Cancel”** („Atšaukti“) reverts the changes);
   - the translation and map name lists.
 - **The name of a city or other label can be edited directly on the map:** double-click the name and type. It is saved automatically; Enter – finish, Esc – cancel. When another language is selected, the translation for that language is saved.
+
+## Website (move to your own site)
+
+The editor is a static site, so it can be uploaded to any web hosting: cPanel or FTP, Netlify, Cloudflare Pages, GitHub Pages, or your own nginx. No server code or database is needed. Full instructions: [WEB.md](WEB.md).
+
+- **Website package:**
+  - in the editor, “Server (Linux)” → **“⬇ For website (ZIP)”**, which includes your current map;
+  - on GitHub, *Actions → dist → Artifacts* → `caldrith-web-<version>.zip`;
+  - locally, `python3 tools/make_dist.py --web`.
+
+  The package has `index.html` at the root, plus `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf` and `embed-example.html`.
+- **Upload:** put the whole content into `public_html/` or into a subfolder (all paths are relative).
+- **URL parameters:**
+  - `?lang=en` (`lt`, `en`, `pl`, `ja`, `de`, `fr`) – language;
+  - `?view=world` (`flat`, `world`, `globe`) – view;
+  - `?embed=1` – view-only mode: no sidebar and no editing tools, but views, language, PNG, town plans and surroundings still work.
+- **Embed in another page:**
+
+```html
+<iframe src="https://your-domain.com/map/index.html?embed=1&lang=en" style="width:100%;height:80vh;border:0" title="Caldrith map" loading="lazy" allowfullscreen></iframe>
+```
+
+![The map embedded in another page](docs/screenshots/131_embed.webp)
+
+Each visitor's edits stay in their own browser; everyone starts from the map built into `index.html`.
 
 ## Linux server (ZIP)
 

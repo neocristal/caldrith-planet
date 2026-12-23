@@ -2,17 +2,25 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.17.0] – 2026-12-23
 
 ### Pridėta
-- **README.en.md** – visas README angliškai (vartojami tie patys anglų sąsajos pavadinimai kaip `i18n/en.json`; visos turinio nuorodos patikrintos). README.md ir README.en.md susieti nuorodomis viršuje.
+- **Paruošta perkelti į svetainę**:
+  - **„⬇ Svetainei (ZIP)“** redaktoriuje, `tools/make_dist.py --web` ir GitHub Actions „dist“ (`caldrith-web-<versija>.zip`). Pakete `index.html` šaknyje, `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf`, `embed-example.html`, `WEB.md`.
+  - **Nuorodos parametrai:** `?lang=` (kalba), `?view=flat|world|globe` (vaizdas), `?embed=1` (tik peržiūra – įdėti į kitą puslapį rėmeliu, be šoninės juostos ir redagavimo įrankių).
+  - Visi keliai santykiniai: veikia ir domeno šaknyje, ir poaplankyje.
+- **WEB.md** – perkėlimas į svetainę (cPanel / FTP, Netlify, Cloudflare Pages, GitHub Pages, nginx), įdėjimas į kitą puslapį (lietuviškai ir angliškai).
+- **README.en.md** – visas README angliškai; README.md ir README.en.md susieti nuorodomis viršuje.
+- 3 nauji naršyklės patikrinimai (iš viso 72); ekrano vaizdas 131.
 
 ### Pakeista
-- README: sąsajos tekstų skaičius pataisytas į 643 (pridėjus apylinkių vertimus).
-- Anglų sąsajoje ikonų grupė „Aplinka“ dabar „Environment“ (anksčiau „Surroundings“ – sutapo su mygtuku „Apylinkės“).
+- README:
+  - nauji skyriai „Svetainė“ (ir angliškai);
+  - sąsajos tekstų skaičius (647).
+- Anglų sąsajoje ikonų grupė „Aplinka“ dabar „Environment“ (anksčiau sutapo su „Apylinkės“ – „Surroundings“).
 
 ### Patikrinta
-- 1.16.0 `main` šakoje: „Testai“ (69 naršyklės ir 9 Python patikrinimai) ir „dist“ (ZIP paketai) sėkmingi.
+- Svetainės paketas išpakuotas į poaplankį ir atiduotas paprastu statiniu serveriu: ikonos, parametrai ir įdėjimas rėmeliu veikia be klaidų.
 - „Paskelbti (GitHub Pages)“ vis dar nepavyksta, nes Pages saugykloje neįjungtas (*Settings → Pages → Source: GitHub Actions*).
 
 ## [1.16.0] – 2026-12-23
