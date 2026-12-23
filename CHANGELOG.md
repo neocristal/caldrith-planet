@@ -2,6 +2,14 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README: aprašyta, kad redaktorius adresu `neocristal.github.io/caldrith-planet` veikia tik įjungus GitHub Pages (*Settings → Pages → Source: GitHub Actions*), ir kaip tai padaryti. Kol Pages neįjungtas, darbo eiga „Paskelbti (GitHub Pages)“ baigiasi klaida „Get Pages site failed … Not Found“; tai ne kodo klaida.
+
+### Patikrinta
+- 1.15.0 `main` šakoje: „Testai“ ir „dist“ (ZIP paketai) sėkmingi.
+
 ## [1.15.0] – 2026-12-19
 
 ### Pridėta
