@@ -424,8 +424,10 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
       let pair = null; const cs = S.feats.filter(f => isCity(f)).map(f => f.p[0]);
       for (let i = 0; i < cs.length && !pair; i++) for (let j = i + 1; j < cs.length; j++) { const a = cs[i], c = cs[j], d = Math.hypot(c[0] - a[0], c[1] - a[1]); if (d > 3000) continue;
         if (!wetIn([a, c])) continue; const R = routeRoad(a, c, G); if (R && R.len < d * 3) { pair = { d, R }; break; } }
-      const t0 = performance.now(); await rebuildAll(); const tRe = performance.now() - t0, G2 = routeGrid(true);
-      const roads = S.feats.filter(f => f.l === 'roads' && f.t === 'line' && f.g === 'auto'); let wet = 0; for (const f of roads) wet += wetIn(f.p);
+      let tRe = 0, wet = 0, roads = [];
+      for (let rep = 0; rep < 3; rep++) { const t0 = performance.now(); await rebuildAll(); tRe = performance.now() - t0; routeGrid(true);
+        roads = S.feats.filter(f => f.l === 'roads' && f.t === 'line' && f.g === 'auto'); for (const f of roads) wet += wetIn(f.p); }
+      const G2 = routeGrid(true);
       return { pair: pair && [Math.round(pair.d), Math.round(pair.R.len), wetIn(pair.R.p)], roads: roads.length, wet, tRe: Math.round(tRe), out: routeRoad([-500, -500], [100, 100], G2) };
     });
     ok('Kelių paieška (A*) apeina vandenį', r.pair && r.pair[1] > r.pair[0] && r.pair[2] === 0, JSON.stringify(r.pair));

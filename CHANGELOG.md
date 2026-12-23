@@ -8,10 +8,11 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 - **Keliai aplenkia kliūtis** – A* paieška pagal dangos kainą:
   - visą pasaulį dengiantis kainų tinklelis (~25 km langeliai, sukuriamas per ~0,1 s): sausuma, ežerai ir jūra, upės, esami keliai, aukštis pagal reljefo modelį ir skeno kalnynai;
   - kelias eina aplink ežerus ir jūrą, vengia kalnų, renkasi perėjas (baudžiama už pakilimą), per upę – su tiltu, o prie esamų kelių prisijungia, užuot ėjęs greta;
-  - kelias supaprastinamas ir išlyginamas, galai lieka gyvenvietėse.
+  - kelias supaprastinamas ir išlyginamas, galai lieka gyvenvietėse; jei išlyginimas nukirstų kampą per įlanką, kelias lyginamas mažiau;
+  - kelias netiesiamas, jei gyvenvietė už žemėlapio ribų arba toli nuo sausumos.
 - **„Keliai aplenkia kliūtis (pagal reljefą)“** skiltyje „Ženklai“ (įjungta pagal nutylėjimą): nubrėžtas kelias ar takas veda pagal reljefą tarp jūsų taškų.
-- Generuojant kaimus su keliais ir „Perkurti viską“ keliai tiesiami ta pačia paieška; per upes automatiškai dedami tiltai. Keliai į vietas už žemėlapio ribų netiesiami.
-- 4 nauji naršyklės patikrinimai (iš viso 81): kelias apeina vandenį, perkūrus viską keliai nekerta jūros ir ežerų, nubrėžtas kelias veda pagal reljefą. Ekrano vaizdas 133.
+- Generuojant kaimus su keliais ir „Perkurti viską“ keliai tiesiami ta pačia paieška; per upes automatiškai dedami tiltai.
+- 4 nauji naršyklės patikrinimai (iš viso 81): kelias apeina vandenį, perkūrus viską (3 kartus) keliai nekerta jūros ir ežerų, nubrėžtas kelias veda pagal reljefą. Ekrano vaizdas 133.
 
 ### Pakeista
 - Sugeneruoti keliai nebėra beveik tiesios vingiuotos linijos per kalnus – jie seka reljefą.

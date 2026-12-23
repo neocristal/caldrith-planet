@@ -2494,6 +2494,7 @@ function routeRoad(a, b, G) {                // a, b – žemėlapio taškai; gr
   const snapLand = q => { const [i0, j0] = cell(q); for (let r = 0; r <= 4; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const i = i0 + di, j = j0 + dj; if (i >= 0 && j >= 0 && i < gw && j < gh && land[j * gw + i]) return [i, j]; } return null; };
   const out = q => q[0] < 0 || q[1] < 0 || q[0] >= gw * C || q[1] >= gh * C; if (out(a) || out(b)) return null;   // už žemėlapio ribų
   const A = snapLand(a), B = snapLand(b); if (!A || !B) return null;
+  if (Math.hypot((A[0] + 0.5) * C - a[0], (A[1] + 0.5) * C - a[1]) > C * 2.2 || Math.hypot((B[0] + 0.5) * C - b[0], (B[1] + 0.5) * C - b[1]) > C * 2.2) return null;   // galas per toli nuo sausumos
   const dc = Math.hypot(B[0] - A[0], B[1] - A[1]), pad = Math.max(30, Math.round(dc * 0.6));
   const x0 = Math.max(0, Math.min(A[0], B[0]) - pad), y0 = Math.max(0, Math.min(A[1], B[1]) - pad), x1 = Math.min(gw - 1, Math.max(A[0], B[0]) + pad), y1 = Math.min(gh - 1, Math.max(A[1], B[1]) + pad);
   const ww = x1 - x0 + 1, wh = y1 - y0 + 1, M = ww * wh;
@@ -2526,9 +2527,13 @@ function routeRoad(a, b, G) {                // a, b – žemėlapio taškai; gr
   const rdp = (Q, tol) => { if (Q.length < 3) return Q; let mi = 0, md = 0; const a0 = Q[0], b0 = Q[Q.length - 1];
     for (let i = 1; i < Q.length - 1; i++) { const d = segDist(Q[i][0], Q[i][1], a0, b0)[0]; if (d > md) { md = d; mi = i; } }
     return md > tol ? rdp(Q.slice(0, mi + 1), tol).slice(0, -1).concat(rdp(Q.slice(mi), tol)) : [a0, b0]; };
+  const raw = P, dry = Q => { for (let i = 1; i < Q.length; i++) { const p0 = Q[i - 1], q0 = Q[i], n = Math.ceil(Math.hypot(q0[0] - p0[0], q0[1] - p0[1]) / (C * 0.34));
+      for (let s = 1; s < n; s++) { const x = Math.floor((p0[0] + (q0[0] - p0[0]) * s / n) / C), y = Math.floor((p0[1] + (q0[1] - p0[1]) * s / n) / C); if (x < 0 || y < 0 || x >= gw || y >= gh || !land[y * gw + x]) return false; } } return true; };
   P = rdp(P, C * 0.75);
   for (let r = 0; r < 2; r++) { const O = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1]; if (i) O.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25]); if (i < P.length - 2) O.push([p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } O.push(P[P.length - 1]); P = O; }
   P = P.map(q => [Math.round(q[0]), Math.round(q[1])]);
+  if (!dry(P)) {                              // išlyginimas nukirto kampą per įlanką – mažiau lyginti, o jei nepadeda – langelių keliu
+    let Q = rdp(raw, C * 0.3).map(q => [Math.round(q[0]), Math.round(q[1])]); if (!dry(Q)) Q = raw.map(q => [Math.round(q[0]), Math.round(q[1])]); P = Q; }
   let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
   return { p: P, bridges, len };
 }
