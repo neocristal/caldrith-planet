@@ -671,5 +671,8 @@
  "Neteisingas raktas.": "Wrong key.",
  "Serveris paleistas be rakto – įrašyti negalima.": "The server runs without a key – saving is disabled.",
  "Nepavyko išsaugoti serveryje.": "Could not save on the server.",
- "prieš įkeliant iš serverio": "before loading from server"
+ "prieš įkeliant iš serverio": "before loading from server",
+ "Keliai aplenkia kliūtis (pagal reljefą)": "Roads avoid obstacles (follow terrain)",
+ "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "A drawn road or trail runs between your points along the cheapest route: around lakes and sea, avoiding mountains, through passes, with bridges over rivers",
+ "pagal reljefą": "following the terrain"
 }

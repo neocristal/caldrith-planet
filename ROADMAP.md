@@ -22,7 +22,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [x] **Aukščio modelis** – fizinis reljefo sluoksnis (1.3.0).
 - [x] **Upės pagal aukščio modelį** (1.11.0) ir skeno upės (1.12.0). Lieka: tikslesnis reljefas priartinus.
 - [x] **Tapyta kartografija** su detalumo lygiais (1.12.0). Lieka: greitesnis piešimas silpnuose įrenginiuose, daugiau ženklų variantų.
-- [ ] **Keliai aplenkia kliūtis** – kelio paieška (A*) pagal dangos kainą: aplink ežerus ir kalnus, per perėjas, tiltai upėse.
+- [x] **Keliai aplenkia kliūtis** (1.19.0) – A* paieška pagal dangos kainą: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, tiltai upėse; ir nubrėžtiems, ir sugeneruotiems keliams. *Dar liko:* apylinkių žemėlapio nauji keliai vis dar tiesiami beveik tiesiai.
 - [ ] **Valstybių sienos pagal kranto liniją automatiškai** – vienu mygtuku apvesti visą salą ar žemyną; bendros sienos redagavimas vienu kartu abiem valstybėms.
 - [ ] **Karo zonų laiko juosta** – datos, būklių istorija (užimta → mūšiai → atgauta), peržiūra pagal datą.
 - [ ] **Regioniniai metų laikai** – žiema tik šiaurėje, ruduo tik tam tikrame regione.

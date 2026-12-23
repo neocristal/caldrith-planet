@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.18.0**:
+Dabartinė versija – **1.19.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -12,7 +12,8 @@ Dabartinė versija – **1.18.0**:
 - **ZIP paketas Linux serveriui** (prievadas 31101, systemd, Docker);
 - **apylinkių žemėlapis** aplink bet kurią gyvenvietę ar pilį;
 - **paruošta perkelti į svetainę** (statinis paketas, peržiūros režimas įdėti į kitą puslapį);
-- **bendras žemėlapis serveryje** – visi mato ir redaguoja tą patį (su raktu, versijomis ir automatine sinchronizacija).
+- **bendras žemėlapis serveryje** – visi mato ir redaguoja tą patį (su raktu, versijomis ir automatine sinchronizacija);
+- **keliai aplenkia kliūtis** – ežerus, jūrą ir kalnus, eina per perėjas, per upes – tiltai.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -51,7 +52,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (132) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (133) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -176,6 +177,16 @@ Pakeitus metų laiką, miestų ikonos persijungia į rudens arba žiemos variant
 - **Masyvai** (miškas, kalnai, kalvos, pelkė, dykuma…) – tempiant ženklai išsibarsto atsitiktinai: kur tankiau, kur rečiau, pakraščiuose retėja. Plotis ir tankis keičiami slankikliais.
 - **Upė** – tempiama nuo ištakų iki žiočių, vaga išsivingiuoja pati. Nuo šalia esančių kalnų, ugnikalnių, šaltinių, kalvų, miškų, pelkių ir ežerų atsiranda iki 6 intakų, įtekančių pasroviui.
 - **Kelias / takas** – galai prilimpa prie gyvenviečių ir kitų objektų bei prie jau nutiestų kelių (susidaro sankryža). Kertant upę kelias gauna tiltą, takas – brastą.
+- **Keliai aplenkia kliūtis (pagal reljefą)** – įjungta pagal nutylėjimą, žymimasis langelis skiltyje „Ženklai“. Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu (A* paieška pagal dangos kainą):
+  - aplink ežerus ir jūrą;
+  - vengia kalnų: aukštumų pagal reljefo modelį ir skeno kalnynų;
+  - pro perėjas, kur pakilimas mažiausias;
+  - per upę – su tiltu;
+  - prisijungia prie jau esančių kelių, o ne eina greta.
+  
+  Nubrėžkite apytikslį maršrutą – kelias pats suras, kaip praeiti. Ta pati paieška naudojama ir generuojant kaimus su keliais bei „Perkurti viską“.
+
+![Kelias aplenkia kalnus](docs/screenshots/133_roads_astar.webp)
 - **Jūrų maršrutas** prilimpa prie uostų ir švyturių; **siena (riba)**, **jūros srovė** ir **vėjas** (su krypties rodyklėmis), **požeminė upė**.
 - Upės ir keliai nuvalo savo vagą: ant jos užlipę dekoratyviniai ženklai nuimami.
 
@@ -247,7 +258,7 @@ Mygtukas **„↻ Perkurti visą florą“** viską ištrina ir sudėlioja iš n
 | dykumų | dykumos, plokščiakalniai, oazės, griuvėsiai |
 | pusiaujas | atogrąžų miškai, pelkės, savanos |
 
-Slankiklis „Klimatas“ (−20 %…+20 %) pastumia juostas į šaltesnę arba šiltesnę pusę. Pasirinktinai sugeneruojami kaimai ir miesteliai su keliais tarp jų (taip pat ir iki jūsų miestų) bei jūros ženklai. Išdėstoma pagal tikrąjį plotą planetoje, todėl tolimoji pusė neperkraunama. Viskas dedama į atskirą sluoksnį ir pašalinama vienu mygtuku.
+Slankiklis „Klimatas“ (−20 %…+20 %) pastumia juostas į šaltesnę arba šiltesnę pusę. Pasirinktinai sugeneruojami kaimai ir miesteliai su keliais tarp jų (taip pat ir iki jūsų miestų; keliai aplenkia vandenį ir kalnus, per upes – tiltai) bei jūros ženklai. Išdėstoma pagal tikrąjį plotą planetoje, todėl tolimoji pusė neperkraunama. Viskas dedama į atskirą sluoksnį ir pašalinama vienu mygtuku.
 
 ## Valstybės ir karo zonos
 
@@ -511,7 +522,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (673), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (676), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -622,7 +633,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 77 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje):
+Redaktorius naršyklėje (Playwright; 81 patikrinimas: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis):
 
 ```bash
 python3 tools/serve.py

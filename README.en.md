@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.18.0**:
+Current version – **1.19.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -12,7 +12,8 @@ Current version – **1.18.0**:
 - **ZIP package for a Linux server** (port 31101, systemd, Docker);
 - **surroundings map** around any settlement or castle;
 - **ready to move to a website** (static package, view-only mode for embedding in another page);
-- **shared map on the server** – everyone sees and edits the same map (with a key, versions and automatic sync).
+- **shared map on the server** – everyone sees and edits the same map (with a key, versions and automatic sync);
+- **roads avoid obstacles** – lakes, sea and mountains, going through passes, with bridges over rivers.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -49,7 +50,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (132) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (133) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -174,6 +175,16 @@ Symbols are **not labeled automatically** – the legend shows what they mean. A
 - **Masses** (forest, mountains, hills, swamp, desert…) – dragging scatters symbols randomly: denser in some places, sparser in others, thinning out at the edges. Width and density are set with sliders.
 - **River** – drag from source to mouth; the channel meanders by itself. Up to 6 tributaries appear from nearby mountains, volcanoes, springs, hills, forests, swamps and lakes, flowing in downstream.
 - **Road / trail** – the ends snap to settlements and other objects and to existing roads (forming a junction). Where it crosses a river, a road gets a bridge and a trail a ford.
+- **Roads avoid obstacles (follow terrain)** – on by default, a checkbox in the “Symbols” section. A drawn road or trail runs between your points along the cheapest route (A* search by terrain cost):
+  - around lakes and sea;
+  - avoiding mountains: high ground from the relief model and the scan's mountain ranges;
+  - through passes, where the climb is smallest;
+  - over rivers – with a bridge;
+  - joining existing roads instead of running next to them.
+
+  Draw a rough route and the road finds its own way. The same search is used when generating villages with roads and by “Regenerate everything”.
+
+![A road going around the mountains](docs/screenshots/133_roads_astar.webp)
 - **Sea route** snaps to ports and lighthouses; also **border (boundary)**, **sea current** and **wind** (with direction arrows), **underground river**.
 - Rivers and roads clear their path: decorative symbols lying on it are removed.
 
@@ -245,7 +256,7 @@ The **“↻ Regenerate all flora”** („↻ Perkurti visą florą“) button 
 | desert | deserts, plateaus, oases, ruins |
 | equatorial | rainforests, swamps, savannas |
 
-The **“Climate”** („Klimatas“) slider (−20 %…+20 %) shifts the zones toward colder or warmer. Optionally, villages and towns are generated with roads between them (also to your own cities), as well as sea symbols. Placement follows the true area on the planet, so the far side is not overcrowded. Everything goes into a separate layer and can be removed with one button.
+The **“Climate”** („Klimatas“) slider (−20 %…+20 %) shifts the zones toward colder or warmer. Optionally, villages and towns are generated with roads between them (also to your own cities; the roads go around water and mountains, with bridges over rivers), as well as sea symbols. Placement follows the true area on the planet, so the far side is not overcrowded. Everything goes into a separate layer and can be removed with one button.
 
 ## States and war zones
 
@@ -509,7 +520,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (673), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (676), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -620,7 +631,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 77 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server):
+Editor in the browser (Playwright; 81 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles):
 
 ```bash
 python3 tools/serve.py

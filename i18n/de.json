@@ -671,5 +671,8 @@
  "Neteisingas raktas.": "Falscher Schlüssel.",
  "Serveris paleistas be rakto – įrašyti negalima.": "Der Server läuft ohne Schlüssel – Speichern ist deaktiviert.",
  "Nepavyko išsaugoti serveryje.": "Speichern auf dem Server fehlgeschlagen.",
- "prieš įkeliant iš serverio": "vor dem Laden vom Server"
+ "prieš įkeliant iš serverio": "vor dem Laden vom Server",
+ "Keliai aplenkia kliūtis (pagal reljefą)": "Wege umgehen Hindernisse (nach Gelände)",
+ "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "Ein gezeichneter Weg oder Pfad verläuft zwischen Ihren Punkten auf der günstigsten Route: um Seen und Meer herum, Berge meidend, über Pässe, mit Brücken über Flüsse",
+ "pagal reljefą": "nach Gelände"
 }
