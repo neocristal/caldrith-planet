@@ -1052,12 +1052,49 @@ function envGen(f) {
   const gen = []; const ok = (a, b) => { for (let t = 0.1; t < 1; t += 0.1) if (!land(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) return false; return true; };
   const wig = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(4, Math.round(L / 40)), P = []; for (let k = 0; k <= n; k++) { const t = k / n, o = Math.sin(Math.PI * t) * (nz(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), 160, 3.1, 2) - 0.5) * L * 0.18; P.push([a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * o, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * o]); } return P; };
   const tgt = towns.slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)).slice(0, 4);
-  for (const t of tgt) if (ok([cx, cy], [t.x, t.y])) gen.push({ p: wig([cx, cy], [t.x, t.y]) });
+  // A* kelių paieška vietos tinklelyje: aplink ežerus ir jūrą, vengiant kalnų, per perėjas; upės kertamos (tiltai sudedami vėliau)
+  const EC = 10, EM = 420, egw = Math.ceil((W0 + 2 * EM) / EC), egh = Math.ceil((H0 + 2 * EM) / EC), ecost = new Float32Array(egw * egh), eel = new Float32Array(egw * egh);
+  { const rc = document.createElement('canvas'); rc.width = egw; rc.height = egh; const rx = rc.getContext('2d'); rx.setTransform(1 / EC, 0, 0, 1 / EC, EM / EC, EM / EC);
+    rx.lineCap = 'round'; rx.lineJoin = 'round';
+    const strokeAll = (L, w, col) => { rx.strokeStyle = col; rx.lineWidth = w; for (const P of L) { rx.beginPath(); P.forEach((q, n) => n ? rx.lineTo(q[0], q[1]) : rx.moveTo(q[0], q[1])); rx.stroke(); } };
+    strokeAll(rivers.map(o => o.p), 14, '#f00'); strokeAll(roads.map(o => o.p), 12, '#0f0');
+    const rd = rx.getImageData(0, 0, egw, egh).data;
+    for (let j = 0; j < egh; j++) for (let i = 0; i < egw; i++) { const k = j * egw + i, x = (i + 0.5) * EC - EM, y = (j + 0.5) * EC - EM;
+      if (!land(x, y)) { ecost[k] = Infinity; continue; }
+      const m = toM(x, y), ll = lonlat(m[0], m[1]), e = pAt(PNT.el, ll[0], ll[1]), mv = inScan(m[0], m[1]) ? mtnAt(m[0], m[1]) : 0, ridge = ridged(x / 130 + 7, y / 130, 0.3, 3, sd + 9);
+      const mt = (mv > 0 ? 0.55 : sst(1300, 2400, e)) * ridge; eel[k] = e + mt * 1500;
+      let c = 1 + mt * 14 + (mt > 0.42 ? 10 : 0); if (rd[k * 4] > 100) c += 5; if (rd[k * 4 + 1] > 100) c = Math.max(0.35, c * 0.35); ecost[k] = c; } }
+  const envRoute = (a, b) => {
+    const cell = q => [Math.floor((q[0] + EM) / EC), Math.floor((q[1] + EM) / EC)], inG = (i, j) => i >= 0 && j >= 0 && i < egw && j < egh;
+    const near = q => { const [i0, j0] = cell(q); for (let r = 0; r <= 3; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const i = i0 + di, j = j0 + dj; if (inG(i, j) && ecost[j * egw + i] < Infinity) return [i, j]; } return null; };
+    const A = near(a), B = near(b); if (!A || !B) return null;
+    const N = egw * egh, g = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N), hp = [], hk = [];
+    const push = (f0, k) => { hp.push(f0); hk.push(k); let n = hp.length - 1; while (n) { const q = (n - 1) >> 1; if (hp[q] <= hp[n]) break; [hp[q], hp[n]] = [hp[n], hp[q]]; [hk[q], hk[n]] = [hk[n], hk[q]]; n = q; } };
+    const pop = () => { const k = hk[0], lf = hp.pop(), lk = hk.pop(); if (hp.length) { hp[0] = lf; hk[0] = lk; let n = 0; for (;;) { const l = 2 * n + 1, r = l + 1; let m = n; if (l < hp.length && hp[l] < hp[m]) m = l; if (r < hp.length && hp[r] < hp[m]) m = r; if (m === n) break; [hp[m], hp[n]] = [hp[n], hp[m]]; [hk[m], hk[n]] = [hk[n], hk[m]]; n = m; } } return k; };
+    const hz = (i, j) => { const dx = Math.abs(i - B[0]), dy = Math.abs(j - B[1]); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * 0.35; };
+    const s0 = A[1] * egw + A[0], t0 = B[1] * egw + B[0]; g[s0] = 0; push(hz(A[0], A[1]), s0); let it = 0;
+    while (hp.length && it++ < 250000) { const k = pop(); if (shut[k]) continue; shut[k] = 1; if (k === t0) break; const i = k % egw, j = k / egw | 0;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (!inG(ni, nj)) continue; const nk = nj * egw + ni; if (shut[nk] || ecost[nk] === Infinity) continue;
+        if (di && dj && (ecost[j * egw + ni] === Infinity || ecost[nj * egw + i] === Infinity)) continue; const d = di && dj ? 1.4142 : 1;
+        const ng = g[k] + d * (ecost[k] + ecost[nk]) / 2 + Math.abs(eel[nk] - eel[k]) / 250; if (ng < g[nk]) { g[nk] = ng; from[nk] = k; push(ng + hz(ni, nj), nk); } } }
+    if (!shut[t0]) return null;
+    let P = []; for (let k = t0; k !== -1; k = from[k]) P.push([(k % egw + 0.5) * EC - EM, ((k / egw | 0) + 0.5) * EC - EM]); P.reverse(); P[0] = [a[0], a[1]]; P[P.length - 1] = [b[0], b[1]];
+    const raw = P, dry = Q => { for (let n = 1; n < Q.length; n++) { const p0 = Q[n - 1], q0 = Q[n], m = Math.ceil(Math.hypot(q0[0] - p0[0], q0[1] - p0[1]) / 4); for (let s1 = 1; s1 < m; s1++) if (!land(p0[0] + (q0[0] - p0[0]) * s1 / m, p0[1] + (q0[1] - p0[1]) * s1 / m)) return false; } return true; };
+    const rdp = (Q, tol) => { if (Q.length < 3) return Q; let mi = 0, md = 0; for (let n = 1; n < Q.length - 1; n++) { const d = segDist(Q[n][0], Q[n][1], Q[0], Q[Q.length - 1])[0]; if (d > md) { md = d; mi = n; } } return md > tol ? rdp(Q.slice(0, mi + 1), tol).slice(0, -1).concat(rdp(Q.slice(mi), tol)) : [Q[0], Q[Q.length - 1]]; };
+    P = rdp(P, EC * 0.8); for (let r = 0; r < 3; r++) { const O = [P[0]]; for (let n = 0; n < P.length - 1; n++) { const p = P[n], q = P[n + 1]; if (n) O.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25]); if (n < P.length - 2) O.push([p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } O.push(P[P.length - 1]); P = O; }
+    if (!dry(P)) P = rdp(raw, EC * 0.3);
+    let len = 0; for (let n = 1; n < P.length; n++) len += Math.hypot(P[n][0] - P[n - 1][0], P[n][1] - P[n - 1][1]);
+    // naujas kelias – kitiems pigesnis, kad jungtųsi
+    for (const q of P) { const [i, j] = cell(q); if (inG(i, j) && ecost[j * egw + i] < Infinity) ecost[j * egw + i] = Math.max(0.35, ecost[j * egw + i] * 0.35); }
+    return { p: P, len };
+  };
+  for (const t of tgt) { const R = envRoute([cx, cy], [t.x, t.y]); if (R && R.len < Math.hypot(t.x - cx, t.y - cy) * 2.3) gen.push({ p: R.p }); }
   const nDir = { capital: 4, city: 4, port: 3, town: 3, fortress: 2, village: 2 }[type] || 2;
-  for (let k = 0, tries = 0; gen.length < tgt.length + nDir && tries < 24; tries++) { const a = R0() * 6.283, b = [cx + Math.cos(a) * 900, cy + Math.sin(a) * 650];
-    if (gen.some(g => { const e = g.p[g.p.length - 1]; return Math.abs(Math.atan2(e[1] - cy, e[0] - cx) - a) % 6.283 < 0.6; })) continue;
-    let e = b; for (let t = 1; t > 0.15; t -= 0.05) { const q = [cx + (b[0] - cx) * t, cy + (b[1] - cy) * t]; if (ok([cx, cy], q)) { e = q; break; } e = null; }
-    if (e && Math.hypot(e[0] - cx, e[1] - cy) > 200) gen.push({ p: wig([cx, cy], e) }); }
+  for (let tries = 0; gen.length < tgt.length + nDir && tries < 24; tries++) { const a = R0() * 6.283;
+    if (gen.some(g0 => { const e = g0.p[g0.p.length - 1]; return Math.abs(Math.atan2(e[1] - cy, e[0] - cx) - a) % 6.283 < 0.6; })) continue;
+    // tikslas – sausumos taškas prie lapo krašto ta kryptimi
+    let e = null; for (let t = 1.15; t > 0.3; t -= 0.05) { const q = [cx + Math.cos(a) * 760 * t, cy + Math.sin(a) * 520 * t]; if (land(q[0], q[1])) { e = q; break; } }
+    if (!e || Math.hypot(e[0] - cx, e[1] - cy) < 220) continue; const R = envRoute([cx, cy], e); if (R && R.len < Math.hypot(e[0] - cx, e[1] - cy) * 2.3) gen.push({ p: R.p }); }
   for (const rd of roads.concat(gen)) markLine(rd.p, 9); for (const rv of rivers) markLine(rv.p, 12);
   // gyvenvietė centre ir laukai aplink
   const big = { capital: 70, city: 60, port: 55, town: 48, fortress: 50, village: 34 }[type] || 40; mark(cx, cy, big * 0.75);
@@ -1093,7 +1130,7 @@ function envGen(f) {
     if (k) { glyphs.push([x, y, s, k]); if (s > 40) mark(x, y - s * 0.3, s * 0.3); }
   }
   glyphs.sort((a, b) => a[1] - b[1]);
-  return { W: W0, H: H0, cx, cy, R, kpp, type, lands, lakes, rivers, roads, gen, fields, hamlets, towns, extra, bridges, glyphs, big };
+  return { W: W0, H: H0, cx, cy, R, kpp, type, lands, lakes, rivers, roads, gen, fields, hamlets, towns, extra, bridges, glyphs, big, land };
 }
 function drawEnv() {
   const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = window.devicePixelRatio || 1, D = envData; if (!D || !box.width) return;

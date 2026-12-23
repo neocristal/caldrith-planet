@@ -370,6 +370,13 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
       document.getElementById('cvMode').click(); const m1 = CVMODE; document.getElementById('cvMode').click(); const m2 = CVMODE;
       document.getElementById('cvBack').click(); return [out, s1 > s0, m1, m2]; });
     ok('Apylinkių žemėlapis miestui, kaimui ir piliai', r[0].every(o => o[1] && o[2] && o[3] === 'env' && o[4] > 0) && r[0][1][5] < r[0][0][5], JSON.stringify(r[0]));
+    const er = await p.evaluate(() => { const out = []; let wet = 0, bent = 0, n = 0;
+      for (const f of S.feats.filter(f => isCity(f)).slice(0, 14)) { const D = envGen(f); for (const g0 of D.gen) { n++; let L = 0;
+        for (let k = 1; k < g0.p.length; k++) { const a = g0.p[k - 1], c = g0.p[k], m = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 5); L += Math.hypot(c[0] - a[0], c[1] - a[1]);
+          for (let t = 1; t < m; t++) { const x = a[0] + (c[0] - a[0]) * t / m, y = a[1] + (c[1] - a[1]) * t / m; if (x > 0 && y > 0 && x < D.W && y < D.H && !D.land(x, y)) wet++; } }
+        const a = g0.p[0], c = g0.p[g0.p.length - 1]; if (L > Math.hypot(c[0] - a[0], c[1] - a[1]) * 1.06) bent++; } }
+      return { n, wet, bent }; });
+    ok('Apylinkių keliai (A*): nekerta vandens, aplenkia kliūtis', er.n > 20 && er.wet === 0 && er.bent > 0, JSON.stringify(er));
     ok('Apylinkės: kitas variantas ir perjungimas į miesto planą', r[1] && r[2] === 'city' && r[3] === 'env', JSON.stringify(r.slice(1)));
     ok('Apylinkės be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
