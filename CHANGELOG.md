@@ -2,6 +2,19 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.21.0] – 2026-12-23
+
+### Pridėta
+- **PDF spausdinimui:**
+  - mygtukas „PDF“ ir popieriaus dydis (A4 / A3) viršutinėje juostoje; miesto plano ir apylinkių lange – savas „PDF“;
+  - vaizdas iš naujo nupiešiamas spaudos raiška (ilgoji kraštinė ~3300 px A4, ~4700 px A3, ~280 dpi) ir įdedamas į lapą su 10 mm paraštėmis; lapo padėtis – pagal vaizdo formą, proporcijos nekeičiamos;
+  - miesto plano ir apylinkių PDF – tik lapas, be fono aplink;
+  - PDF rašomas pačioje naršyklėje (JPEG lape, pavadinimas – PDF savybėse), be papildomų bibliotekų.
+- 3 nauji naršyklės patikrinimai (iš viso 85): PDF struktūra (objektų poslinkiai, xref), raiška, lapo dydis ir proporcijos. Ekrano vaizdas 135.
+
+### Pakeista
+- README, README.en.md, ROADMAP (PDF eksportas pažymėtas atliktu).
+
 ## [1.20.0] – 2026-12-23
 
 ### Pakeista

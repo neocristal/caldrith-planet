@@ -674,5 +674,10 @@
  "prieš įkeliant iš serverio": "avant le chargement depuis le serveur",
  "Keliai aplenkia kliūtis (pagal reljefą)": "Les routes contournent les obstacles (selon le relief)",
  "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "Une route ou un sentier tracé relie vos points par le chemin le moins coûteux : autour des lacs et de la mer, en évitant les montagnes, par les cols, avec des ponts sur les rivières",
- "pagal reljefą": "selon le relief"
+ "pagal reljefą": "selon le relief",
+ "PDF spausdinimui: dabartinis vaizdas spaudos raiška, su legenda ir mastelio juosta": "PDF pour l’impression : la vue actuelle en résolution d’impression, avec légende et échelle",
+ "Popieriaus dydis PDF": "Format de papier PDF",
+ "PDF spausdinimui": "PDF pour l’impression",
+ "Ruošiama…": "Préparation…",
+ "Nepavyko": "Échec"
 }

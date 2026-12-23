@@ -28,7 +28,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [ ] **Regioniniai metų laikai** – žiema tik šiaurėje, ruduo tik tam tikrame regione.
 - [ ] **Užrašų išdėstymas be persidengimų** – automatinis pavadinimų perkėlimas, lenkti pavadinimai palei upes ir kalnų grandines.
 - [x] **SVG eksportas su piešiniais** (1.8.0).
-- [ ] **PDF eksportas** spausdinimui.
+- [x] **PDF eksportas** spausdinimui (1.21.0): A4 / A3, spaudos raiška, žemėlapis, miesto planas ir apylinkės.
 - [ ] **Likusios ikonos**: požemių rinkinys (`pozemiai`), pirmi du aplinkos lapai po tikslesnio karpymo, daugiau atogrąžų miškų variantų.
 
 ## 3. Miestų režimas
