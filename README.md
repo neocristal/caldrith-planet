@@ -540,7 +540,7 @@ tools/
   cities_to_sqlite.py   miestų aprašymai iš projekto JSON -> SQLite duomenų bazė
   render_4k.js          4K WebP pasaulio ir artinimo etapų kadrai (Playwright)
   scan_features.py      skenas -> upės, ežerai, kalnai, sienos, miestai (data/scan_features.json)
-  serve.py              vietinis serveris: redaktorius ir /maps/, prievadas 31101
+  serve.py              serveris: redaktorius, /maps/ ir bendro žemėlapio API (/api/map), prievadas 31101
   make_dist.py          ZIP paketas Linux serveriui (dist/)
 data/
   world_data.json       vektorizuotas pasaulis (krantai, ežerai, linijos)
@@ -551,10 +551,10 @@ data/
   engarde_points.*      pradinių taškų GeoJSON / OSM (originalai)
 deploy/
   install.sh            įdiegimas į /opt/caldrith kaip systemd paslauga
-  caldrith.service      systemd paslauga (prievadas 31101)
+  caldrith.service      systemd paslauga (prievadas 31101; bendras žemėlapis – /var/lib/caldrith)
   web/                  svetainei: .htaccess, _headers, nginx-caldrith.conf, embed-example.html
-Dockerfile              Docker atvaizdas
-SERVER.md               paleidimas Linux serveryje
+Dockerfile              Docker atvaizdas (bendras žemėlapis – tome /data)
+SERVER.md               paleidimas Linux serveryje, bendras žemėlapis
 WEB.md                  perkėlimas į svetainę (FTP, Netlify, Cloudflare, nginx), įdėjimas į kitą puslapį
 i18n/
   <kalba>.json          vertimai (en, pl, ja, de, fr); raktas – lietuviškas tekstas

@@ -10,7 +10,9 @@ Current version – **1.18.0**:
 - **4K WebP** maps;
 - editor and **map labels in 6 languages** (Lithuanian, English, Polish, Japanese, German, French); texts can be rewritten and your own languages added;
 - **ZIP package for a Linux server** (port 31101, systemd, Docker);
-- **surroundings map** around any settlement or castle.
+- **surroundings map** around any settlement or castle;
+- **ready to move to a website** (static package, view-only mode for embedding in another page);
+- **shared map on the server** – everyone sees and edits the same map (with a key, versions and automatic sync).
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -47,7 +49,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (130) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (132) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -507,7 +509,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (643), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (673), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -536,8 +538,8 @@ tools/
   cities_to_sqlite.py   city descriptions from project JSON -> SQLite database
   render_4k.js          4K WebP frames of the world and zoom levels (Playwright)
   scan_features.py      scan -> rivers, lakes, mountains, borders, cities (data/scan_features.json)
-  serve.py              local server: editor and /maps/, port 31101
-  make_dist.py          ZIP package for a Linux server (dist/)
+  serve.py              server: editor, /maps/ and the shared map API (/api/map), port 31101
+  make_dist.py          ZIP packages: Linux server (dist/), --web for a website
 data/
   world_data.json       vectorized world (coastlines, lakes, lines)
   data.json             initial points and zones (Leaflet export)
@@ -547,9 +549,11 @@ data/
   engarde_points.*      initial points as GeoJSON / OSM (originals)
 deploy/
   install.sh            installs into /opt/caldrith as a systemd service
-  caldrith.service      systemd service (port 31101)
-Dockerfile              Docker image
-SERVER.md               running on a Linux server
+  caldrith.service      systemd service (port 31101; shared map in /var/lib/caldrith)
+  web/                  for a website: .htaccess, _headers, nginx-caldrith.conf, embed-example.html
+Dockerfile              Docker image (shared map in the /data volume)
+SERVER.md               running on a Linux server, shared map
+WEB.md                  moving to a website (FTP, Netlify, Cloudflare, nginx), embedding in another page
 i18n/
   <kalba>.json          translations (en, pl, ja, de, fr); key = Lithuanian text
   keys.json             list of all interface texts
@@ -616,7 +620,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 69 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map):
+Editor in the browser (Playwright; 77 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server):
 
 ```bash
 python3 tools/serve.py
