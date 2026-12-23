@@ -118,7 +118,8 @@ html = open("app_template.html", encoding="utf-8").read().replace("/*DATA*/", "/
 # serverio paketo failai (redaktoriaus mygtukas „Serverio paketas (ZIP)“)
 RT = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..")
 srv = {}
-for f in ["tools/serve.py", "deploy/install.sh", "deploy/caldrith.service", "Dockerfile", "SERVER.md", "LICENSE"]:
+for f in ["tools/serve.py", "deploy/install.sh", "deploy/caldrith.service", "Dockerfile", "SERVER.md", "LICENSE", "WEB.md",
+          "deploy/web/.htaccess", "deploy/web/_headers", "deploy/web/nginx-caldrith.conf", "deploy/web/embed-example.html"]:
     q = os.path.join(RT, f)
     if os.path.exists(q): srv[f] = open(q, encoding="utf-8").read()
 html = html.replace("/*SRVFILES*/{}", json.dumps(srv, ensure_ascii=False).replace("</", "<\\/"))

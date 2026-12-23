@@ -1,0 +1,21 @@
+# Caldrith žemėlapis – Apache (dauguma talpinimo paslaugų, cPanel)
+AddType image/webp .webp
+AddType application/json .json
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html application/json text/css application/javascript
+</IfModule>
+
+<IfModule mod_headers.c>
+  # redaktorius – visada naujausias; ikonos ir 4K žemėlapiai – podėlyje savaitę
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(webp|json)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

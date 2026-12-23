@@ -641,5 +641,9 @@
  "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "Type the new name – it is saved automatically. Enter – done, Esc – cancel.",
  "Apylinkės": "Surroundings",
  "apylinkės": "surroundings",
- "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis": "Detailed map of the area around the settlement or castle"
+ "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis": "Detailed map of the area around the settlement or castle",
+ "⬇ Svetainei (ZIP)": "⬇ For website (ZIP)",
+ "Statinė svetainė: index.html šaknyje, .htaccess, _headers – įkelti per FTP, į Netlify ar Cloudflare Pages": "Static website: index.html at the root, .htaccess, _headers – upload via FTP, to Netlify or Cloudflare Pages",
+ "Svetainės paketas paruoštas:": "Website package ready:",
+ "Įkelkite visą turinį į svetainės aplanką (pvz. public_html). Instrukcija – WEB.md.": "Upload the whole content to your website folder (e.g. public_html). Instructions – WEB.md."
 }

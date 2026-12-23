@@ -641,5 +641,9 @@
  "Rašykite naują pavadinimą – išsaugoma automatiškai. Enter – baigti, Esc – atšaukti.": "新しい名前を入力してください（自動保存）。Enter – 完了、Esc – 取消。",
  "Apylinkės": "周辺",
  "apylinkės": "周辺",
- "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis": "集落や城の周辺の詳細地図"
+ "Išsamus vietovės aplink gyvenvietę ar pilį žemėlapis": "集落や城の周辺の詳細地図",
+ "⬇ Svetainei (ZIP)": "⬇ ウェブサイト用（ZIP）",
+ "Statinė svetainė: index.html šaknyje, .htaccess, _headers – įkelti per FTP, į Netlify ar Cloudflare Pages": "静的サイト：ルートに index.html、.htaccess、_headers – FTP、Netlify、Cloudflare Pages にアップロード",
+ "Svetainės paketas paruoštas:": "ウェブサイト用パッケージ完成：",
+ "Įkelkite visą turinį į svetainės aplanką (pvz. public_html). Instrukcija – WEB.md.": "全内容をサイトのフォルダー（例：public_html）にアップロードしてください。説明 – WEB.md。"
 }
