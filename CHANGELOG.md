@@ -2,6 +2,19 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README.en.md suderintas su lietuvišku README:
+  - funkcijų sąrašas papildytas svetainės paketu ir bendru žemėlapiu;
+  - skaičiai atnaujinti: 77 naršyklės patikrinimai, 132 ekrano vaizdai, 673 tekstai;
+  - projekto struktūroje – `WEB.md`, `deploy/web/`, bendro žemėlapio API ir duomenų vietos.
+- README: projekto struktūroje nurodyta, kur saugomas bendras žemėlapis (`/var/lib/caldrith`, Docker tomas `/data`).
+
+### Patikrinta
+- 1.18.0 `main` šakoje: „Testai“ (77 naršyklės ir 10 Python patikrinimų) ir „dist“ (ZIP paketai) sėkmingi.
+- „Paskelbti (GitHub Pages)“ vis dar nepavyksta, nes Pages saugykloje neįjungtas (*Settings → Pages → Source: GitHub Actions*).
+
 ## [1.18.0] – 2026-12-23
 
 ### Pridėta
