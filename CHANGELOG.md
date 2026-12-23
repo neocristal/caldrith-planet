@@ -4,8 +4,12 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 
 ## [Neišleista]
 
+### Pridėta
+- **README.en.md** – visas README angliškai (vartojami tie patys anglų sąsajos pavadinimai kaip `i18n/en.json`; visos turinio nuorodos patikrintos). README.md ir README.en.md susieti nuorodomis viršuje.
+
 ### Pakeista
 - README: sąsajos tekstų skaičius pataisytas į 643 (pridėjus apylinkių vertimus).
+- Anglų sąsajoje ikonų grupė „Aplinka“ dabar „Environment“ (anksčiau „Surroundings“ – sutapo su mygtuku „Apylinkės“).
 
 ### Patikrinta
 - 1.16.0 `main` šakoje: „Testai“ (69 naršyklės ir 9 Python patikrinimai) ir „dist“ (ZIP paketai) sėkmingi.
