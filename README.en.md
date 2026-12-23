@@ -292,7 +292,7 @@ The layer is switched on and off with the eye icon, and its intensity with **“
 
 When you select a city (capital, city, town, village, port, fortress or quarter icon), two pill-shaped buttons appear below it:
 
-- **“Go to city”** („Eiti į miestą“) – generates a city plan from the city icons: a square in the center, streets leading from it, a stone wall with towers and gates (capital, city, port, fortress) or a palisade (town), houses along and between the streets, important buildings (church, town hall, tavern, smithy, arena…), fields and farmsteads outside the wall. If the city stands by a sea or lake on the world map, the water appears on the same side in the plan (with piers and ships); a river comes with bridges and a mill. Nothing overlaps. **“Another variant”** („Kitas variantas“) – a different layout; PNG – an image. The plan is rebuilt from a seed, so it stays the same.
+- **“Go to city”** („Eiti į miestą“) – generates a city plan from the city icons: a square in the center, streets leading from it, a stone wall with towers and gates (capital, city, port, fortress) or a palisade (town), houses along and between the streets, important buildings (church, town hall, tavern, smithy, arena…), fields and farmsteads outside the wall. If the city stands by a sea or lake on the world map, the water appears on the same side in the plan (with piers and ships); a river comes with bridges and a mill. Nothing overlaps. **“Another variant”** („Kitas variantas“) – a different layout; PNG – an image, PDF – for printing (A4 / A3). The plan is rebuilt from a seed, so it stays the same.
 - **“Describe city”** („Aprašyti miestą“) – name, type, population, ruler, state (determined automatically from the states layer), factions and guilds, goods and resources, defense, history, notes for the game master.
 
 Descriptions are saved together with the map (project JSON, field `cities`). **SQLite**: in the editor “Export → Cities (SQLite .sql)” („Eksportuoti → Miestai (SQLite .sql)“) or `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
@@ -339,7 +339,7 @@ When you select any settlement or castle (capital, city, town, village, fortress
 
 | Requirement | How it is implemented |
 |---|---|
-| Scale | Scale bar in kilometers and a numeric ratio (e.g. 1 : 24 000 000) on the map, also in the PNG image |
+| Scale | Scale bar in kilometers and a numeric ratio (e.g. 1 : 24 000 000) on the map, also in the PNG image and the PDF |
 | Legend | Automatic, built from the symbols and layers used; collapsible |
 | Coordinate system | Longitude and latitude: graticule with numbers, cursor coordinates at the bottom; hex grid |
 | North arrow | Compass rose rotated to true north (in the flat and globe views north is not always up) |
@@ -462,7 +462,7 @@ The editor is a static site, so it can be uploaded to any web hosting: cPanel or
 - **URL parameters:**
   - `?lang=en` (`lt`, `en`, `pl`, `ja`, `de`, `fr`) – language;
   - `?view=world` (`flat`, `world`, `globe`) – view;
-  - `?embed=1` – view-only mode: no sidebar and no editing tools, but views, language, PNG, town plans and surroundings still work.
+  - `?embed=1` – view-only mode: no sidebar and no editing tools, but views, language, PNG, PDF, town plans and surroundings still work.
 - **Embed in another page:**
 
 ```html

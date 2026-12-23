@@ -294,7 +294,7 @@ Sluoksnis įjungiamas ir išjungiamas akute, ryškumas – „Užpildas“. Kai 
 
 Pažymėjus miestą (sostinę, miestą, miestelį, kaimą, uostą, tvirtovę ar kvartalo ikoną), po juo atsiranda du piliulės formos mygtukai:
 
-- **„Eiti į miestą“** – sugeneruojamas miesto planas iš miestų ikonų: aikštė centre, gatvės iš jos, mūro siena su bokštais ir vartais (sostinė, miestas, uostas, tvirtovė) arba palisada (miestelis), namai palei gatves ir tarp jų, svarbūs pastatai (bažnyčia, rotušė, karčema, kalvė, arena…), laukai ir sodybos už sienos. Jei miestas pasaulio žemėlapyje stovi prie jūros ar ežero, plane vanduo atsiranda toje pačioje pusėje (su prieplaukomis ir laivais); upė – su tiltais ir malūnu. Niekas neužlipa ant kito. „Kitas variantas“ – kitas išdėstymas; PNG – paveikslas. Planas atkuriamas iš sėklos, todėl išlieka tas pats.
+- **„Eiti į miestą“** – sugeneruojamas miesto planas iš miestų ikonų: aikštė centre, gatvės iš jos, mūro siena su bokštais ir vartais (sostinė, miestas, uostas, tvirtovė) arba palisada (miestelis), namai palei gatves ir tarp jų, svarbūs pastatai (bažnyčia, rotušė, karčema, kalvė, arena…), laukai ir sodybos už sienos. Jei miestas pasaulio žemėlapyje stovi prie jūros ar ežero, plane vanduo atsiranda toje pačioje pusėje (su prieplaukomis ir laivais); upė – su tiltais ir malūnu. Niekas neužlipa ant kito. „Kitas variantas“ – kitas išdėstymas; PNG – paveikslas, PDF – spausdinimui (A4 / A3). Planas atkuriamas iš sėklos, todėl išlieka tas pats.
 - **„Aprašyti miestą“** – pavadinimas, tipas, gyventojai, valdovas, valstybė (nustatoma automatiškai pagal valstybių sluoksnį), frakcijos ir gildijos, prekės ir ištekliai, gynyba, istorija, pastabos žaidimo vedėjui.
 
 Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLite**: redaktoriuje „Eksportuoti → Miestai (SQLite .sql)“ arba `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
@@ -341,7 +341,7 @@ Pažymėjus bet kurią gyvenvietę ar pilį (sostinę, miestą, miestelį, kaim�
 
 | Reikalavimas | Kaip įgyvendinta |
 |---|---|
-| Mastelis | Liniuotė kilometrais ir skaitinis santykis (pvz. 1 : 24 000 000) žemėlapyje, taip pat ir PNG paveiksle |
+| Mastelis | Liniuotė kilometrais ir skaitinis santykis (pvz. 1 : 24 000 000) žemėlapyje, taip pat ir PNG paveiksle bei PDF |
 | Legenda | Automatinė, iš panaudotų ženklų ir sluoksnių; susiskleidžia |
 | Koordinačių sistema | Ilguma ir platuma: laipsnių tinklelis su skaičiais, žymeklio koordinatės apačioje; šešiakampių tinklelis |
 | Krypties rodyklė | Kompaso rožė, pasukta į tikrąją šiaurę (plokščiame ir gaublio vaizde šiaurė ne visada į viršų) |
@@ -464,7 +464,7 @@ Redaktorius yra statinė svetainė, todėl jį galima įkelti į bet kokį sveta
 - **Nuorodos parametrai:**
   - `?lang=en` (`lt`, `en`, `pl`, `ja`, `de`, `fr`) – kalba;
   - `?view=world` (`flat`, `world`, `globe`) – vaizdas;
-  - `?embed=1` – tik peržiūra: be šoninės juostos ir redagavimo įrankių, bet su vaizdais, kalba, PNG, miestų planais ir apylinkėmis.
+  - `?embed=1` – tik peržiūra: be šoninės juostos ir redagavimo įrankių, bet su vaizdais, kalba, PNG, PDF, miestų planais ir apylinkėmis.
 - **Įdėti į kitą puslapį:**
 
 ```html

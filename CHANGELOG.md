@@ -2,6 +2,16 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README ir README.en.md: PDF paminėtas ir prie miesto plano, mastelio juostos ir peržiūros režimo (`?embed=1`).
+
+### Patikrinta
+- 1.21.0 sujungta į `main` be GitHub CI: GitHub Actions darbai nepaleidžiami, nes GitHub paskyra užblokuota dėl mokėjimo problemos („account is locked due to a billing issue“).
+  - Vietoje praėjo 85 naršyklės ir 10 Python patikrinimų.
+  - Kol mokėjimas nesutvarkytas (*Settings → Billing and plans*), neveikia testai, ZIP paketų kūrimas („dist“) ir GitHub Pages.
+
 ## [1.21.0] – 2026-12-23
 
 ### Pridėta
