@@ -138,7 +138,7 @@ footer b{color:var(--text);font-weight:500}
     <button id="undo" title="Atšaukti (Ctrl+Z)">↶</button><button id="redo" title="Grąžinti (Ctrl+Y)">↷</button>
   </div>
   <div class="grp">
-    <button id="bPng" title="Išsaugoti dabartinį vaizdą kaip paveikslą">PNG</button><button id="bExp">Eksportuoti</button><button id="bImp">Importuoti</button><button id="bReset" title="Grąžinti pradinį žemėlapį">Iš naujo</button>
+    <button id="bPng" title="Išsaugoti dabartinį vaizdą kaip paveikslą">PNG</button><button id="bPdf" title="PDF spausdinimui: dabartinis vaizdas spaudos raiška, su legenda ir mastelio juosta">PDF</button><select id="pdfPaper" title="Popieriaus dydis PDF" aria-label="Popieriaus dydis PDF"><option>A4</option><option>A3</option></select><button id="bExp">Eksportuoti</button><button id="bImp">Importuoti</button><button id="bReset" title="Grąžinti pradinį žemėlapį">Iš naujo</button>
   </div>
 </header>
 <div id="stage">
@@ -296,7 +296,7 @@ footer b{color:var(--text);font-weight:500}
   <span id="ssave"></span>
 </footer>
 <div id="cityView" role="dialog" aria-label="Miesto planas">
-  <header><h1 id="cvTitle">Miestas</h1><div class="grp"><button id="cvBack">← Grįžti į pasaulį</button><button id="cvMode">Apylinkės</button><button id="cvNext">Kitas variantas</button><button id="cvEdit">Aprašyti miestą</button><button id="cvPng">PNG</button></div></header>
+  <header><h1 id="cvTitle">Miestas</h1><div class="grp"><button id="cvBack">← Grįžti į pasaulį</button><button id="cvMode">Apylinkės</button><button id="cvNext">Kitas variantas</button><button id="cvEdit">Aprašyti miestą</button><button id="cvPng">PNG</button><button id="cvPdf" title="PDF spausdinimui">PDF</button></div></header>
   <div id="cityWrap"><canvas id="cityCv"></canvas></div>
   <aside id="cityInfo"></aside>
 </div>
@@ -444,6 +444,7 @@ let S, W, H, view = 'flat', tool = 'sel', actLay, sel = null, selV = -1, draft =
 let fs = 1, fox = 0, foy = 0;                 // plokščio vaizdo mastelis ir poslinkis
 let glam = 0, gphi = 0, gz = 1;               // gaublio pasukimas ir artinimas
 let undoSt = [], redoSt = [], cw = 0, ch = 0, dpr = 1, saveT = 0, raf = 0;
+let PRINT_DPR = 0;                           // spausdinant (PDF) – didesnė raiška
 
 function fresh() { const st = styleFix(unlabel(parchment(spreadMarkers(naturalNorth(JSON.parse(JSON.stringify(INIT))))))); st.fixM = 1; delete st.patches; return st; }
 /* Ženklai nebepasirašomi automatiškai: seniau pridėti pavadinimai, sutampantys su ženklo rūšimi, nuimami. */
@@ -601,7 +602,7 @@ function rot(v) {
 
 /* ---------- piešimas ---------- */
 function resize() {
-  const r = $('stage').getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
+  const r = $('stage').getBoundingClientRect(); dpr = PRINT_DPR || window.devicePixelRatio || 1;
   cw = r.width; ch = r.height; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); draw();
 }
 function fit() { fs = Math.min(cw / W, ch / H) * 0.96; fox = (cw - W * fs) / 2; foy = (ch - H * fs) / 2; gz = 1; wpx = Math.min(cw / 360, ch / 180) * 0.96; wcx = cw / 2; wcy = ch / 2; draw(); }
@@ -983,7 +984,7 @@ function openCityView(f, keep) {
   $('cityView').classList.add('on'); drawEnvOrCity();
 }
 function drawCity() {
-  const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = window.devicePixelRatio || 1, D = cityData; if (!D || !box.width) return;
+  const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = PRINT_DPR || window.devicePixelRatio || 1, D = cityData; if (!D || !box.width) return;
   c.width = Math.round(box.width * d); c.height = Math.round(box.height * d); c.style.width = box.width + 'px'; c.style.height = box.height + 'px';
   const x = c.getContext('2d'), sc = Math.min(box.width / D.W, box.height / D.H); x.setTransform(d * sc, 0, 0, d * sc, (box.width - D.W * sc) / 2 * d, (box.height - D.H * sc) / 2 * d);
   x.save(); x.beginPath(); x.rect(0, 0, D.W, D.H); x.clip();
@@ -1133,7 +1134,7 @@ function envGen(f) {
   return { W: W0, H: H0, cx, cy, R, kpp, type, lands, lakes, rivers, roads, gen, fields, hamlets, towns, extra, bridges, glyphs, big, land };
 }
 function drawEnv() {
-  const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = window.devicePixelRatio || 1, D = envData; if (!D || !box.width) return;
+  const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = PRINT_DPR || window.devicePixelRatio || 1, D = envData; if (!D || !box.width) return;
   c.width = Math.round(box.width * d); c.height = Math.round(box.height * d); c.style.width = box.width + 'px'; c.style.height = box.height + 'px';
   const x = c.getContext('2d'), sc = Math.min(box.width / D.W, box.height / D.H); x.setTransform(d * sc, 0, 0, d * sc, (box.width - D.W * sc) / 2 * d, (box.height - D.H * sc) / 2 * d);
   x.save(); x.beginPath(); x.rect(0, 0, D.W, D.H); x.clip();
@@ -3240,6 +3241,41 @@ function openDlg(mode) {
 function showFmt(k) { curFmt = k; $('dFmt').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === k)); $('dTa').value = FMT[k][1](); $('dMsg').textContent = ''; }
 $('bExp').onclick = () => openDlg('exp'); $('bImp').onclick = () => openDlg('imp'); $('dClose').onclick = () => $('dlg').classList.remove('open');
 $('dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('dTa').value); $('dMsg').textContent = 'Nukopijuota.'; } catch (e) { $('dTa').select(); $('dMsg').textContent = 'Naršyklė neleido kopijuoti – tekstas pažymėtas, spauskite Ctrl+C.'; } };
+/* ---------- PDF spausdinimui: vaizdas spaudos raiška, JPEG lape A4/A3 su 10 mm paraštėmis ---------- */
+const PAPER = { A4: [595.28, 841.89], A3: [841.89, 1190.55] };
+function pdfFromJpeg(jpg, iw, ih, paper, title) {
+  const [w0, h0] = PAPER[paper] || PAPER.A4, wide = iw >= ih, pw = wide ? h0 : w0, ph = wide ? w0 : h0, m = 28.35;
+  const k = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih), dw = iw * k, dh = ih * k, x = (pw - dw) / 2, y = (ph - dh) / 2;
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; add(n + ' 0 obj\n'); body(); add('\nendobj\n'); };
+  const u16 = t => { let h = 'FEFF'; for (const ch of String(t)) { const c = ch.codePointAt(0); if (c <= 0xffff) h += c.toString(16).padStart(4, '0').toUpperCase(); } return '<' + h + '>'; };
+  const cs = 'q ' + dw.toFixed(2) + ' 0 0 ' + dh.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm /Im0 Do Q';
+  add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, () => add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+  obj(4, () => { add('<< /Type /XObject /Subtype /Image /Width ' + iw + ' /Height ' + ih + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); add(jpg); add('\nendstream'); });
+  obj(5, () => add('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
+  obj(6, () => add('<< /Title ' + u16(title) + ' /Creator (Caldrith EnGarde) /Producer (Caldrith EnGarde) >>'));
+  const xr = len; add('xref\n0 7\n0000000000 65535 f \n'); for (let n = 1; n <= 6; n++) add(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+  add('trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function saveBlob(name, blob) {
+  if (dlCap) { try { await dlCap.save({ filename: name, data: blob }); return true; } catch (e) { return false; } }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true; } catch (e) { return false; }
+}
+const pdfPx = () => ($('pdfPaper').value === 'A3' ? 4700 : 3300);   // ~280 dpi ilgajai kraštinei
+async function canvasPdf(c, render, restore, name, title, crop) {
+  render(); let src = c;
+  if (crop) { const [x0, y0, w0, h0] = crop().map(Math.round), t = document.createElement('canvas'); t.width = w0; t.height = h0; t.getContext('2d').drawImage(c, x0, y0, w0, h0, 0, 0, w0, h0); src = t; }   // tik lapas, be fono aplink
+  const iw = src.width, ih = src.height;
+  const jb = await new Promise(r => src.toBlob(r, 'image/jpeg', 0.9)); restore();
+  if (!jb) return false; const jpg = new Uint8Array(await jb.arrayBuffer());
+  return saveBlob(name, pdfFromJpeg(jpg, iw, ih, $('pdfPaper').value, title));
+}
+const fileSafe = t => String(t || 'be_pavadinimo').replace(/[^0-9A-Za-zĄČĘĖĮŠŲŪŽąčęėįšųūž]+/g, '_');
 let dlCap = null;   // paskelbtame puslapyje failus išsaugo platformos „downloads“ galimybė
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlCap = d; }).catch(() => {});
 $('dDown').onclick = async () => {
@@ -3292,6 +3328,14 @@ $('bPng').onclick = () => {
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'engarde_zemelapis.png'; a.click(); } catch (e) { say('Nepavyko'); }
   }, 'image/png');
 };
+$('bPdf').onclick = async () => {
+  const b = $('bPdf'), was = sel; b.disabled = true; b.textContent = tr('Ruošiama…');
+  const ok = await canvasPdf(cv, () => { sel = null; PRINT_DPR = Math.min(6, pdfPx() / Math.max(cw, ch)); resize(); if (raf) { cancelAnimationFrame(raf); raf = 0; } view === 'flat' ? drawFlat() : view === 'world' ? drawWorld() : drawGlobe(); },
+    () => { PRINT_DPR = 0; sel = was; resize(); }, 'engarde_zemelapis_' + $('pdfPaper').value + '.pdf', 'Caldrith');
+  b.disabled = false; b.textContent = ok ? tr('Išsaugota') : tr('Nepavyko'); setTimeout(() => b.textContent = 'PDF', 2500);
+};
+$('pdfPaper').value = (() => { try { return localStorage.getItem('engarde_paper') || 'A4'; } catch (e) { return 'A4'; } })();
+$('pdfPaper').onchange = e => { try { localStorage.setItem('engarde_paper', e.target.value); } catch (er) {} };
 const warmTxt = v => v === 0 ? 'kaip Žemė' : (v > 0 ? 'šilčiau ' : 'šalčiau ') + Math.abs(v) + ' %';
 $('gWarm').oninput = e => $('gWarmV').textContent = warmTxt(+e.target.value);
 $('gWarmV').textContent = warmTxt(0);
@@ -3355,6 +3399,15 @@ $('cvMode').onclick = () => { if (!cityF) return; if (CVMODE === 'env') { CVMODE
 $('cpEnv').onclick = () => { const f = feat(sel); if (f) openEnvView(f); };
 $('cvEdit').onclick = () => cityF && openCityDlg(cityF);
 $('ciCancel').onclick = () => { if (ciSnap) { undo(undoSt, redoSt); ciSnap = false; } $('cityDlg').classList.remove('open'); };   // automatiškai išsaugota – atšaukiama $('ciSave').onclick = saveCityDlg;
+$('cvPdf').onclick = async () => {
+  const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), nm = (CVMODE === 'env' ? 'apylinkes_' : 'miestas_') + fileSafe(cityF && nameOf(cityF)) + '_' + $('pdfPaper').value + '.pdf';
+  const b = $('cvPdf'); b.disabled = true;
+  const D = CVMODE === 'env' ? envData : cityData; if (!D) { b.disabled = false; return; } const sc = Math.min(box.width / D.W, box.height / D.H);
+  const ok = await canvasPdf(c, () => { PRINT_DPR = Math.min(6, pdfPx() / (Math.max(D.W, D.H) * sc)); drawEnvOrCity(); }, () => { PRINT_DPR = 0; drawEnvOrCity(); }, nm,
+    (cityF ? nameOf(cityF) : '') + (CVMODE === 'env' ? ' · ' + tr('apylinkės') : ''),
+    () => { const d = PRINT_DPR; return [(box.width - D.W * sc) / 2 * d, (box.height - D.H * sc) / 2 * d, D.W * sc * d, D.H * sc * d]; });
+  b.disabled = false; b.textContent = ok ? tr('Išsaugota') : tr('Nepavyko'); setTimeout(() => b.textContent = 'PDF', 2500);
+};
 $('cvPng').onclick = () => $('cityCv').toBlob(async blob => { const nm = (CVMODE === 'env' ? 'apylinkes_' : 'miestas_') + ((cityF && cityF.n) || 'be_pavadinimo').replace(/[^0-9A-Za-zĄČĘĖĮŠŲŪŽąčęėįšųūž]+/g, '_') + '.png'; if (dlCap) { try { await dlCap.save({ filename: nm, data: blob }); } catch (e) {} return; } try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nm; a.click(); } catch (e) {} }, 'image/png');
 new ResizeObserver(() => { if ($('cityView').classList.contains('on')) drawEnvOrCity(); }).observe($('cityWrap'));
 $('hintBtn').onclick = () => setHintOpen(!$('hint').classList.contains('open'));

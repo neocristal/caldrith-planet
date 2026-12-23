@@ -448,6 +448,20 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Kelių paieška be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 18. PDF spausdinimui: žemėlapis A4 ir apylinkės A3 – taisyklingas PDF, spaudos raiška, proporcijos
+  { const { ctx, p, errs } = await fresh(b, { acceptDownloads: true }), fs = require('fs');
+    const pdfOf = async (btn) => { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(btn)]); return fs.readFileSync(await dl.path()).toString('latin1'); };
+    const chk = t => { const sx = +(/startxref\n(\d+)/.exec(t) || [])[1], w = +(/\/Width (\d+)/.exec(t) || [])[1], h = +(/\/Height (\d+)/.exec(t) || [])[1], mb = (/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(t) || []).slice(1).map(Number);
+      const offs = [...t.matchAll(/^(\d{10}) 00000 n $/gm)].map(m => +m[1]), objOk = offs.every((o, i) => t.slice(o, o + 12).startsWith((i + 1) + ' 0 obj'));
+      return { head: t.slice(0, 8), xref: t.slice(sx, sx + 4) === 'xref', objOk: offs.length === 6 && objOk, jpeg: t.includes('/DCTDecode'), w, h, mb, eof: t.trimEnd().endsWith('%%EOF') }; };
+    await p.selectOption('#pdfPaper', 'A4'); const m = chk(await pdfOf('#bPdf'));
+    ok('PDF: žemėlapis A4, taisyklinga struktūra, spaudos raiška', m.head === '%PDF-1.4' && m.xref && m.objOk && m.jpeg && m.eof && Math.max(m.w, m.h) >= 3000 && Math.round(Math.max(...m.mb)) === 842 && (m.w >= m.h) === (m.mb[0] >= m.mb[1]), JSON.stringify(m));
+    await p.selectOption('#pdfPaper', 'A3'); await p.evaluate(() => openEnvView(S.feats.find(f => isCity(f)))); await p.waitForTimeout(700);
+    const e = chk(await pdfOf('#cvPdf'));
+    ok('PDF: apylinkės A3, tik lapas (proporcijos 1400:950)', e.objOk && e.xref && Math.round(Math.max(...e.mb)) === 1191 && Math.max(e.w, e.h) >= 4500 && Math.abs(e.w / e.h - 1400 / 950) < 0.01, JSON.stringify(e));
+    ok('PDF be klaidų, vaizdas atkurtas', errs.length === 0 && await p.evaluate(() => PRINT_DPR === 0), errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

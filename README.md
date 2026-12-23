@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.20.0**:
+Dabartinė versija – **1.21.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -13,7 +13,8 @@ Dabartinė versija – **1.20.0**:
 - **apylinkių žemėlapis** aplink bet kurią gyvenvietę ar pilį;
 - **paruošta perkelti į svetainę** (statinis paketas, peržiūros režimas įdėti į kitą puslapį);
 - **bendras žemėlapis serveryje** – visi mato ir redaguoja tą patį (su raktu, versijomis ir automatine sinchronizacija);
-- **keliai aplenkia kliūtis** – ežerus, jūrą ir kalnus, eina per perėjas, per upes – tiltai; ir pasaulyje, ir apylinkių žemėlapyje.
+- **keliai aplenkia kliūtis** – ežerus, jūrą ir kalnus, eina per perėjas, per upes – tiltai; ir pasaulyje, ir apylinkių žemėlapyje;
+- **PDF spausdinimui** – žemėlapis, miesto planas ir apylinkės A4 ar A3 lape spaudos raiška.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -52,7 +53,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (134) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (135) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -78,6 +79,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (134) – [docs/screenshots](docs/scre
 - [Išsaugojimas, eksportas, importas](#išsaugojimas-eksportas-importas)
 - [4K žemėlapiai (WebP)](#4k-žemėlapiai-webp)
 - [Šoninė juosta ir pavadinimų keitimas](#šoninė-juosta-ir-pavadinimų-keitimas)
+- [PDF spausdinimui](#pdf-spausdinimui)
 - [Svetainė (perkelti į savo svetainę)](#svetainė-perkelti-į-savo-svetainę)
 - [Linux serveris (ZIP)](#linux-serveris-zip)
   - [Bendras žemėlapis](#bendras-žemėlapis)
@@ -316,7 +318,7 @@ Pažymėjus bet kurią gyvenvietę ar pilį (sostinę, miestą, miestelį, kaim�
   - malūnas prie upės;
 - **dydis pagal tipą:** sostinė – 60 km spinduliu, miestas – 50 km, miestelis – 38 km, tvirtovė – 32 km, kaimas – 26 km;
 - jei gyvenvietė stovi saloje, kurios pasaulio duomenyse nėra, sala sukuriama;
-- **„Kitas variantas“** – kitas išdėstymas (sėkla saugoma su miestu); **PNG** – atsisiųsti (`apylinkes_<vardas>.png`).
+- **„Kitas variantas“** – kitas išdėstymas (sėkla saugoma su miestu); **PNG** – atsisiųsti (`apylinkes_<vardas>.png`); **PDF** – spausdinimui (A4 / A3).
 
 ![Engoros apylinkės](docs/screenshots/128_env_engora.webp)
 
@@ -387,7 +389,7 @@ Kiekvienas miestas tikrinamas pagal tikrus žemėlapio sluoksnius (sausuma, eže
 
 - Pakeitimai saugomi naršyklės `localStorage`, o atsarginė kopija – IndexedDB. Jei žemėlapis per didelis `localStorage`, jis saugomas ir atkuriamas iš IndexedDB.
 - **Failas kompiuteryje** (skiltis „Failas kompiuteryje“): „Išsaugoti į failą…“ – pasirenkamas failas, ir kiekvienas pakeitimas įrašomas ir į jį, todėl išvalius naršyklę darbas nedingsta. „Atidaryti failą…“ įkelia projektą iš failo ir toliau rašo į jį. Perkrovus puslapį naršyklė gali paprašyti leidimo – spauskite „Tęsti įrašymą“. Automatinis įrašymas veikia Chrome ir Edge; Firefox ir Safari failas atsisiunčiamas ir atidaromas rankiniu būdu.
-- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas; **4K WebP** – žr. [4K žemėlapiai](#4k-žemėlapiai-webp).
+- **Eksportas**: projektas (JSON), GeoJSON (gaublio ilguma/platuma), Leaflet `data.json` formatas, miestai SQLite (.sql), SVG; **PNG** – dabartinio vaizdo paveikslas; **PDF** – žr. [PDF spausdinimui](#pdf-spausdinimui); **4K WebP** – žr. [4K žemėlapiai](#4k-žemėlapiai-webp).
 - **Importas**: projekto JSON, GeoJSON, Leaflet `data.json`.
 
 ## 4K žemėlapiai (WebP)
@@ -432,6 +434,21 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
   - miesto aprašymo langas („Atšaukti“ grąžina pakeitimus);
   - vertimų ir žemėlapio pavadinimų sąrašai.
 - **Miesto ar kito užrašo pavadinimą galima keisti tiesiai žemėlapyje:** dukart spustelėkite vardą ir rašykite. Išsaugoma automatiškai; Enter – baigti, Esc – atšaukti. Kai pasirinkta kita kalba, įrašomas tos kalbos vertimas.
+
+## PDF spausdinimui
+
+Mygtukas **„PDF“** viršutinėje juostoje išsaugo dabartinį vaizdą kaip PDF, paruoštą spausdinti. Šalia jo pasirenkamas popieriaus dydis – **A4** arba **A3** (pasirinkimas įsimenamas).
+
+- **Spaudos raiška:** vaizdas iš naujo nupiešiamas didesne raiška – ilgoji kraštinė A4 lape ~3300 px, A3 lape ~4700 px (~280 dpi).
+- **Lapas:**
+  - 10 mm paraštės;
+  - lapo padėtis (gulsčias ar stačias) parenkama pagal vaizdo formą;
+  - proporcijos nekeičiamos.
+- **Kas patenka į PDF:** tai, kas matoma ekrane: kartušas, kompasas, legenda, mastelio juosta ir apžvalgos langelis.
+- **Miesto planas ir apylinkės:** jų lange yra savas mygtukas **„PDF“**. Į PDF patenka tik pats lapas, be fono aplink. Failų vardai: `miestas_<vardas>_A4.pdf` ir `apylinkes_<vardas>_A3.pdf`.
+- PDF sukuriamas pačioje naršyklėje per ~1 s; jokių papildomų programų nereikia.
+
+![PDF A4 lape](docs/screenshots/135_pdf_a4.webp)
 
 ## Svetainė (perkelti į savo svetainę)
 
@@ -524,7 +541,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (676), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (681), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -635,7 +652,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 82 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis):
+Redaktorius naršyklėje (Playwright; 85 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui):
 
 ```bash
 python3 tools/serve.py

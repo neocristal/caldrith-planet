@@ -674,5 +674,10 @@
  "prieš įkeliant iš serverio": "before loading from server",
  "Keliai aplenkia kliūtis (pagal reljefą)": "Roads avoid obstacles (follow terrain)",
  "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "A drawn road or trail runs between your points along the cheapest route: around lakes and sea, avoiding mountains, through passes, with bridges over rivers",
- "pagal reljefą": "following the terrain"
+ "pagal reljefą": "following the terrain",
+ "PDF spausdinimui: dabartinis vaizdas spaudos raiška, su legenda ir mastelio juosta": "PDF for printing: the current view at print resolution, with legend and scale bar",
+ "Popieriaus dydis PDF": "PDF paper size",
+ "PDF spausdinimui": "PDF for printing",
+ "Ruošiama…": "Preparing…",
+ "Nepavyko": "Failed"
 }

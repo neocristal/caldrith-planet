@@ -138,3 +138,4 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 132 | [132_shared.webp](132_shared.webp) | Bendras žemėlapis serveryje: raktas, įkėlimas, išsaugojimas, automatinė sinchronizacija |
 | 133 | [133_roads_astar.webp](133_roads_astar.webp) | Keliai aplenkia kalnų masyvą: A* paieška veda pakrante iš Suplano į Tanu ir Norneling |
 | 134 | [134_env_roads_kalidar.webp](134_env_roads_kalidar.webp) | Kalidaro apylinkės: keliai vingiuoja tarp kalnų grupių (A* paieška) |
+| 135 | [135_pdf_a4.webp](135_pdf_a4.webp) | PDF spausdinimui: žemėlapis A4 lape su 10 mm paraštėmis, legenda ir mastelio juosta |

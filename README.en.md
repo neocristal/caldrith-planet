@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.20.0**:
+Current version – **1.21.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -13,7 +13,8 @@ Current version – **1.20.0**:
 - **surroundings map** around any settlement or castle;
 - **ready to move to a website** (static package, view-only mode for embedding in another page);
 - **shared map on the server** – everyone sees and edits the same map (with a key, versions and automatic sync);
-- **roads avoid obstacles** – lakes, sea and mountains, going through passes, with bridges over rivers; both on the world map and in the surroundings map.
+- **roads avoid obstacles** – lakes, sea and mountains, going through passes, with bridges over rivers; both on the world map and in the surroundings map;
+- **PDF for printing** – the map, town plan and surroundings on A4 or A3 at print resolution.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -50,7 +51,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (134) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (135) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -76,6 +77,7 @@ All screenshots taken during development (134) – [docs/screenshots](docs/scree
 - [Saving, export, import](#saving-export-import)
 - [4K maps (WebP)](#4k-maps-webp)
 - [Sidebar and renaming](#sidebar-and-renaming)
+- [PDF for printing](#pdf-for-printing)
 - [Website (move to your own site)](#website-move-to-your-own-site)
 - [Linux server (ZIP)](#linux-server-zip)
   - [Shared map](#shared-map)
@@ -314,7 +316,7 @@ When you select any settlement or castle (capital, city, town, village, fortress
   - a mill by the river;
 - **size by type:** capital – 60 km radius, city – 50 km, town – 38 km, fortress – 32 km, village – 26 km;
 - if the settlement stands on an island that does not exist in the world data, the island is created;
-- **“Another variant”** – a different layout (the seed is saved with the city); **PNG** – download (`apylinkes_<vardas>.png`).
+- **“Another variant”** – a different layout (the seed is saved with the city); **PNG** – download (`apylinkes_<vardas>.png`); **PDF** – for printing (A4 / A3).
 
 ![Surroundings of Engora](docs/screenshots/128_env_engora.webp)
 
@@ -385,7 +387,7 @@ Every city is checked against the actual map layers (land, lakes, rivers):
 
 - Changes are saved in the browser's `localStorage`, with a backup copy in IndexedDB. If the map is too large for `localStorage`, it is saved to and restored from IndexedDB.
 - **File on your computer** (the **“File on computer”** („Failas kompiuteryje“) section): **“Save to file…”** („Išsaugoti į failą…“) – you choose a file, and every change is also written to it, so your work is not lost if the browser data is cleared. **“Open file…”** („Atidaryti failą…“) loads a project from a file and keeps writing to it. After a page reload the browser may ask for permission – click **“Continue saving”** („Tęsti įrašymą“). Automatic saving works in Chrome and Edge; in Firefox and Safari the file is downloaded and opened manually.
-- **Export**: project (JSON), GeoJSON (globe longitude/latitude), Leaflet `data.json` format, cities as SQLite (.sql), SVG; **PNG** – image of the current view; **4K WebP** – see [4K maps](#4k-maps-webp).
+- **Export**: project (JSON), GeoJSON (globe longitude/latitude), Leaflet `data.json` format, cities as SQLite (.sql), SVG; **PNG** – image of the current view; **PDF** – see [PDF for printing](#pdf-for-printing); **4K WebP** – see [4K maps](#4k-maps-webp).
 - **Import**: project JSON, GeoJSON, Leaflet `data.json`.
 
 ## 4K maps (WebP)
@@ -430,6 +432,21 @@ Additional places are added to `maps/4k/plan.json` (`name`, `lon`, `lat`, `span`
   - the city description window (**“Cancel”** („Atšaukti“) reverts the changes);
   - the translation and map name lists.
 - **The name of a city or other label can be edited directly on the map:** double-click the name and type. It is saved automatically; Enter – finish, Esc – cancel. When another language is selected, the translation for that language is saved.
+
+## PDF for printing
+
+The **“PDF”** button in the top bar saves the current view as a print-ready PDF. Next to it you choose the paper size, **A4** or **A3** (the choice is remembered).
+
+- **Print resolution:** the view is redrawn at a higher resolution – the long side is ~3300 px on A4 and ~4700 px on A3 (~280 dpi).
+- **Page:**
+  - 10 mm margins;
+  - landscape or portrait is chosen from the shape of the view;
+  - proportions are kept.
+- **What goes into the PDF:** what you see on screen: cartouche, compass, legend, scale bar and the overview inset.
+- **Town plan and surroundings:** their window has its own **“PDF”** button. Only the sheet itself goes into the PDF, without the background around it. File names: `miestas_<name>_A4.pdf` and `apylinkes_<name>_A3.pdf`.
+- The PDF is created in the browser itself in about 1 s; no extra software is needed.
+
+![PDF on an A4 page](docs/screenshots/135_pdf_a4.webp)
 
 ## Website (move to your own site)
 
@@ -522,7 +539,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (676), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (681), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -633,7 +650,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 82 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles):
+Editor in the browser (Playwright; 85 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing):
 
 ```bash
 python3 tools/serve.py

@@ -674,5 +674,10 @@
  "prieš įkeliant iš serverio": "przed wczytaniem z serwera",
  "Keliai aplenkia kliūtis (pagal reljefą)": "Drogi omijają przeszkody (wg rzeźby terenu)",
  "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "Narysowana droga lub ścieżka biegnie między Twoimi punktami najtańszą trasą: wokół jezior i morza, omijając góry, przez przełęcze, z mostami na rzekach",
- "pagal reljefą": "wg rzeźby terenu"
+ "pagal reljefą": "wg rzeźby terenu",
+ "PDF spausdinimui: dabartinis vaizdas spaudos raiška, su legenda ir mastelio juosta": "PDF do druku: bieżący widok w rozdzielczości druku, z legendą i podziałką",
+ "Popieriaus dydis PDF": "Rozmiar papieru PDF",
+ "PDF spausdinimui": "PDF do druku",
+ "Ruošiama…": "Przygotowywanie…",
+ "Nepavyko": "Nie udało się"
 }
