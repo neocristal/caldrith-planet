@@ -671,5 +671,8 @@
  "Neteisingas raktas.": "キーが正しくありません。",
  "Serveris paleistas be rakto – įrašyti negalima.": "サーバーはキーなしで動作しています – 保存できません。",
  "Nepavyko išsaugoti serveryje.": "サーバーに保存できませんでした。",
- "prieš įkeliant iš serverio": "サーバーから読み込む前"
+ "prieš įkeliant iš serverio": "サーバーから読み込む前",
+ "Keliai aplenkia kliūtis (pagal reljefą)": "道は障害物を避ける（地形に沿う）",
+ "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "描いた道や小道は、湖や海を回り込み、山を避け、峠を越え、川には橋を架けて、点と点の間を最も楽な経路で結びます",
+ "pagal reljefą": "地形に沿って"
 }

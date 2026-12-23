@@ -163,6 +163,7 @@ footer b{color:var(--text);font-weight:500}
     <p class="small" id="palHint" style="margin:6px 0 0"></p>
     <div class="row"><label for="bW">Teptuko plotis</label><input type="range" id="bW" min="8" max="140" step="2" value="46"></div>
     <div class="row"><label for="bD">Tankis</label><input type="range" id="bD" min="1" max="10" step="1" value="5"></div>
+    <div class="row"><input type="checkbox" id="rtOn" checked><label for="rtOn" style="min-width:0;flex:1" title="Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes">Keliai aplenkia kliūtis (pagal reljefą)</label></div>
   </section>
   <section>
     <h2>Pažymėtas objektas</h2>
@@ -2459,6 +2460,83 @@ function segX(a, b, c, d) {     // dviejų atkarpų sankirta
   const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + t * r[0], a[1] + t * r[1]] : null;
 }
+/* ---------- kelių paieška (A*) pagal dangos kainą: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, tiltai per upes ---------- */
+const RT = { g: null, key: '' };
+function routeGrid(force) {
+  const key = W + ':' + H + ':' + (TER.ver || 0);
+  if (RT.g && !force && RT.key === key) return RT.g;
+  physEnsure();
+  const C = Math.max(12, Math.ceil(Math.max(W, H) / 900)), gw = Math.ceil(W / C), gh = Math.ceil(H / C), N = gw * gh;
+  const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
+  const ras = draw => { const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; const x = cv.getContext('2d'); x.setTransform(1 / C, 0, 0, 1 / C, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); draw(x); const d = x.getImageData(0, 0, gw, gh).data, o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = d[i * 4] > 100 ? 1 : 0; return o; };
+  const poly = (x, f) => { x.beginPath(); f.p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); };
+  const line = (x, f) => { x.beginPath(); f.p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); };
+  const land = ras(x => { x.fillStyle = '#fff'; for (const f of S.feats) if (f.t === 'poly' && (f.l === 'land' || f.l === 'gen') && vis[f.l]) poly(x, f); x.fillStyle = '#000'; for (const f of S.feats) if (f.t === 'poly' && f.l === 'water' && vis[f.l]) poly(x, f); });
+  const riv = ras(x => { x.strokeStyle = '#fff'; x.lineWidth = C * 1.1; x.lineCap = 'round'; for (const f of S.feats) if (f.t === 'line' && f.l === 'rivers' && vis[f.l]) line(x, f); });
+  const road = ras(x => { x.strokeStyle = '#fff'; x.lineWidth = C * 1.1; x.lineCap = 'round'; for (const f of S.feats) if (f.t === 'line' && (f.l === 'roads' || f.l === 'trails') && vis[f.l]) line(x, f); });
+  const el = new Int16Array(N), cost = new Float32Array(N), kmU = kmPerUnit();
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i; if (!land[k]) { cost[k] = Infinity; continue; }
+    const x = (i + 0.5) * C, y = (j + 0.5) * C, ll = lonlat(x, y);
+    const e = PH.elev ? PH.elev[Math.min(PH.Hg - 1, Math.max(0, Math.floor((90 - ll[1]) / 180 * PH.Hg))) * PH.Wg + Math.min(PH.Wg - 1, Math.max(0, Math.floor((ll[0] + 180) / 360 * PH.Wg)))] : 0;
+    el[k] = e; const m = S.mtns && S.mtns.length ? mtnAt(x, y) : 0;
+    cost[k] = 1 + Math.max(0, e - 1200) / 1100 * 2.5 + (e > 2300 ? 5 : 0) + m * 7;
+  }
+  return RT.key = key, RT.g = { C, gw, gh, land, riv, road, el, cost, kmU };
+}
+function routeStamp(G, pts) {                // naujas kelias – kitiems pigesnis (keliai jungiasi, o ne eina greta)
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (G.C * 0.5));
+    for (let s = 0; s <= n; s++) { const x = Math.floor((a[0] + (b[0] - a[0]) * s / n) / G.C), y = Math.floor((a[1] + (b[1] - a[1]) * s / n) / G.C); if (x >= 0 && y >= 0 && x < G.gw && y < G.gh) G.road[y * G.gw + x] = 1; } }
+}
+function routeRoad(a, b, G) {                // a, b – žemėlapio taškai; grąžina { p, bridges, len } arba null
+  G = G || routeGrid(); const { C, gw, gh, land, riv, road, el, cost } = G;
+  const cell = q => [Math.min(gw - 1, Math.max(0, Math.floor(q[0] / C))), Math.min(gh - 1, Math.max(0, Math.floor(q[1] / C)))];
+  const snapLand = q => { const [i0, j0] = cell(q); for (let r = 0; r <= 4; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const i = i0 + di, j = j0 + dj; if (i >= 0 && j >= 0 && i < gw && j < gh && land[j * gw + i]) return [i, j]; } return null; };
+  const out = q => q[0] < 0 || q[1] < 0 || q[0] >= gw * C || q[1] >= gh * C; if (out(a) || out(b)) return null;   // už žemėlapio ribų
+  const A = snapLand(a), B = snapLand(b); if (!A || !B) return null;
+  if (Math.hypot((A[0] + 0.5) * C - a[0], (A[1] + 0.5) * C - a[1]) > C * 2.2 || Math.hypot((B[0] + 0.5) * C - b[0], (B[1] + 0.5) * C - b[1]) > C * 2.2) return null;   // galas per toli nuo sausumos
+  const dc = Math.hypot(B[0] - A[0], B[1] - A[1]), pad = Math.max(30, Math.round(dc * 0.6));
+  const x0 = Math.max(0, Math.min(A[0], B[0]) - pad), y0 = Math.max(0, Math.min(A[1], B[1]) - pad), x1 = Math.min(gw - 1, Math.max(A[0], B[0]) + pad), y1 = Math.min(gh - 1, Math.max(A[1], B[1]) + pad);
+  const ww = x1 - x0 + 1, wh = y1 - y0 + 1, M = ww * wh;
+  const g = new Float32Array(M).fill(Infinity), from = new Int32Array(M).fill(-1), shut = new Uint8Array(M);
+  const L = (i, j) => (j - y0) * ww + (i - x0), cst = k => { const c = cost[k]; return road[k] ? Math.max(0.4, c * 0.4) : c + (riv[k] ? 4 : 0); };
+  const hp = [], hk = [], push = (f, k) => { hp.push(f); hk.push(k); let n = hp.length - 1; while (n) { const p = (n - 1) >> 1; if (hp[p] <= hp[n]) break; [hp[p], hp[n]] = [hp[n], hp[p]]; [hk[p], hk[n]] = [hk[n], hk[p]]; n = p; } };
+  const pop = () => { const k = hk[0], lf = hp.pop(), lk = hk.pop(); if (hp.length) { hp[0] = lf; hk[0] = lk; let n = 0; for (;;) { const l = 2 * n + 1, r = l + 1; let m = n; if (l < hp.length && hp[l] < hp[m]) m = l; if (r < hp.length && hp[r] < hp[m]) m = r; if (m === n) break; [hp[m], hp[n]] = [hp[n], hp[m]]; [hk[m], hk[n]] = [hk[n], hk[m]]; n = m; } } return k; };
+  const hz = (i, j) => { const dx = Math.abs(i - B[0]), dy = Math.abs(j - B[1]); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * 0.4; };
+  const s = L(A[0], A[1]), t = L(B[0], B[1]); g[s] = 0; push(hz(A[0], A[1]), s);
+  const D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+  let it = 0;
+  while (hp.length && it++ < 600000) {
+    const k = pop(); if (shut[k]) continue; shut[k] = 1; if (k === t) break;
+    const i = k % ww + x0, j = (k / ww | 0) + y0, gk = j * gw + i, ck = cst(gk);
+    for (const [di, dj, d] of D8) { const ni = i + di, nj = j + dj; if (ni < x0 || nj < y0 || ni > x1 || nj > y1) continue; const gn = nj * gw + ni; if (!land[gn]) continue;
+      if (d > 1 && (!land[j * gw + ni] || !land[nj * gw + i])) continue;          // ne per kampą tarp dviejų vandens langelių
+      const nk = L(ni, nj); if (shut[nk]) continue;
+      const ng = g[k] + d * (ck + cst(gn)) / 2 + Math.abs(el[gn] - el[gk]) / 300;
+      if (ng < g[nk]) { g[nk] = ng; from[nk] = k; push(ng + hz(ni, nj), nk); } }
+  }
+  if (!shut[t]) return null;
+  const cells = []; for (let k = t; k !== -1; k = from[k]) cells.push(k); cells.reverse();
+  let P = cells.map(k => [(k % ww + x0 + 0.5) * C, ((k / ww | 0) + y0 + 0.5) * C]); P[0] = [a[0], a[1]]; P[P.length - 1] = [b[0], b[1]];
+  // tiltai: kur kelias įeina į upės juostą
+  const bridges = []; let inR = false;
+  for (let n = 0; n < cells.length; n++) { const k = cells[n], gk = ((k / ww | 0) + y0) * gw + (k % ww + x0), r = riv[gk] && !road[gk];
+    if (r && !inR && n > 0 && n < cells.length - 1) { const q = P[n], p0 = P[Math.max(0, n - 1)], p1 = P[Math.min(P.length - 1, n + 1)]; if (!bridges.some(o => Math.hypot(o[0] - q[0], o[1] - q[1]) < C * 4)) bridges.push([q[0], q[1], Math.atan2(p1[1] - p0[1], p1[0] - p0[0])]); }
+    inR = r; }
+  // supaprastinti (RDP) ir išlyginti (Chaikin), galai lieka vietoje
+  const rdp = (Q, tol) => { if (Q.length < 3) return Q; let mi = 0, md = 0; const a0 = Q[0], b0 = Q[Q.length - 1];
+    for (let i = 1; i < Q.length - 1; i++) { const d = segDist(Q[i][0], Q[i][1], a0, b0)[0]; if (d > md) { md = d; mi = i; } }
+    return md > tol ? rdp(Q.slice(0, mi + 1), tol).slice(0, -1).concat(rdp(Q.slice(mi), tol)) : [a0, b0]; };
+  const raw = P, dry = Q => { for (let i = 1; i < Q.length; i++) { const p0 = Q[i - 1], q0 = Q[i], n = Math.ceil(Math.hypot(q0[0] - p0[0], q0[1] - p0[1]) / (C * 0.34));
+      for (let s = 1; s < n; s++) { const x = Math.floor((p0[0] + (q0[0] - p0[0]) * s / n) / C), y = Math.floor((p0[1] + (q0[1] - p0[1]) * s / n) / C); if (x < 0 || y < 0 || x >= gw || y >= gh || !land[y * gw + x]) return false; } } return true; };
+  P = rdp(P, C * 0.75);
+  for (let r = 0; r < 2; r++) { const O = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1]; if (i) O.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25]); if (i < P.length - 2) O.push([p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } O.push(P[P.length - 1]); P = O; }
+  P = P.map(q => [Math.round(q[0]), Math.round(q[1])]);
+  if (!dry(P)) {                              // išlyginimas nukirto kampą per įlanką – mažiau lyginti, o jei nepadeda – langelių keliu
+    let Q = rdp(raw, C * 0.3).map(q => [Math.round(q[0]), Math.round(q[1])]); if (!dry(Q)) Q = raw.map(q => [Math.round(q[0]), Math.round(q[1])]); P = Q; }
+  let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  return { p: P, bridges, len };
+}
 function makeLine(kind, path, gid) {
   const K = LINEK[kind]; if (path.length < 2) return '';
   const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
@@ -2482,7 +2560,15 @@ function makeLine(kind, path, gid) {
   };
   let P = resample(path, 8);
   if (K.snap) for (const end of [0, P.length - 1]) { const sn = snapEnd(P[end]); if (sn) { P[end] = [sn[0], sn[1]]; snapped++; if (sn[2]) { junc++; out.push(['junction', sn]); } } }
-  for (let k = 0; k < 4; k++) P = P.map((p, i) => i && i < P.length - 1 ? [(P[i - 1][0] + 2 * p[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * p[1] + P[i + 1][1]) / 4] : p);
+  let routed = false;
+  if ((kind === 'road' || kind === 'trail') && $('rtOn').checked && view === 'flat') {     // kelias pagal reljefą: A* tarp valdymo taškų
+    const ctl = resample(P, 160), m = []; ctl[0] = P[0]; ctl[ctl.length - 1] = P[P.length - 1]; if (ctl.length < 2) ctl.push(P[P.length - 1]);
+    for (const q of ctl) { const w = toMap(q[0], q[1]); if (w) m.push(w); }
+    const G = routeGrid(), Q = []; let okR = m.length >= 2;
+    for (let i = 1; okR && i < m.length; i++) { const R = routeRoad(m[i - 1], m[i], G); if (!R || R.len > Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]) * 4) { okR = false; break; } Q.push(...(i > 1 ? R.p.slice(1) : R.p)); }
+    if (okR && Q.length >= 2) { const sc = Q.map(scr); if (sc.every(q => q[2])) { P = sc.map(q => [q[0], q[1]]); routed = true; } }
+  }
+  if (!routed) for (let k = 0; k < 4; k++) P = P.map((p, i) => i && i < P.length - 1 ? [(P[i - 1][0] + 2 * p[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * p[1] + P[i + 1][1]) / 4] : p);
   if (K.wavy) { const L0 = resample(P, 6).length * 6; P = meander(P, Math.min(kind === 'underriver' ? 14 : 8, L0 * 0.06), 6); }
   // kur kelias kerta upę – tiltas, kur takas – brasta
   let cross = 0;
@@ -2497,7 +2583,7 @@ function makeLine(kind, path, gid) {
   if (kind === 'current') { nf.temp = curTemp; nf.n = nameCurrent(p, curTemp, new Set(S.feats.filter(f => f.l === 'currents' && f.n).map(f => f.n))); }
   for (const [sym, x] of out) { const m = toMap(x[0], x[1]); if (m) S.feats.push({ id: S.nid++, l: K.layer, t: 'pt', p: [[Math.round(m[0]), Math.round(m[1])]], n: '', ic: 'sym:' + sym, z: sym === 'junction' ? 0.8 : 0.75, g: gid }); }
   if (kind === 'current') return (curTemp === 'warm' ? 'Šilta' : 'Šalta') + ' srovė nubrėžta: „' + S.feats[S.feats.length - 1].n + '“.';
-  return (K.done || K.name + ' nutiestas') + (snapped ? ', galai prijungti: ' + snapped : '') + (junc ? ', sankryžų: ' + junc : '') + (cross ? ', ' + (K.cross === 'bridge' ? 'tiltų: ' : 'brastų: ') + cross : '') + '.';
+  return (K.done || K.name + ' nutiestas') + (routed ? ' ' + tr('pagal reljefą') : '') + (snapped ? ', galai prijungti: ' + snapped : '') + (junc ? ', sankryžų: ' + junc : '') + (cross ? ', ' + (K.cross === 'bridge' ? 'tiltų: ' : 'brastų: ') + cross : '') + '.';
 }
 let scatterBlocked = {};
 /* Gamtos ir jūros ženklų tikrasis dydis (skersmuo, km) – nepriklauso nuo to, kiek priartinta dedant.
@@ -2762,19 +2848,16 @@ function genNature(opts) {
     for (const v of vill) { const rr = Math.random(), k = opts.cities && rr < 0.1 ? 'city' : rr < 0.3 ? 'town' : 'village';
       const s = citySnap(v[0], v[1], k, O); if (s && s.p && !vill.some(o => o !== v && Math.hypot(o[0] - s.p[0], o[1] - s.p[1]) < sp * 0.4)) { v[0] = s.p[0]; v[1] = s.p[1]; }   // prie kranto ar ant upės
       S.feats.push({ id: S.nid++, l: 'nature', t: 'pt', p: [[Math.round(v[0]), Math.round(v[1])]], n: '', ic: 'sym:' + k, g: 'auto' }); }
-    const nodes = towns.concat(vill), done = new Set();
+    const nodes = towns.concat(vill), done = new Set(), RG = routeGrid(true);
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i], cand = [];
       for (let j = 0; j < nodes.length; j++) { if (j === i || nodes[j][2] !== a[2]) continue; const d = Math.hypot(nodes[j][0] - a[0], nodes[j][1] - a[1]); if (d < sp * 14) cand.push([d, j]); }
       cand.sort((p, q) => p[0] - q[0]);
       for (const [d, j] of cand.slice(0, 2)) {
         const key = Math.min(i, j) + ':' + Math.max(i, j); if (done.has(key)) continue; done.add(key);
-        const b = nodes[j]; let ok = true;
-        for (const t of [0.2, 0.4, 0.6, 0.8]) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (landAt(x, y) !== a[2] || wet(x, y)) { ok = false; break; } }
-        if (!ok) continue;
-        const nn = noise1(3), m = 8, pts = [];
-        for (let k = 0; k <= m; k++) { const t = k / m, w = Math.sin(Math.PI * t) * nn(t) * d * 0.12; pts.push([Math.round(a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / d * w), Math.round(a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / d * w)]); }
-        const rf = { id: S.nid++, l: 'roads', t: 'line', p: pts, n: '', g: 'auto' }; S.feats.push(rf); nr++; n -= clearAlong(Object.assign({}, rf, { g: 'auto-road' }));
+        const b = nodes[j], R = routeRoad(a, b, RG); if (!R || R.len > d * 2.4) continue;   // A*: aplink vandenį ir kalnus, per perėjas
+        const rf = { id: S.nid++, l: 'roads', t: 'line', p: R.p, n: '', g: 'auto' }; S.feats.push(rf); nr++; routeStamp(RG, R.p); n -= clearAlong(Object.assign({}, rf, { g: 'auto-road' }));
+        for (const [bx, by] of R.bridges) if (!S.feats.some(f => f.ic === 'sym:bridge' && Math.hypot(f.p[0][0] - bx, f.p[0][1] - by) < 40)) S.feats.push({ id: S.nid++, l: 'roads', t: 'pt', p: [[Math.round(bx), Math.round(by)]], n: '', ic: 'sym:bridge', z: 0.75, g: 'auto' });
       }
     }
     ensureLayer('roads', LINEK.road.def);

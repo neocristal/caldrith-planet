@@ -414,6 +414,33 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Serveris be rakto – bendras žemėlapis tik skaitomas', ro[0] === true && ro[1] === false && /tik skaityti|read-only/.test(ro[2]), JSON.stringify(ro));
     await ctx.close(); }
 
+  // 17. Keliai aplenkia kliūtis: A* paieška aplink vandenį ir kalnus, tiltai, nubrėžtas kelias pagal reljefą
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(async () => {
+      const G = routeGrid(true), wetIn = P => { let w = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], c = P[i], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 6);
+        for (let s = 1; s < n; s++) { const x = a[0] + (c[0] - a[0]) * s / n, y = a[1] + (c[1] - a[1]) * s / n, i0 = Math.floor(x / G.C), j0 = Math.floor(y / G.C); let near = false;
+          for (let dj = -1; dj <= 1 && !near; dj++) for (let di = -1; di <= 1; di++) if (G.land[(j0 + dj) * G.gw + i0 + di]) { near = true; break; } if (!near) w++; } } return w; };
+      // du sausumos taškai, tarp kurių tiesi linija kerta vandenį, o sausuma juos jungia
+      let pair = null; const cs = S.feats.filter(f => isCity(f)).map(f => f.p[0]);
+      for (let i = 0; i < cs.length && !pair; i++) for (let j = i + 1; j < cs.length; j++) { const a = cs[i], c = cs[j], d = Math.hypot(c[0] - a[0], c[1] - a[1]); if (d > 3000) continue;
+        if (!wetIn([a, c])) continue; const R = routeRoad(a, c, G); if (R && R.len < d * 3) { pair = { d, R }; break; } }
+      let tRe = 0, wet = 0, roads = [];
+      for (let rep = 0; rep < 3; rep++) { const t0 = performance.now(); await rebuildAll(); tRe = performance.now() - t0; routeGrid(true);
+        roads = S.feats.filter(f => f.l === 'roads' && f.t === 'line' && f.g === 'auto'); for (const f of roads) wet += wetIn(f.p); }
+      const G2 = routeGrid(true);
+      return { pair: pair && [Math.round(pair.d), Math.round(pair.R.len), wetIn(pair.R.p)], roads: roads.length, wet, tRe: Math.round(tRe), out: routeRoad([-500, -500], [100, 100], G2) };
+    });
+    ok('Kelių paieška (A*) apeina vandenį', r.pair && r.pair[1] > r.pair[0] && r.pair[2] === 0, JSON.stringify(r.pair));
+    ok('Perkūrus viską keliai nekerta jūros ir ežerų', r.roads > 20 && r.wet === 0 && r.out === null, `kelių ${r.roads}, per vandenį ${r.wet}, ${r.tRe} ms`);
+    // nubrėžtas kelias su „Keliai aplenkia kliūtis“
+    const m = await p.evaluate(() => { setView('flat'); fit(); const cs = S.feats.filter(f => isCity(f)); let a, c;
+      for (const x of cs) for (const y of cs) { const d = Math.hypot(x.p[0][0] - y.p[0][0], x.p[0][1] - y.p[0][1]); if (d > 800 && d < 1600 && !a) { const R = routeRoad(x.p[0], y.p[0]); if (R && R.len > d * 1.15) { a = x; c = y; } } }
+      if (!a) return null; snap(); const n0 = S.feats.length, msg = makeLine('road', [scr(a.p[0]), scr(c.p[0])].map(q => [q[0], q[1]]), S.nid++); changed();
+      const f = S.feats.slice(n0).find(f => f.t === 'line'); return { msg, pts: f ? f.p.length : 0 }; });
+    ok('Nubrėžtas kelias veda pagal reljefą', m && /pagal reljefą/.test(m.msg) && m.pts > 4, JSON.stringify(m));
+    ok('Kelių paieška be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

@@ -2,17 +2,26 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.19.0] – 2026-12-23
+
+### Pridėta
+- **Keliai aplenkia kliūtis** – A* paieška pagal dangos kainą:
+  - visą pasaulį dengiantis kainų tinklelis (~25 km langeliai, sukuriamas per ~0,1 s): sausuma, ežerai ir jūra, upės, esami keliai, aukštis pagal reljefo modelį ir skeno kalnynai;
+  - kelias eina aplink ežerus ir jūrą, vengia kalnų, renkasi perėjas (baudžiama už pakilimą), per upę – su tiltu, o prie esamų kelių prisijungia, užuot ėjęs greta;
+  - kelias supaprastinamas ir išlyginamas, galai lieka gyvenvietėse; jei išlyginimas nukirstų kampą per įlanką, kelias lyginamas mažiau;
+  - kelias netiesiamas, jei gyvenvietė už žemėlapio ribų arba toli nuo sausumos.
+- **„Keliai aplenkia kliūtis (pagal reljefą)“** skiltyje „Ženklai“ (įjungta pagal nutylėjimą): nubrėžtas kelias ar takas veda pagal reljefą tarp jūsų taškų.
+- Generuojant kaimus su keliais ir „Perkurti viską“ keliai tiesiami ta pačia paieška; per upes automatiškai dedami tiltai.
+- 4 nauji naršyklės patikrinimai (iš viso 81): kelias apeina vandenį, perkūrus viską (3 kartus) keliai nekerta jūros ir ežerų, nubrėžtas kelias veda pagal reljefą. Ekrano vaizdas 133.
 
 ### Pakeista
+- Sugeneruoti keliai nebėra beveik tiesios vingiuotos linijos per kalnus – jie seka reljefą.
 - README.en.md suderintas su lietuvišku README:
   - funkcijų sąrašas papildytas svetainės paketu ir bendru žemėlapiu;
-  - skaičiai atnaujinti: 77 naršyklės patikrinimai, 132 ekrano vaizdai, 673 tekstai;
-  - projekto struktūroje – `WEB.md`, `deploy/web/`, bendro žemėlapio API ir duomenų vietos.
-- README: projekto struktūroje nurodyta, kur saugomas bendras žemėlapis (`/var/lib/caldrith`, Docker tomas `/data`).
+  - skaičiai atnaujinti, projekto struktūroje – `WEB.md`, `deploy/web/`, bendro žemėlapio API.
+- README: projekto struktūroje nurodyta, kur saugomas bendras žemėlapis.
 
 ### Patikrinta
-- 1.18.0 `main` šakoje: „Testai“ (77 naršyklės ir 10 Python patikrinimų) ir „dist“ (ZIP paketai) sėkmingi.
 - „Paskelbti (GitHub Pages)“ vis dar nepavyksta, nes Pages saugykloje neįjungtas (*Settings → Pages → Source: GitHub Actions*).
 
 ## [1.18.0] – 2026-12-23

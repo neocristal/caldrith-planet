@@ -671,5 +671,8 @@
  "Neteisingas raktas.": "Nieprawidłowy klucz.",
  "Serveris paleistas be rakto – įrašyti negalima.": "Serwer działa bez klucza – zapis jest wyłączony.",
  "Nepavyko išsaugoti serveryje.": "Nie udało się zapisać na serwerze.",
- "prieš įkeliant iš serverio": "przed wczytaniem z serwera"
+ "prieš įkeliant iš serverio": "przed wczytaniem z serwera",
+ "Keliai aplenkia kliūtis (pagal reljefą)": "Drogi omijają przeszkody (wg rzeźby terenu)",
+ "Nubrėžtas kelias ar takas veda tarp jūsų taškų pigiausiu keliu: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, su tiltais per upes": "Narysowana droga lub ścieżka biegnie między Twoimi punktami najtańszą trasą: wokół jezior i morza, omijając góry, przez przełęcze, z mostami na rzekach",
+ "pagal reljefą": "wg rzeźby terenu"
 }
