@@ -235,6 +235,15 @@ footer b{color:var(--text);font-weight:500}
     <p class="small" id="gMsg" style="margin:6px 0 0">Ledynai prie ašigalių, taiga, mišrūs miškai ir laukai, savanos ir dykumos, prie pusiaujo – atogrąžų miškai, kaip Žemėje. Jūsų pačių objektai neliečiami.</p>
   </section>
   <section>
+    <h2>Bendras žemėlapis (serveris)</h2>
+    <p class="small" id="shStat" style="margin:0 0 6px">Tikrinama, ar serveris saugo bendrą žemėlapį…</p>
+    <div class="row" style="margin:0"><input type="password" id="shTok" placeholder="Raktas įrašymui" autocomplete="off" style="flex:1"></div>
+    <div class="row"><button id="shLoad">⭳ Įkelti iš serverio</button><button id="shSave" class="on">⭱ Išsaugoti į serverį</button></div>
+    <div class="row"><input type="checkbox" id="shAuto"><label for="shAuto" style="min-width:0;flex:1">Sinchronizuoti automatiškai: išsaugoti mano pakeitimus ir gauti kitų</label></div>
+    <div class="row" id="shConf" style="display:none"><button id="shTake">Įkelti naujesnę</button><button id="shForce">Perrašyti savąja</button></div>
+    <p class="small" id="shMsg" style="margin:6px 0 0">Bendras žemėlapis saugomas serveryje (tools/serve.py), kad visi matytų ir redaguotų tą patį. Skaityti gali visi, įrašyti – tik žinantys raktą.</p>
+  </section>
+  <section>
     <h2>Versijos</h2>
     <div class="row" style="margin:0"><input type="text" id="vName" placeholder="Pavadinimas (nebūtinas)"><button id="vSave" class="on">Išsaugoti versiją</button></div>
     <div id="vList" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div>
@@ -318,6 +327,7 @@ footer b{color:var(--text);font-weight:500}
 const INIT = /*DATA*/;
 const KEY = 'engarde_vector_v1', RKM = 6371 * 1.3, CIRC = 2 * Math.PI * RKM;
 const $ = id => document.getElementById(id);
+const HAD_LOCAL = (() => { try { return !!localStorage.getItem('engarde_vector_v1'); } catch (e) { return false; } })();
 
 /* ---------- šoninės juostos skiltys: suskleisti / išskleisti (būsena įsimenama) ---------- */
 (() => {
@@ -539,7 +549,7 @@ async function idbAuto(js) {          // atsarginė kopija IndexedDB – ten tel
 }
 async function idbAutoGet() { const db = await vOpen(); if (!db) return null; return new Promise(res => { try { const r = db.transaction('auto').objectStore('auto').get(KEY); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (e) { res(null); } }); }
 function snap() { undoSt.push(JSON.stringify(S)); if (undoSt.length > 40) undoSt.shift(); redoSt = []; updBtns(); }
-function changed() { TER.ver = (TER.ver || 0) + 1; save(); draw(); }
+function changed() { TER.ver = (TER.ver || 0) + 1; save(); draw(); if (typeof shChanged === 'function') shChanged(); }
 function undo(a, b) {
   if (!a.length) return;
   b.push(JSON.stringify(S)); S = JSON.parse(a.pop()); sel = null; selV = -1;
@@ -3800,9 +3810,65 @@ async function serverZip(web) {
   msg.textContent = (await k4Save('caldrith-planet-server.zip', z)) ? tr('Paketas paruoštas:') + ' ' + (z.size / 1048576).toFixed(1) + ' MB' + (nm ? ', 4K: ' + nm : '') + '. ' + tr('Serveryje: unzip, tada python3 tools/serve.py --host 0.0.0.0') : tr('Nepavyko atsisiųsti.');
 }
 $('srvZip').onclick = () => serverZip(false); $('webZip').onclick = () => serverZip(true);
+/* ---------- bendras žemėlapis serveryje (tools/serve.py: /api/map) ---------- */
+const SH = { ok: false, info: null, ver: 0, pending: false, applying: false, timer: 0, poll: 0, conflict: 0,
+  token: (() => { try { return localStorage.getItem('engarde_token') || ''; } catch (e) { return ''; } })(), auto: (() => { try { return localStorage.getItem('engarde_shauto') === '1'; } catch (e) { return false; } })() };
+const shMsg = t => { $('shMsg').textContent = tr(t); };
+function shTime(t) { try { return new Date(t).toLocaleString(IL.lang === 'lt' ? 'lt-LT' : IL.lang); } catch (e) { return t || ''; } }
+function shUi() {
+  const on = SH.ok; for (const id of ['shTok', 'shLoad', 'shSave', 'shAuto']) $(id).disabled = !on;
+  $('shTok').value = SH.token; $('shAuto').checked = SH.auto;
+  if (!on) { $('shStat').textContent = tr('Bendras saugojimas veikia tik paleidus serverio paketą (tools/serve.py). Statiniame talpinime ir artefakte jo nėra.'); return; }
+  const i = SH.info; $('shStat').textContent = (i.version ? tr('Serveryje: versija') + ' ' + i.version + ' · ' + shTime(i.savedAt) : tr('Serveryje žemėlapio dar nėra.')) + ' · ' + tr(i.writable ? 'įrašyti galima su raktu' : 'tik skaityti (serveris be rakto)') + (SH.ver ? ' · ' + tr('pas jus versija') + ' ' + SH.ver : '');
+}
+async function shInfo() {
+  try { const r = await fetch('api/map/info', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); if (typeof j.version !== 'number') throw 0; SH.ok = true; SH.info = j; }
+  catch (e) { SH.ok = false; SH.info = null; }
+  shUi(); return SH.info;
+}
+function applyState(txt) {                  // visas žemėlapis iš JSON (kaip versijos atkūrimas)
+  const st = JSON.parse(txt); if (!st || !Array.isArray(st.feats) || !Array.isArray(st.layers)) throw new Error('bad');
+  SH.applying = true; snap(); S = st; W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id; sel = null; SELS.clear(); PH.eqc = null;
+  uiLayers(); uiProps(); uiPlanet(); uiCarto(); changed(); SH.applying = false;
+}
+async function shLoad(quiet) {
+  if (!SH.ok) return; try {
+    const r = await fetch('api/map', { cache: 'no-store' });
+    if (r.status === 404) { if (!quiet) shMsg('Serveryje žemėlapio dar nėra – išsaugokite savąjį.'); return; }
+    if (!r.ok) throw 0; const txt = await r.text(), v = +(r.headers.get('ETag') || 0);
+    if (!quiet) await vSave('prieš įkeliant iš serverio', true);
+    applyState(txt); SH.ver = v || SH.ver; SH.pending = false; SH.conflict = 0; $('shConf').style.display = 'none';
+    $('shMsg').textContent = tr('Įkelta iš serverio: versija') + ' ' + SH.ver + '.'; await shInfo();
+  } catch (e) { shMsg('Nepavyko įkelti iš serverio.'); }
+}
+async function shSave(force) {
+  if (!SH.ok) return; if (!SH.token) { shMsg('Įveskite raktą įrašymui.'); $('shTok').focus(); return; }
+  clearTimeout(SH.timer); const h = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SH.token }; if (!force) h['If-Match'] = String(SH.ver);
+  try {
+    const r = await fetch('api/map', { method: 'PUT', headers: h, body: clean() }), j = await r.json().catch(() => ({}));
+    if (r.ok) { SH.ver = j.version; SH.pending = false; SH.conflict = 0; $('shConf').style.display = 'none'; $('shMsg').textContent = tr('Išsaugota serveryje: versija') + ' ' + j.version + ' · ' + shTime(j.savedAt); }
+    else if (r.status === 409) { SH.conflict = j.version; $('shConf').style.display = ''; $('shMsg').textContent = tr('Kažkas įrašė naujesnę versiją') + ' (' + j.version + '). ' + tr('Įkelkite ją arba perrašykite savąja.'); }
+    else if (r.status === 401) shMsg('Neteisingas raktas.');
+    else if (r.status === 403) shMsg('Serveris paleistas be rakto – įrašyti negalima.');
+    else shMsg('Nepavyko išsaugoti serveryje.');
+  } catch (e) { shMsg('Nepavyko išsaugoti serveryje.'); }
+  shInfo();
+}
+function shChanged() {                      // kviečiama iš changed(): automatinis įrašymas po pauzės
+  if (!SH.auto || !SH.ok || SH.applying || !SH.token || EMBED) return; SH.pending = true; clearTimeout(SH.timer); SH.timer = setTimeout(() => shSave(false), 2500);
+}
+function shPoll() {                         // automatinis kitų pakeitimų gavimas
+  clearInterval(SH.poll); if (!SH.auto && !EMBED) return;
+  SH.poll = setInterval(async () => { if (!SH.ok) return; const i = await shInfo(); if (i && i.version > SH.ver) { if (!SH.pending) shLoad(true); else if (!SH.conflict) { SH.conflict = i.version; $('shConf').style.display = ''; $('shMsg').textContent = tr('Kažkas įrašė naujesnę versiją') + ' (' + i.version + '). ' + tr('Įkelkite ją arba perrašykite savąja.'); } } }, 15000);
+}
+$('shTok').oninput = e => { SH.token = e.target.value.trim(); try { localStorage.setItem('engarde_token', SH.token); } catch (er) {} };
+$('shLoad').onclick = () => shLoad(false); $('shSave').onclick = () => shSave(false);
+$('shTake').onclick = () => shLoad(false); $('shForce').onclick = () => shSave(true);
+$('shAuto').onchange = e => { SH.auto = e.target.checked; try { localStorage.setItem('engarde_shauto', SH.auto ? '1' : '0'); } catch (er) {} shPoll(); if (SH.auto && SH.info && SH.info.version > SH.ver) shLoad(true); };
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); k4Render(); i18nUi(); i18nApply(); uiSky();
 if (['world', 'flat', 'globe'].includes(URLP.get('view'))) setView(URLP.get('view'));
 if (EMBED) { resize(); fit(); }
+shInfo().then(i => { if (i && i.version > 0 && (EMBED || SH.auto || !HAD_LOCAL)) shLoad(true); shPoll(); });
 idbAutoGet().then(js => {                  // jei duomenų bazėje naujesnė kopija (pvz. netilpo į localStorage) – ji atkuriama
   if (!js) return; let A; try { A = JSON.parse(js); } catch (e) { return; }
   if (A && A.feats && (A.savedAt || 0) > (S.savedAt || 0) + 1000) { S = A; W = S.W; H = S.H; actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id; PH.eqc = null; uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); draw(); $('ssave').textContent = 'Atkurta iš naršyklės duomenų bazės'; }

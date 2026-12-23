@@ -38,7 +38,7 @@ Pavyzdys – `embed-example.html`.
 
 ## Svarbu
 
-- **Kiekvieno lankytojo pakeitimai lieka jo naršyklėje** (`localStorage`). Svetainė nieko neįrašo, todėl visi mato tą patį pradinį žemėlapį. Pradinis yra tas, kuris įdėtas į `index.html`, o redaktoriaus mygtukas „Svetainei (ZIP)“ įdeda jūsų dabartinį.
+- **Kiekvieno lankytojo pakeitimai lieka jo naršyklėje** (`localStorage`). Svetainė nieko neįrašo, todėl visi mato tą patį pradinį žemėlapį. Pradinis yra tas, kuris įdėtas į `index.html`, o redaktoriaus mygtukas „Svetainei (ZIP)“ įdeda jūsų dabartinį. Jei norite, kad visi matytų ir redaguotų tą patį žemėlapį, naudokite serverio paketą – žr. [SERVER.md](SERVER.md#bendras-žemėlapis).
 - **Atnaujinti:** įkelkite naują `index.html` (ikonų dažniausiai keisti nereikia).
 - **HTTPS** reikalingas funkcijai „Išsaugoti į failą“. Kitkam jis nebūtinas, bet rekomenduojamas.
 
@@ -52,4 +52,4 @@ The editor is a static site (`index.html`, `icons/`, optional `maps/4k/`), so an
 - **Upload:** put the whole content into `public_html/` or into a subfolder (cPanel/FTP; `.htaccess` included), drop it on Netlify or Cloudflare Pages (`_headers` included), enable GitHub Pages, or use `nginx-caldrith.conf`. All paths are relative.
 - **URL parameters:** `lang=lt|en|pl|ja|de|fr`, `view=flat|world|globe`, and `embed=1` for a view-only mode without the sidebar and editing tools.
 - **Embed:** use `<iframe src="…/index.html?embed=1&lang=en" style="width:100%;height:80vh;border:0">` (see `embed-example.html`).
-- Visitors' edits stay in their own browser; everyone starts from the map built into `index.html`.
+- Visitors' edits stay in their own browser; everyone starts from the map built into `index.html`. For one shared map that everyone sees and edits, use the server package (SERVER.md, “Bendras žemėlapis”).

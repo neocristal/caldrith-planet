@@ -4,7 +4,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 
 ## 1. Būtina (pagrindas)
 
-- [ ] **Bendras išsaugojimas debesyje.** Dabar viskas tik naršyklės `localStorage` – išvalius naršyklę ar perėjus į kitą kompiuterį darbas dingsta. Reikia serverio pusės saugojimo (pvz. GitHub, duomenų bazė) ir kelių žmonių redagavimo.
+- [x] **Bendras išsaugojimas serveryje** (1.18.0): bendras žemėlapis `tools/serve.py` serveryje – raktas įrašymui, versijos ir konfliktų aptikimas, 30 atsarginių kopijų, automatinė sinchronizacija. *Dar liko:* naudotojų paskyros ir teisės, pakeitimų sujungimas vienu metu redaguojant.
 - [ ] **Automatinis eksportas į repozitoriją** – projekto JSON ir GeoJSON įrašymas į `data/` vienu mygtuku arba pagal grafiką.
 - [x] **Skeno turinys iš didesnės raiškos skeno** (1.12.0): upės, ežerai, kalnynai, sienos, 70 miestų. Lieka: likusi lapo dalis (už centrinio skeno) – ten ranka pieštų detalių nėra.
 - [ ] **Miestų vardų patikra** – vardai perskaityti iš skeno rankiniu būdu (`tools/scan_features.py`, `CITIES`); dalis gali būti netikslūs.

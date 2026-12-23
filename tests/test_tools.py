@@ -97,3 +97,36 @@ def test_scan_features(tmp_path):
     b = d["box"]
     assert all(b[0] <= c["p"][0] <= b[2] and b[1] <= c["p"][1] <= b[3] for c in d["cities"])
     assert 4 < d["km_per_px"] < 7
+
+
+def test_shared_map_api(tmp_path):
+    """Bendras žemėlapis: skaityti visiems, įrašyti tik su raktu, versijų konfliktas, istorija."""
+    import importlib.util, threading, urllib.request, urllib.error, http.server, functools
+    spec = importlib.util.spec_from_file_location("serve", os.path.join(ROOT, "tools", "serve.py")); sv = importlib.util.module_from_spec(spec); spec.loader.exec_module(sv)
+    sv.Handler.store = sv.Store(str(tmp_path), "raktas")
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(sv.Handler)); port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}/api/map"
+    def req(method, url, body=None, headers=None):
+        r = urllib.request.Request(url, data=body, method=method, headers=headers or {})
+        try:
+            with urllib.request.urlopen(r) as f: return f.status, f.read()
+        except urllib.error.HTTPError as e: return e.code, e.read()
+    try:
+        assert json.loads(req("GET", base + "/info")[1])["version"] == 0
+        assert req("GET", base)[0] == 404
+        m = json.dumps({"layers": [], "feats": [{"id": 1}]}).encode()
+        assert req("PUT", base, m, {"Content-Type": "application/json"})[0] == 401                       # be rakto
+        assert req("PUT", base, m, {"Authorization": "Bearer blogas"})[0] == 401
+        assert req("PUT", base, b'{"kitas": 1}', {"Authorization": "Bearer raktas"})[0] == 400             # ne žemėlapis
+        c, b = req("PUT", base, m, {"Authorization": "Bearer raktas", "If-Match": "0"}); assert c == 200 and json.loads(b)["version"] == 1
+        c, b = req("PUT", base, m, {"Authorization": "Bearer raktas", "If-Match": "0"}); assert c == 409 and json.loads(b)["version"] == 1   # pasenusi versija
+        c, b = req("PUT", base, m.replace(b'1}', b'2}'), {"Authorization": "Bearer raktas", "If-Match": "1"}); assert c == 200 and json.loads(b)["version"] == 2
+        c, b = req("GET", base); assert c == 200 and json.loads(b)["feats"][0]["id"] == 2
+        assert os.listdir(tmp_path / "history") == ["map_v000001.json"]
+        assert json.loads(req("GET", base + "/info")[1])["writable"] is True
+        assert req("GET", f"http://127.0.0.1:{port}/api/../../etc/passwd")[0] in (404, 400)
+        sv.Handler.store = sv.Store(str(tmp_path), "")                                                       # be rakto – tik skaityti
+        assert req("PUT", base, m, {"Authorization": "Bearer "})[0] == 403
+    finally:
+        srv.shutdown()

@@ -2,6 +2,25 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.18.0] – 2026-12-23
+
+### Pridėta
+- **Bendras žemėlapis serveryje** – visi, kas atidaro redaktorių serveryje, mato ir redaguoja tą patį žemėlapį:
+  - skiltis „Bendras žemėlapis (serveris)“: „Įkelti iš serverio“, „Išsaugoti į serverį“, „Sinchronizuoti automatiškai“ (įrašoma po 2,5 s pauzės, kitų pakeitimai gaunami kas 15 s);
+  - įrašyti galima tik su **raktu** (`CALDRITH_TOKEN`); be jo – tik skaityti;
+  - **konfliktų aptikimas**: jei kažkas įrašė naujesnę versiją, niekas neperrašoma – „Įkelti naujesnę“ arba „Perrašyti savąja“;
+  - serveris laiko 30 paskutinių versijų (`history/`); prieš įkeliant iš serverio, dabartinis žemėlapis išsaugomas kaip vietinė versija;
+  - naujoje naršyklėje ir peržiūros režime (`?embed=1`) bendras žemėlapis įkeliamas automatiškai.
+- `tools/serve.py`: API `GET /api/map/info`, `GET /api/map`, `PUT /api/map` (`Authorization: Bearer`, `If-Match`), `--data`, `--token`; atominis įrašymas.
+- Diegimas:
+  - `install.sh` sukuria raktą `/etc/caldrith.env` ir jį parodo;
+  - systemd duomenys – `/var/lib/caldrith` (`StateDirectory`);
+  - Docker – tomas `/data` ir `CALDRITH_TOKEN`.
+- Testai: Python – serverio API (raktas, konfliktas, istorija, tik skaitymas); naršyklėje – 5 nauji (iš viso 77). Ekrano vaizdas 132.
+
+### Pakeista
+- README, README.en.md, SERVER.md, WEB.md – skyrius „Bendras žemėlapis“; ROADMAP – bendras išsaugojimas pažymėtas atliktu.
+
 ## [1.17.0] – 2026-12-23
 
 ### Pridėta

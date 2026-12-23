@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.17.0**:
+Current version – **1.18.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -75,6 +75,7 @@ All screenshots taken during development (130) – [docs/screenshots](docs/scree
 - [Sidebar and renaming](#sidebar-and-renaming)
 - [Website (move to your own site)](#website-move-to-your-own-site)
 - [Linux server (ZIP)](#linux-server-zip)
+  - [Shared map](#shared-map)
 - [Languages and texts](#languages-and-texts)
 - [Project structure](#project-structure)
 - [Rebuilding from sources](#rebuilding-from-sources)
@@ -438,7 +439,7 @@ The editor is a static site, so it can be uploaded to any web hosting: cPanel or
 
 ![The map embedded in another page](docs/screenshots/131_embed.webp)
 
-Each visitor's edits stay in their own browser; everyone starts from the map built into `index.html`.
+Each visitor's edits stay in their own browser; everyone starts from the map built into `index.html`. For a shared map that everyone sees and edits, use the server package (see [Shared map](#shared-map)).
 
 ## Linux server (ZIP)
 
@@ -468,10 +469,25 @@ sudo sh deploy/install.sh
 **Docker:**
 
 ```bash
-docker build -t caldrith . && docker run -d --restart unless-stopped -p 31101:31101 caldrith
+docker build -t caldrith . && docker run -d --restart unless-stopped -p 31101:31101 -v caldrith-data:/data -e CALDRITH_TOKEN=your-key caldrith
 ```
 
-The server only serves files. Each person's changes stay in their own browser, so there is no shared editing. For a public address with HTTPS, put the server behind nginx or Caddy.
+### Shared map
+
+The server keeps **one shared map** that everyone who opens the editor sees and edits. Section **“Shared map (server)”** („Bendras žemėlapis (serveris)“):
+
+- **“⭳ Load from server”** – get the shared map (your current map is saved as a version first);
+- **“⭱ Save to server”** – save yours; needs the **key**;
+- **“Sync automatically”** – your edits are saved after a 2.5 s pause, others’ edits arrive every 15 s;
+- if someone saved a newer version, nothing is overwritten: **“Load newer”** or **“Overwrite with mine”**;
+- in a new browser and in view-only mode (`?embed=1`) the shared map loads automatically;
+- the server keeps the last 30 versions (`history/`).
+
+`install.sh` creates the key itself (`/etc/caldrith.env`) and shows it after installing. With Docker or by hand, use `CALDRITH_TOKEN=your-key`. Without a key the shared map is read-only. Data: `/var/lib/caldrith` (systemd), `/data` (Docker) or `data_shared/`. Details (in Lithuanian): [SERVER.md](SERVER.md#bendras-žemėlapis).
+
+![Shared map](docs/screenshots/132_shared.webp)
+
+Static hosting (website package, GitHub Pages, the artifact) has no shared map – there each visitor's edits stay in their own browser. For a public address with HTTPS, put the server behind nginx or Caddy: the key is sent with every save.
 
 ## Languages and texts
 
