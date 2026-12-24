@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.24.0**:
+Dabartinė versija – **1.25.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -17,7 +17,8 @@ Dabartinė versija – **1.24.0**:
 - **PDF spausdinimui** – žemėlapis, miesto planas ir apylinkės A4–A0 lape spaudos raiška;
 - **kelionės planavimas** – greičiausias maršrutas pėsčiomis, raitu, vežimu ar laivu, dienos ir nakvynės;
 - **terra incognita** – žaidėjai mato tik ištirtas vietas, žaidimo vedėjas jas atidengia;
-- **miesto plano redagavimas** – pastatai, pilis, medžiai, gatvės, upės, ežerai, užrašai, numeruotos svarbios vietos.
+- **miesto plano redagavimas** – pastatai, pilis, medžiai, gatvės, upės, ežerai, užrašai, numeruotos svarbios vietos;
+- **valstybė visai salai vienu spustelėjimu** ir bendros sienos, redaguojamos abiem valstybėms kartu.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -56,7 +57,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (140) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (141) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -271,6 +272,16 @@ Slankiklis „Klimatas“ (−20 %…+20 %) pastumia juostas į šaltesnę arba 
 ## Valstybės ir karo zonos
 
 - **Valstybės** – atskiras sluoksnis. Mygtukas „+ Nauja valstybė“, tada taškai aplink teritoriją. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl bendros sienos sutampa. Kiekviena valstybė turi savo spalvos atspalvį ir pavadinimą ploto centre. **Valstybės siena žymima juoda** brūkšnio–taško linija. Spalva ir siena rodomos tik sausumoje.
+- **„🪣 Visa sala“** – spustelėkite salą ar žemyną:
+  - jei saloje dar nėra valstybių, nauja valstybė gauna **tikslią kranto liniją**;
+  - jei jau yra, užpildoma tik **likusi laisva dalis** be tarpų ir persidengimų, o siena su kaimynu imama **iš jo sienos taškų**;
+  - jau užimtos vietos nebeperimamos.
+- **Bendra siena redaguojama vienu kartu:**
+  - tempiant sienos tašką, toje pačioje vietoje esantis kaimyninės valstybės ar karo zonos taškas juda kartu;
+  - naujas taškas ant bendros kraštinės (dvigubas spustelėjimas) įterpiamas abiem;
+  - ištrintas taškas (Delete) dingsta abiem.
+
+![Visa sala: likusi žemyno dalis](docs/screenshots/141_states_fill.webp)
 - **Karo zonos** – atskiras sluoksnis, zona žymima **zebra** (įstrižomis juostomis):
   - **raudona** – užimta;
   - **žalia** – atgauta;
@@ -612,7 +623,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (782), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (791), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -723,7 +734,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 101 patikrinimas: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas):
+Redaktorius naršyklėje (Playwright; 104 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą):
 
 ```bash
 python3 tools/serve.py

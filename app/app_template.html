@@ -233,9 +233,9 @@ footer b{color:var(--text);font-weight:500}
   </section>
   <section>
     <h2>Valstybės ir karo zonos</h2>
-    <div class="row" style="margin:0"><button id="rState">+ Nauja valstybė</button></div>
+    <div class="row" style="margin:0"><button id="rState">+ Nauja valstybė</button><button id="rFill" title="Spustelėkite salą ar žemyną: valstybė užpildo visą salą arba likusią laisvą jos dalį – siena eina krantu ir kaimynų sienomis">🪣 Visa sala</button></div>
     <div class="row"><button id="rWarO" style="border-color:#c0392b">Užimta</button><button id="rWarR" style="border-color:#2e8b57">Atgauta</button><button id="rWarB" style="border-color:#2563a8">Vyksta mūšiai</button></div>
-    <p class="small" style="margin:6px 0 0">Spustelėkite taškus aplink teritoriją, Enter – baigti. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl sienos sutampa. Valstybės spalva ir juoda siena rodomos tik sausumoje; pavadinimą ir spalvą keiskite pažymėję. Karo zona – zebra.</p>
+    <p class="small" style="margin:6px 0 0">Spustelėkite taškus aplink teritoriją, Enter – baigti, arba „🪣 Visa sala“ – vienu spustelėjimu visa sala ar likusi laisva jos dalis. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl sienos sutampa; bendros sienos taškas tempiamas abiem valstybėms kartu. Valstybės spalva ir juoda siena rodomos tik sausumoje; pavadinimą ir spalvą keiskite pažymėję. Karo zona – zebra.</p>
   </section>
   <section>
     <h2>Fizinis žemėlapis ir srovės</h2>
@@ -2514,7 +2514,7 @@ cv.addEventListener('pointerdown', e => {
   if (f && !lay(f.l).lock) {
     if (f.t === 'poly' || f.t === 'line') {
       const v = hitVertex(f, sx, sy);
-      if (v >= 0) { selV = v; drag.mode = 'vertex'; drag.snapped = false; uiProps(); draw(); return; }
+      if (v >= 0) { selV = v; drag.mode = 'vertex'; drag.snapped = false; drag.links = sharedAt(f, f.p[v]); uiProps(); draw(); return; }
       if (view === 'flat' && e.shiftKey && hitFeat(f, sx, sy)) { drag.mode = 'move'; drag.snapped = false; }
     } else if (hitFeat(f, sx, sy)) { drag.mode = 'move'; drag.snapped = false; }
   }
@@ -2542,7 +2542,7 @@ cv.addEventListener('pointermove', e => {
       } else {
         const f = feat(sel), m = toMap(sx, sy); if (!drag.snapped) { snap(); drag.snapped = true; }
         if (drag.mode === 'rotate') { let a = Math.atan2(sx - rotUI.cx, -(sy - rotUI.cy)) * 180 / Math.PI; if (!e.shiftKey) a = Math.round(a / 5) * 5; f.a = normA(a); }
-        else if (drag.mode === 'vertex') { if (m) f.p[selV] = m; }
+        else if (drag.mode === 'vertex') { if (m) { f.p[selV] = m; for (const [g, i] of drag.links || []) { g.p[i] = [m[0], m[1]]; delete g._b; } } }   // bendros sienos taškas juda abiem valstybėms
         else if (f.t === 'text' || f.t === 'pt') { if (m) f.p[0] = m; }
         else for (const p of f.p) { p[0] += dx / fs; p[1] += dy / fs; }
         delete f._b;
@@ -2651,7 +2651,10 @@ cv.addEventListener('dblclick', e => {
   }
   const f = sel && feat(sel); if (!f || tool !== 'sel' || (f.t !== 'poly' && f.t !== 'line')) return;
   const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, n = nearEdge(f, sx, sy), m = toMap(sx, sy);
-  if (n[0] < 8 && m) { snap(); f.p.splice(n[1] + 1, 0, [Math.round(m[0]), Math.round(m[1])]); selV = n[1] + 1; delete f._b; uiProps(); changed(); }
+  if (n[0] < 8 && m) { snap(); const a = f.p[n[1]], b = f.p[(n[1] + 1) % f.p.length], q = [Math.round(m[0]), Math.round(m[1])];
+    if (f.t === 'poly') for (const [g, i] of sharedAt(f, a)) { const L = g.p.length, nx = (i + 1) % L, pv = (i - 1 + L) % L, same = k => Math.abs(g.p[k][0] - b[0]) < 0.6 && Math.abs(g.p[k][1] - b[1]) < 0.6;
+      if (same(nx)) g.p.splice(i + 1, 0, q.slice()); else if (same(pv)) g.p.splice(i, 0, q.slice()); delete g._b; }      // ta pati kraštinė kaimyninėje valstybėje
+    f.p.splice(n[1] + 1, 0, q); selV = n[1] + 1; delete f._b; uiProps(); changed(); }
 });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => {
@@ -3197,6 +3200,71 @@ async function vRender() {
     d.append(b, t, bl, bd, bx); box.appendChild(d);
   }
 }
+/* ---------- valstybė visai salai ar likusiai jos daliai: siena pagal kranto liniją ir kaimynų sienas ---------- */
+function stateFill(m) {
+  const vis = {}; S.layers.forEach(L => vis[L.id] = L.vis);
+  const lands = S.feats.filter(f => f.t === 'poly' && (f.l === 'land' || f.l === 'gen') && vis[f.l]);
+  const states = S.feats.filter(f => f.t === 'poly' && f.l === 'states');
+  const host = lands.filter(f => inPoly(f.p, m[0], m[1])).sort((a, b) => Math.abs(polyArea(a.p)) - Math.abs(polyArea(b.p)))[0];
+  if (!host) return { err: 'Spustelėkite sausumoje – saloje ar žemyne.' };
+  if (states.some(g => inPoly(g.p, m[0], m[1]))) return { err: 'Ši vieta jau priklauso valstybei.' };
+  const hb = bbox(host), touch = states.filter(g => { const b = g._b || (g._b = bbox(g)); return b[0] < hb[2] && b[2] > hb[0] && b[1] < hb[3] && b[3] > hb[1] && (g.p.some(q => inPoly(host.p, q[0], q[1])) || host.p.some(q => inPoly(g.p, q[0], q[1]))); });
+  if (!touch.length) return { p: host.p.map(q => [q[0], q[1]]), whole: true };       // laisva sala – tiksli kranto linija
+  // rastras: šios salos sausuma, kitos sausumos, užimta kaimynų
+  const bw = hb[2] - hb[0], bh = hb[3] - hb[1], C = Math.max(2, Math.ceil(Math.max(bw, bh) / 700)), M = 4, x0 = hb[0] - M * C, y0 = hb[1] - M * C, gw = Math.ceil(bw / C) + 2 * M + 1, gh = Math.ceil(bh / C) + 2 * M + 1, N = gw * gh;
+  const ras = fill => { const cv0 = document.createElement('canvas'); cv0.width = gw; cv0.height = gh; const x = cv0.getContext('2d'); x.setTransform(1 / C, 0, 0, 1 / C, -x0 / C, -y0 / C); x.fillStyle = '#fff'; fill(x); const d = x.getImageData(0, 0, gw, gh).data, o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = d[i * 4 + 3] > 127 ? 1 : 0; return o; };
+  const path = (x, f) => { x.beginPath(); f.p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); };
+  const land = ras(x => path(x, host)), other = ras(x => { for (const f of lands) if (f !== host) path(x, f); }), occ = ras(x => { for (const g of touch) path(x, g); });
+  const ci = k => [k % gw, k / gw | 0], K = (i, j) => j * gw + i, start = K(Math.floor((m[0] - x0) / C), Math.floor((m[1] - y0) / C));
+  if (!land[start] || occ[start]) return { err: 'Ši vieta jau priklauso valstybei.' };
+  const reg = new Uint8Array(N), st = [start]; reg[start] = 1;
+  while (st.length) { const k = st.pop(), [i, j] = ci(k); for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= gw || nj >= gh) continue; const nk = K(ni, nj); if (!reg[nk] && land[nk] && !occ[nk]) { reg[nk] = 1; st.push(nk); } } }
+  // šiek tiek į jūrą, kad apkirpus pagal krantą neliktų neužpildytų pakrančių (bet ne link kitų salų ir ne į kaimynus)
+  for (let pass = 0; pass < 2; pass++) { const add = []; for (let k = 0; k < N; k++) { if (reg[k] || land[k] || occ[k]) continue; const [i, j] = ci(k); let near = false, bad = false;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= gw || nj >= gh) continue; const nk = K(ni, nj); if (reg[nk]) near = true; if (other[nk] || occ[nk]) bad = true; } if (near && !bad) add.push(k); }
+    for (const k of add) reg[k] = 1; }
+  // kontūras: ribos tarp regiono ir ne regiono langelių (langelių kampais), sujungiamas į žiedus
+  const inR = (i, j) => i >= 0 && j >= 0 && i < gw && j < gh && reg[K(i, j)], nxt = new Map(), key = (a, b) => a * 100003 + b;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { if (!inR(i, j)) continue;               // kraštinės pagal laikrodžio rodyklę (regionas dešinėje)
+    if (!inR(i, j - 1)) nxt.set(key(i, j), [i + 1, j]); if (!inR(i + 1, j)) nxt.set(key(i + 1, j) + 0.5, [i + 1, j + 1]); if (!inR(i, j + 1)) nxt.set(key(i + 1, j + 1) + 0.25, [i, j + 1]); if (!inR(i - 1, j)) nxt.set(key(i, j + 1) + 0.75, [i, j]); }
+  const out = new Map(); for (const [k, v] of nxt) { const b = Math.floor(k); (out.get(b) || out.set(b, []).get(b)).push(v); }
+  let best = []; const used = new Set();
+  for (const [b0] of out) { if (used.has(b0)) continue; const ring = []; let b = b0, guard = 0;
+    while (guard++ < N * 4) { const lst = out.get(b); if (!lst || !lst.length) break; const v = lst.pop(); used.add(b); ring.push([(b / 100003 | 0), b % 100003]); b = key(v[0], v[1]); if (b === b0) break; }
+    if (ring.length > best.length) best = ring; }
+  if (best.length < 4) return { err: 'Laisvos vietos per mažai.' };
+  let P = best.map(([i, j]) => [x0 + i * C, y0 + j * C]);
+  const rdp = (Q, tol) => { if (Q.length < 3) return Q; let mi = 0, md = 0; for (let n = 1; n < Q.length - 1; n++) { const d = segDist(Q[n][0], Q[n][1], Q[0], Q[Q.length - 1])[0]; if (d > md) { md = d; mi = n; } } return md > tol ? rdp(Q.slice(0, mi + 1), tol).slice(0, -1).concat(rdp(Q.slice(mi), tol)) : [Q[0], Q[Q.length - 1]]; };
+  P = rdp(P.concat([P[0]]), C * 0.7).slice(0, -1);
+  // siena su kaimynu – jo paties taškais (bendra siena: vienodi taškai abiem valstybėms)
+  const proj = q => { let b = null; for (const g of touch) for (let i = 0; i < g.p.length; i++) { const a = g.p[i], c = g.p[(i + 1) % g.p.length], d = segDist(q[0], q[1], a, c); if (!b || d[0] < b.d) b = { g, i, t: d[1], d: d[0] }; } return b; };
+  const pr = P.map(proj), on = pr.map(o => o && o.d < C * 1.8);
+  if (on.every(Boolean) || !on.some(Boolean)) return { p: P.map(q => [Math.round(q[0]), Math.round(q[1])]), touch: touch.length };
+  let r0 = on.indexOf(false); const n = P.length, res = [], inserts = [];
+  for (let s0 = 0; s0 < n;) { const i = (r0 + s0) % n; if (!on[i]) { res.push(P[i]); s0++; continue; }
+    const g = pr[i].g; let e = s0; while (e + 1 < n && on[(r0 + e + 1) % n] && pr[(r0 + e + 1) % n].g === g) e++;
+    const a = pr[i], z = pr[(r0 + e) % n], L = g.p.length, ptOf = o => { const p0 = g.p[o.i], p1 = g.p[(o.i + 1) % L]; return [p0[0] + (p1[0] - p0[0]) * o.t, p0[1] + (p1[1] - p0[1]) * o.t]; };
+    const A = ptOf(a), Z = ptOf(z), walk = dir => {         // kaimyno taškai tarp A ir Z: pirmyn (didėjant indeksui) arba atgal
+      const ch = []; if (a.i === z.i && (dir > 0 ? z.t >= a.t : z.t <= a.t)) return ch;
+      let k = dir > 0 ? (a.i + 1) % L : a.i; const end = dir > 0 ? z.i : (z.i + 1) % L;
+      for (let g2 = 0; g2 < L; g2++) { ch.push(g.p[k]); if (k === end) break; k = (k + dir + L) % L; } return ch; };
+    const len = ch => { let s = 0, q = A; for (const c of ch.concat([Z])) { s += Math.hypot(c[0] - q[0], c[1] - q[1]); q = c; } return s; };
+    let runLen = 0; for (let t = s0; t < e; t++) runLen += Math.hypot(P[(r0 + t + 1) % n][0] - P[(r0 + t) % n][0], P[(r0 + t + 1) % n][1] - P[(r0 + t) % n][1]);
+    const f1 = walk(1), f2 = walk(-1), ch = Math.abs(len(f1) - runLen) <= Math.abs(len(f2) - runLen) ? f1 : f2;
+    res.push(A, ...ch.map(c => [c[0], c[1]]), Z); inserts.push([g, a, A], [g, z, Z]); s0 = e + 1; }
+  // kaimyno sienoje – tie patys galiniai taškai (kad abi valstybės turėtų bendrą tašką)
+  for (const [g, o, q] of inserts.sort((x, y) => y[1].i - x[1].i || y[1].t - x[1].t)) { if (g.p.some(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < 0.6)) continue; g.p.splice(o.i + 1, 0, [q[0], q[1]]); delete g._b; }
+  const R = []; for (const q of res) { const r = [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]; if (!R.length || Math.hypot(R[R.length - 1][0] - r[0], R[R.length - 1][1] - r[1]) > 0.3) R.push(r); }
+  return { p: R, touch: touch.length };
+}
+const polyArea = P => { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]); return a / 2; };
+const SHARE_L = ['states', 'war'];          // šių sluoksnių plotai dalijasi sienomis
+function sharedAt(f, q) {                     // kiti plotai, kurių taškas toje pačioje vietoje (bendra siena)
+  if (!SHARE_L.includes(f.l)) return []; const out = [];
+  for (const g of S.feats) { if (g === f || g.t !== 'poly' || !SHARE_L.includes(g.l) || !lay(g.l).vis) continue;
+    for (let i = 0; i < g.p.length; i++) if (Math.abs(g.p[i][0] - q[0]) < 0.6 && Math.abs(g.p[i][1] - q[1]) < 0.6) out.push([g, i]); }
+  return out;
+}
 function snapVertex(pt) {        // valstybių ir karo zonų ribos prilimpa prie kranto ir kaimyninių sienų taškų
   const tol = 10 / curScale(pt); let best = null, bd = tol;
   for (const f of S.feats) {
@@ -3399,7 +3467,7 @@ function delSel() {
   if (SELS.size > 1) { snap(); const n = SELS.size; S.feats = S.feats.filter(g => !SELS.has(g.id)); SELS.clear(); sel = null; selV = -1; uiProps(); changed(); $('hint').textContent = 'Ištrinta objektų: ' + n + '. Ctrl+Z – grąžinti.'; flashHint(4000); return; }
   const f = sel && feat(sel); if (!f) return;
   snap(); SELS.clear();
-  if (selV >= 0 && f.p.length > (f.t === 'poly' ? 3 : 2)) { f.p.splice(selV, 1); selV = -1; delete f._b; }
+  if (selV >= 0 && f.p.length > (f.t === 'poly' ? 3 : 2)) { if (f.t === 'poly') for (const [g, i] of sharedAt(f, f.p[selV]).sort((x, y) => y[1] - x[1])) if (g.p.length > 3) { g.p.splice(i, 1); delete g._b; } f.p.splice(selV, 1); selV = -1; delete f._b; }
   else { S.feats = S.feats.filter(g => g !== f); sel = null; selV = -1; }
   uiProps(); changed();
 }
@@ -3418,7 +3486,7 @@ window.addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); undo(redoSt, undoSt); }
   else if (k === 'enter') finishDraft();
   else if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && sel && feat(sel) && feat(sel).t === 'pt') { e.preventDefault(); snap(); const f = feat(sel); f.a = normA((f.a || 0) + (e.code === 'BracketRight' ? 1 : -1) * (e.shiftKey ? 5 : 15)); uiProps(); changed(); }
-  else if (k === 'escape') { if (tool === 'fog') { setTool('sel'); fogUi(); } if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
+  else if (k === 'escape') { if (tool === 'stfill') setTool('sel'); if (tool === 'fog') { setTool('sel'); fogUi(); } if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
   else if (k === 'backspace' && draft) { e.preventDefault(); draft.p.pop(); draw(); }
   else if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel(); }
   else if ({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k] && !e.ctrlKey && !e.metaKey) setTool({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k]);
@@ -3426,7 +3494,7 @@ window.addEventListener('keydown', e => {
 
 /* ---------- sąsaja ---------- */
 function setTool(t) {
-  tool = t; draft = null; measured = 0;
+  tool = t; draft = null; measured = 0; if ($('rFill')) $('rFill').classList.toggle('on', t === 'stfill');
   document.querySelectorAll('#tools button[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'brush' && (!curSym || CATS[0][1].split(' ').includes(curSym))) curSym = 'forest';
   if (t === 'pt' && !curSym) curSym = 'town';
@@ -3813,6 +3881,15 @@ function startRegion(id, st) {
   flashHint(7000);
 }
 $('rState').onclick = () => startRegion('states');
+$('rFill').onclick = () => { if (tool === 'stfill') { setTool('sel'); return; } ensureRegion('states'); actLay = 'states'; uiLayers(); setTool('stfill'); $('rFill').classList.add('on'); $('hint').textContent = tr('Spustelėkite salą ar žemyną: valstybė užpildys visą salą arba likusią laisvą jos dalį. Esc – baigti.'); flashHint(7000); };
+cv.addEventListener('pointerdown', e => {           // „Visa sala“: spustelėjimas sausumoje sukuria valstybę
+  if (tool !== 'stfill' || e.button !== 0) return; const r = cv.getBoundingClientRect(), m = toMap(e.clientX - r.left, e.clientY - r.top); if (!m) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const R = stateFill(m); if (R.err) { flashMsg(tr(R.err)); return; }
+  snap(); const n = S.feats.filter(g => g.l === 'states' && g.t === 'poly').length, f = { id: S.nid++, l: 'states', t: 'poly', p: R.p, n: 'Valstybė ' + (n + 1), c: STATE_COLS[n % STATE_COLS.length] };
+  S.feats.push(f); sel = f.id; selV = -1; setTool('sel'); uiProps(); changed();
+  flashMsg(tr(R.whole ? 'Valstybė sukurta visai salai – siena eina kranto linija.' : 'Valstybė sukurta laisvai salos daliai – siena su kaimynais bendra (tempiant tašką juda abiem).') + ' ' + tr('Pavadinimą ir spalvą keiskite skiltyje „Pažymėtas objektas“.'));
+}, true);
 $('rWarO').onclick = () => startRegion('war', 'occupied'); $('rWarR').onclick = () => startRegion('war', 'retaken'); $('rWarB').onclick = () => startRegion('war', 'battle');
 function ensurePhysLayer() {
   let L = lay('phys');

@@ -2,6 +2,24 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.25.0] – 2026-12-24
+
+### Pridėta
+- **„🪣 Visa sala“** skiltyje „Valstybės ir karo zonos“ – spustelėjus salą ar žemyną sukuriama valstybė:
+  - laisva sala – tiksli kranto linija (tie patys taškai kaip sausumos);
+  - sala su kitomis valstybėmis – užpildoma likusi laisva dalis (rastras, užpildymas, kontūras, supaprastinimas) be tarpų ir persidengimų;
+  - siena su kaimynu imama iš jo sienos taškų, o galiniai taškai įterpiami ir į kaimyno sieną, todėl siena tikrai bendra;
+  - pakrantė šiek tiek išplečiama į jūrą (bet ne link kitų salų ir ne į kaimynus), kad apkirpus pagal krantą neliktų tarpų;
+  - jau užimtos vietos neperimamos.
+- **Bendros sienos redagavimas vienu kartu** (valstybės ir karo zonos):
+  - tempiant tašką kartu juda toje pačioje vietoje esantis kaimyno taškas;
+  - naujas taškas ant bendros kraštinės įterpiamas abiem;
+  - ištrintas taškas dingsta abiem.
+- 3 nauji naršyklės patikrinimai (iš viso 104). Ekrano vaizdas 141.
+
+### Pakeista
+- README, README.en.md, ROADMAP („Valstybių sienos pagal kranto liniją“ pažymėta atlikta), skilties „Valstybės ir karo zonos“ paaiškinimas.
+
 ## [1.24.0] – 2026-12-24
 
 ### Pridėta

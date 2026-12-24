@@ -23,7 +23,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [x] **Upės pagal aukščio modelį** (1.11.0) ir skeno upės (1.12.0). Lieka: tikslesnis reljefas priartinus.
 - [x] **Tapyta kartografija** su detalumo lygiais (1.12.0). Lieka: greitesnis piešimas silpnuose įrenginiuose, daugiau ženklų variantų.
 - [x] **Keliai aplenkia kliūtis** (1.19.0) – A* paieška pagal dangos kainą: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, tiltai upėse; ir nubrėžtiems, ir sugeneruotiems keliams. Apylinkių žemėlapyje – taip pat (1.20.0).
-- [ ] **Valstybių sienos pagal kranto liniją automatiškai** – vienu mygtuku apvesti visą salą ar žemyną; bendros sienos redagavimas vienu kartu abiem valstybėms.
+- [x] **Valstybių sienos pagal kranto liniją automatiškai** (1.25.0) – „🪣 Visa sala“: visa sala ar likusi laisva jos dalis vienu spustelėjimu; bendros sienos taškai tempiami, įterpiami ir trinami abiem valstybėms kartu.
 - [ ] **Karo zonų laiko juosta** – datos, būklių istorija (užimta → mūšiai → atgauta), peržiūra pagal datą.
 - [ ] **Regioniniai metų laikai** – žiema tik šiaurėje, ruduo tik tam tikrame regione.
 - [ ] **Užrašų išdėstymas be persidengimų** – automatinis pavadinimų perkėlimas, lenkti pavadinimai palei upes ir kalnų grandines.

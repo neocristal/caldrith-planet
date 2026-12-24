@@ -780,5 +780,15 @@
  "Pavadintų pastatų legendoje:": "Named buildings in the legend:",
  "Svarbios vietos": "Notable places",
  "Kad niekas nepersidengtų, nuimta objektų:": "So that nothing overlaps, objects removed:",
- "Čia per ankšta – pasirinkite laisvesnę vietą arba mažesnį dydį.": "Too cramped here – choose a freer spot or a smaller size."
+ "Čia per ankšta – pasirinkite laisvesnę vietą arba mažesnį dydį.": "Too cramped here – choose a freer spot or a smaller size.",
+ "🪣 Visa sala": "🪣 Whole island",
+ "Spustelėkite salą ar žemyną: valstybė užpildo visą salą arba likusią laisvą jos dalį – siena eina krantu ir kaimynų sienomis": "Click an island or continent: the state fills the whole island or its remaining free part – the border follows the coast and the neighbours’ borders",
+ "Spustelėkite salą ar žemyną: valstybė užpildys visą salą arba likusią laisvą jos dalį. Esc – baigti.": "Click an island or continent: the state will fill the whole island or its remaining free part. Esc – finish.",
+ "Spustelėkite sausumoje – saloje ar žemyne.": "Click on land – an island or a continent.",
+ "Ši vieta jau priklauso valstybei.": "This place already belongs to a state.",
+ "Laisvos vietos per mažai.": "Too little free space.",
+ "Valstybė sukurta visai salai – siena eina kranto linija.": "State created for the whole island – the border follows the coastline.",
+ "Valstybė sukurta laisvai salos daliai – siena su kaimynais bendra (tempiant tašką juda abiem).": "State created for the free part of the island – the border with the neighbours is shared (dragging a point moves both).",
+ "Pavadinimą ir spalvą keiskite skiltyje „Pažymėtas objektas“.": "Change the name and colour in the “Selected object” section.",
+ "Spustelėkite taškus aplink teritoriją, Enter – baigti, arba „🪣 Visa sala“ – vienu spustelėjimu visa sala ar likusi laisva jos dalis. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl sienos sutampa; bendros sienos taškas tempiamas abiem valstybėms kartu. Valstybės spalva ir juoda siena rodomos tik sausumoje; pavadinimą ir spalvą keiskite pažymėję. Karo zona – zebra.": "Click points around the territory, Enter – finish, or “🪣 Whole island” – the whole island or its remaining free part in one click. Points snap to the coast and neighboring borders, so borders line up; a point of a shared border is dragged for both states at once. The state color and black border are shown only on land; select it to change the name and color. War zone – zebra stripes."
 }

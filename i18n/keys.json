@@ -482,7 +482,7 @@
  "Įveskite naują kalbos kodą (pvz. es, it, uk).",
  "Pridėta kalba:",
  "Tekstus išverskite sąraše aukščiau.",
- "Spustelėkite taškus aplink teritoriją, Enter – baigti. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl sienos sutampa. Valstybės spalva ir juoda siena rodomos tik sausumoje; pavadinimą ir spalvą keiskite pažymėję. Karo zona – zebra.",
+ "Spustelėkite taškus aplink teritoriją, Enter – baigti, arba „🪣 Visa sala“ – vienu spustelėjimu visa sala ar likusi laisva jos dalis. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl sienos sutampa; bendros sienos taškas tempiamas abiem valstybėms kartu. Valstybės spalva ir juoda siena rodomos tik sausumoje; pavadinimą ir spalvą keiskite pažymėję. Karo zona – zebra.",
  "Sausuma, jūros ir ežerai lieka visada. Prieš valant ir perkuriant versija išsaugoma automatiškai; Ctrl+Z atšaukia.",
  "; raitomis keliu",
  "Gaublys: tempkite ir paleiskite – sukasi toliau ir lėtėja; spustelėkite – sustoja. Spustelėkite objektą ir tampykite jo taškus; dukart spustelėkite kraštinę – naujas taškas. Naujas žemes pieškite įrankiu „Teritorija“.",
@@ -780,5 +780,14 @@
  "Pavadintų pastatų legendoje:",
  "Svarbios vietos",
  "Kad niekas nepersidengtų, nuimta objektų:",
- "Čia per ankšta – pasirinkite laisvesnę vietą arba mažesnį dydį."
+ "Čia per ankšta – pasirinkite laisvesnę vietą arba mažesnį dydį.",
+ "🪣 Visa sala",
+ "Spustelėkite salą ar žemyną: valstybė užpildo visą salą arba likusią laisvą jos dalį – siena eina krantu ir kaimynų sienomis",
+ "Spustelėkite salą ar žemyną: valstybė užpildys visą salą arba likusią laisvą jos dalį. Esc – baigti.",
+ "Spustelėkite sausumoje – saloje ar žemyne.",
+ "Ši vieta jau priklauso valstybei.",
+ "Laisvos vietos per mažai.",
+ "Valstybė sukurta visai salai – siena eina kranto linija.",
+ "Valstybė sukurta laisvai salos daliai – siena su kaimynais bendra (tempiant tašką juda abiem).",
+ "Pavadinimą ir spalvą keiskite skiltyje „Pažymėtas objektas“."
 ]

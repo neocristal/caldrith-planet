@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.24.0**:
+Current version – **1.25.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -17,7 +17,8 @@ Current version – **1.24.0**:
 - **PDF for printing** – the map, town plan and surroundings on A4–A0 at print resolution;
 - **journey planning** – the fastest route on foot, on horseback, by cart or by ship, with days and overnight stops;
 - **terra incognita** – players see only explored places, which the game master reveals;
-- **town plan editing** – buildings, castle, trees, streets, rivers, lakes, labels, numbered notable places.
+- **town plan editing** – buildings, castle, trees, streets, rivers, lakes, labels, numbered notable places;
+- **a state for a whole island in one click** and shared borders edited for both states at once.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -54,7 +55,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (140) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (141) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -269,6 +270,16 @@ The **“Climate”** („Klimatas“) slider (−20 %…+20 %) shifts the zones
 ## States and war zones
 
 - **States** – a separate layer. Click **“+ New state”** („+ Nauja valstybė“), then points around the territory. Points snap to the coast and to neighboring borders, so shared borders coincide. Each state has its own color tint and its name at the center of its area. **The state border is drawn in black** as a dash-dot line. The color and border are shown only on land.
+- **“🪣 Whole island”** („🪣 Visa sala“) – click an island or continent:
+  - if the island has no states yet, the new state gets the **exact coastline**;
+  - if it already has some, only the **remaining free part** is filled, with no gaps or overlaps, and the border with a neighbour is taken **from the neighbour’s own border points**;
+  - places that already belong to a state are not taken over.
+- **A shared border is edited once:**
+  - when you drag a border point, the neighbouring state’s (or war zone’s) point in the same place moves with it;
+  - a new point on a shared edge (double-click) is inserted into both;
+  - a deleted point (Delete) disappears from both.
+
+![Whole island: the rest of the continent](docs/screenshots/141_states_fill.webp)
 - **War zones** – a separate layer; a zone is marked with **zebra** (diagonal stripes):
   - **red** – occupied;
   - **green** – reclaimed;
@@ -610,7 +621,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (782), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (791), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -721,7 +732,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 101 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing):
+Editor in the browser (Playwright; 104 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast):
 
 ```bash
 python3 tools/serve.py

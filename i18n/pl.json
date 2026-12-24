@@ -780,5 +780,15 @@
  "Pavadintų pastatų legendoje:": "Nazwanych budynków w legendzie:",
  "Svarbios vietos": "Ważne miejsca",
  "Kad niekas nepersidengtų, nuimta objektų:": "Aby nic się nie nakładało, usunięto obiektów:",
- "Čia per ankšta – pasirinkite laisvesnę vietą arba mažesnį dydį.": "Za ciasno – wybierz wolniejsze miejsce lub mniejszy rozmiar."
+ "Čia per ankšta – pasirinkite laisvesnę vietą arba mažesnį dydį.": "Za ciasno – wybierz wolniejsze miejsce lub mniejszy rozmiar.",
+ "🪣 Visa sala": "🪣 Cała wyspa",
+ "Spustelėkite salą ar žemyną: valstybė užpildo visą salą arba likusią laisvą jos dalį – siena eina krantu ir kaimynų sienomis": "Kliknij wyspę lub kontynent: państwo wypełni całą wyspę lub jej pozostałą wolną część – granica biegnie brzegiem i granicami sąsiadów",
+ "Spustelėkite salą ar žemyną: valstybė užpildys visą salą arba likusią laisvą jos dalį. Esc – baigti.": "Kliknij wyspę lub kontynent: państwo wypełni całą wyspę lub jej pozostałą wolną część. Esc – zakończ.",
+ "Spustelėkite sausumoje – saloje ar žemyne.": "Kliknij na lądzie – na wyspie lub kontynencie.",
+ "Ši vieta jau priklauso valstybei.": "To miejsce już należy do państwa.",
+ "Laisvos vietos per mažai.": "Za mało wolnego miejsca.",
+ "Valstybė sukurta visai salai – siena eina kranto linija.": "Utworzono państwo na całą wyspę – granica biegnie linią brzegową.",
+ "Valstybė sukurta laisvai salos daliai – siena su kaimynais bendra (tempiant tašką juda abiem).": "Utworzono państwo na wolnej części wyspy – granica z sąsiadami jest wspólna (przeciągnięcie punktu przesuwa oba).",
+ "Pavadinimą ir spalvą keiskite skiltyje „Pažymėtas objektas“.": "Nazwę i kolor zmienisz w sekcji „Zaznaczony obiekt”.",
+ "Spustelėkite taškus aplink teritoriją, Enter – baigti, arba „🪣 Visa sala“ – vienu spustelėjimu visa sala ar likusi laisva jos dalis. Taškai prilimpa prie kranto ir kaimyninių sienų, todėl sienos sutampa; bendros sienos taškas tempiamas abiem valstybėms kartu. Valstybės spalva ir juoda siena rodomos tik sausumoje; pavadinimą ir spalvą keiskite pažymėję. Karo zona – zebra.": "Klikaj punkty wokół terytorium, Enter – zakończ, albo „🪣 Cała wyspa” – jednym kliknięciem cała wyspa lub jej pozostała wolna część. Punkty przyciągają się do brzegu i sąsiednich granic, więc granice się pokrywają; punkt wspólnej granicy przesuwa się dla obu państw naraz. Kolor państwa i czarna granica widoczne są tylko na lądzie; nazwę i kolor zmienisz po zaznaczeniu. Strefa wojny – zebra."
 }
