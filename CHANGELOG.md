@@ -11,6 +11,9 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
   - `deploy/install-backup.sh`, `caldrith-backup.service`, `caldrith-backup.timer` – kasdienė kopija į GitHub savame serveryje; cron ir Docker pavyzdžiai;
   - įtraukta į Linux ZIP paketus; nauji Python testai (iš viso 11).
 
+### Pakeista
+- **Miesto vaizde aiškiau matyti, kad planą galima koreguoti:** dešinėje, po miesto duomenimis, – langelis „✎ Miestą galite koreguoti patys“ su mygtuku „Redaguoti planą“ (pastatai, pilis, medžiai, gatvės, upės, ežerai, užrašai). Išverstas ir „Geografija“. Naujas naršyklės patikrinimas (iš viso 113).
+
 ### Saugumas ir kodo kokybė
 - **CodeQL:**
   - dabar naudojamas išplėstinis saugumo rinkinys (`security-extended`), nustatymai – `.github/codeql/codeql-config.yml`;

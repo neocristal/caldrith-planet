@@ -678,7 +678,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (878), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (881), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -792,7 +792,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 112 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data):
+Editor in the browser (Playwright; 113 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data):
 
 ```bash
 python3 tools/serve.py

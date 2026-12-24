@@ -649,6 +649,15 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Šešiakampių spalvinimas visuose vaizduose, be klaidų', draws.every(x => x === 1) && errs.length === 0, JSON.stringify(draws) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 29. Miesto vaizde aiškiai matyti, kad planą galima redaguoti
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => openCityView(S.feats.find(f => isCity(f)))); await p.waitForTimeout(400);
+    const vis = await p.evaluate(() => !!$('cvHintGo') && $('cvHintGo').offsetParent !== null);
+    if (vis) await p.click('#cvHintGo'); await p.waitForTimeout(300);
+    const on = await p.evaluate(() => CED.on && !!document.querySelector('[data-ct="put"],[data-tool],#cedTools,button') );
+    ok('Miesto vaizde – kvietimas „Redaguoti planą“, atidaro redaktorių', vis && on && errs.length === 0, JSON.stringify({ vis, on }) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

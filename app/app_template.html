@@ -90,6 +90,7 @@ footer b{color:var(--text);font-weight:500}
 #ncDlg{position:fixed;inset:0;background:rgba(10,15,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:14}
 #ncDlg.open{display:flex}
 #ncDlg .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;width:min(760px,100%);height:min(86vh,900px);display:flex;flex-direction:column}
+.cvHint{margin:14px 0 0;padding:10px 12px;border:1px solid var(--accent);border-radius:8px;background:rgba(240,180,60,.08)}.cvHint button{margin-top:8px;width:100%;background:var(--accent);color:#1b1408;border-color:var(--accent);font-weight:600}
 .ncRow{display:flex;gap:10px;align-items:center;padding:5px;border:1px solid var(--line);border-radius:6px;margin:4px 0;background:var(--panel2)}
 .ncRow.ok{border-color:#2e8b57}
 .ncImg{flex:0 0 auto;border-radius:4px;border:1px solid #b9ab86;background-color:#fff}
@@ -1071,7 +1072,8 @@ function openCityView(f, keep) {
   const r = cityRec(f); $('cvTitle').textContent = (f.n || CTYPE[r.type || cityType(f)] || 'Miestas') + ' · ' + (CTYPE[r.type || cityType(f)] || '');
   const rows = [['Tipas', CTYPE[r.type || cityType(f)]], ['Gyventojų', r.pop ? r.pop.toLocaleString('lt-LT') : ''], ['Valdovas', r.ruler], ['Valstybė', r.state || stateAt(f.p[0])], ['Geografija', (() => { const G = cityGeoText(f); return G.text + G.issues.map(i => '\n⚠ ' + i[0]).join(''); })()], ['Frakcijos, gildijos', r.factions], ['Prekės, ištekliai', r.goods], ['Gynyba', r.defense], ['Istorija ir aprašymas', r.history], ['Pastabos', r.notes]];
   const ll = lonlat(f.p[0][0], f.p[0][1]);
-  $('cityInfo').innerHTML = '<h2 style="margin:0 0 4px;font:600 16px var(--map);color:var(--accent)"></h2><div class="small num">' + Math.abs(ll[1]).toFixed(2) + '° ' + (ll[1] >= 0 ? 'Š' : 'P') + ', ' + Math.abs(ll[0]).toFixed(2) + '° ' + (ll[0] >= 0 ? 'R' : 'V') + '</div><dl style="margin:0"></dl>' + (rows.slice(1).every(q => !q[1] || q[0] === 'Geografija') ? '<p class="small">Aprašymo dar nėra. Spauskite „Aprašyti miestą“.</p>' : '');
+  $('cityInfo').innerHTML = '<h2 style="margin:0 0 4px;font:600 16px var(--map);color:var(--accent)"></h2><div class="small num">' + Math.abs(ll[1]).toFixed(2) + '° ' + (ll[1] >= 0 ? 'Š' : 'P') + ', ' + Math.abs(ll[0]).toFixed(2) + '° ' + (ll[0] >= 0 ? 'R' : 'V') + '</div><dl style="margin:0"></dl>' + (rows.slice(1).every(q => !q[1] || q[0] === 'Geografija') ? '<p class="small">Aprašymo dar nėra. Spauskite „Aprašyti miestą“.</p>' : '') + (CVMODE === 'env' ? '' : '<div class="cvHint"><b>✎ Miestą galite koreguoti patys</b><br><span class="small">Pastatai, pilis, medžiai, gatvės, upės, ežerai ir užrašai – pridėti, tempti, pasukti, ištrinti.</span><button id="cvHintGo" class="primary">✎ Redaguoti planą</button></div>');
+  if ($('cvHintGo')) $('cvHintGo').onclick = () => $('cvEditPlan').click();
   $('cityInfo').querySelector('h2').textContent = f.n || 'Be pavadinimo';
   const dl = $('cityInfo').querySelector('dl'); for (const [k, v] of rows) if (v) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
   $('cityView').classList.add('on'); $('cvEditPlan').style.display = CVMODE === 'env' ? 'none' : ''; if (CED.on) cedPanel(); drawEnvOrCity();
