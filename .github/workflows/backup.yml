@@ -1,0 +1,47 @@
+name: Atsarginė kopija
+# Kas parą (ir ranka: Actions → „Atsarginė kopija“ → Run workflow) paima bendrą žemėlapį iš JŪSŲ serverio
+# per /api/map ir įrašo į šios saugyklos aplanką backups/ (JSON ir SQLite), su commit į main.
+# Įjungti: Settings → Secrets and variables → Actions → Variables → New variable:
+#   CALDRITH_URL = https://jusu-serveris (serveris turi būti pasiekiamas iš interneto).
+# Kol kintamojo nėra, darbo eiga nieko nedaro ir parašo pastabą. Serveriams be viešo adreso – tools/backup.py --git (BACKUP.md).
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # įrašyti kopiją į backups/
+    steps:
+      - name: Ar nurodytas serveris?
+        id: cfg
+        env:
+          URL: ${{ vars.CALDRITH_URL }}
+        run: |
+          if [ -z "$URL" ]; then echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Atsarginė kopija neįjungta::Nurodykite serverį: Settings → Secrets and variables → Actions → Variables → CALDRITH_URL (žr. BACKUP.md)."
+          else echo "on=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
+        if: steps.cfg.outputs.on == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4; do git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" . && break; rm -rf ./* ./.git; sleep $((i * 10)); done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Kopija ir commit
+        if: steps.cfg.outputs.on == 'true'
+        env:
+          URL: ${{ vars.CALDRITH_URL }}
+        run: |
+          python3 tools/backup.py --url "$URL"
+          python3 tools/backup.py --url "$URL" --sqlite backups/caldrith.db
+          git add backups
+          if git diff --cached --quiet; then echo "Pakeitimų nėra"; exit 0; fi
+          git commit -q -m "Atsarginė kopija: bendras žemėlapis ($(date -u +%Y-%m-%d))"
+          for i in 1 2 3 4; do git push -q origin "HEAD:$GITHUB_REF_NAME" && break; sleep $((i * 5)); git pull -q --rebase origin "$GITHUB_REF_NAME"; done

@@ -637,7 +637,7 @@ sudo sh deploy/install.sh
 
 **Updating to a new version:** unpack the new package over the old one; Docker – `docker build -t caldrith .`, then `docker stop caldrith && docker rm caldrith` and the same `docker run …` (the shared map in the volume is kept); systemd – run `sudo sh deploy/install.sh` again. Until you do, the server keeps running the old version. Details (in Lithuanian): [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
-**Backups and restore.** `python3 tools/backup.py` backs up the shared map to `backups/` (JSON) or `--sqlite backups/caldrith.db` (SQLite); with `--git` it goes straight to GitHub. `sudo sh deploy/install-backup.sh` installs a daily backup (systemd timer). To restore into the server database use `tools/restore.py` (through the API with the key, or straight into the data folder / Docker volume). Details (in Lithuanian): [BACKUP.md](BACKUP.md).
+**Backups and restore.** `python3 tools/backup.py` backs up the shared map to `backups/` (JSON) or `--sqlite backups/caldrith.db` (SQLite); with `--git` it goes straight to GitHub. `sudo sh deploy/install-backup.sh` installs a daily backup (systemd timer); if the server is reachable from the internet, the GitHub workflow “Atsarginė kopija” can also back it up into `backups/` (set `CALDRITH_URL`). To restore into the server database use `tools/restore.py` (through the API with the key, or straight into the data folder / Docker volume). Details (in Lithuanian): [BACKUP.md](BACKUP.md).
 
 **Docker:**
 

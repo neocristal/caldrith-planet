@@ -9,6 +9,7 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
   - versija ir aprašas – iš viršutinio `CHANGELOG.md` skyriaus;
   - sukuriama žyma `vX.Y.Z`, laida ir trys ZIP paketai;
   - jei tokia laida jau yra, sustoja; galima pažymėti kaip bandomąją.
+- **Atsarginė kopija iš GitHub** – darbo eiga „Atsarginė kopija“ (`.github/workflows/backup.yml`) kas parą paima bendrą žemėlapį iš jūsų serverio (`CALDRITH_URL` saugyklos kintamuosiuose) ir įrašo į `backups/` (JSON ir SQLite); kol adresas nenurodytas – nieko nedaro. Aplankas `backups/` su paaiškinimu.
 - **GitHub saugyklos tvarka:**
   - Dependabot kas savaitę siūlo GitHub Actions veiksmų atnaujinimus (pvz. Node 20 → 24);
   - klaidų ir pasiūlymų formos („Issues“), saugumo spragoms – nuoroda į privatų pranešimą;

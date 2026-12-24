@@ -639,7 +639,7 @@ sudo sh deploy/install.sh
 
 **Atnaujinti į naują versiją:** išpakuokite naują paketą vietoj senojo; Docker – `docker build -t caldrith .`, tada `docker stop caldrith && docker rm caldrith` ir tas pats `docker run …` (bendras žemėlapis tome išlieka); systemd – dar kartą `sudo sh deploy/install.sh`. Kol neatnaujinsite, serveryje veiks senoji versija. Išsamiau – [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
-**Atsarginės kopijos ir atkūrimas.** `python3 tools/backup.py` padaro bendro žemėlapio kopiją į `backups/` (JSON) arba `--sqlite backups/caldrith.db` (SQLite); su `--git` – iškart į GitHub. `sudo sh deploy/install-backup.sh` įdiegia kasdienę kopiją (systemd laikmatis). Atkurti į serverio duomenų bazę – `tools/restore.py` (per API su raktu arba tiesiai į aplanką / Docker tomą). Viskas – [BACKUP.md](BACKUP.md).
+**Atsarginės kopijos ir atkūrimas.** `python3 tools/backup.py` padaro bendro žemėlapio kopiją į `backups/` (JSON) arba `--sqlite backups/caldrith.db` (SQLite); su `--git` – iškart į GitHub. `sudo sh deploy/install-backup.sh` įdiegia kasdienę kopiją (systemd laikmatis); jei serveris pasiekiamas iš interneto, kopijas į `backups/` gali daryti ir GitHub darbo eiga „Atsarginė kopija“ (nurodykite `CALDRITH_URL`). Atkurti į serverio duomenų bazę – `tools/restore.py` (per API su raktu arba tiesiai į aplanką / Docker tomą). Viskas – [BACKUP.md](BACKUP.md).
 
 **Docker:**
 
