@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
         run: for i in 1 2 3 4; do git clone --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" . && break; rm -rf ./* ./.git; sleep $((i * 10)); done
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: pip install numpy scipy pillow pytest shapely opencv-python-headless scikit-image
       - run: python -m pytest -q tests
