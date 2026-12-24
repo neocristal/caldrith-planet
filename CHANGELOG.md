@@ -2,6 +2,21 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.27.0] – 2026-12-24
+
+### Pridėta
+- **Miestų vardų patikra** – skiltis „Miestai ir geografija“ → „Tikrinti vardus pagal skeną“:
+  - kiekvienam iš 70 skeno miestų – **iškarpa iš ranka rašyto skeno** (apskritimas ir užrašas), vardas, kurį galima taisyti, ir „Teisingai“;
+  - Enter patvirtina ir pereina prie kito; filtras „Tik nepatikrinti“, paieška, ⌖ – parodyti miestą žemėlapyje;
+  - skaitiklis „Patikrinta: N / 70“; patvirtinimai (`nok`) saugomi su projektu;
+  - vardo pakeitimai veikia ir kitomis kalbomis (kaip vardo keitimas žemėlapyje);
+  - seniems projektams miestas su skeno vardu susiejamas pagal vietą.
+- **`tools/name_crops.py`** – iškarpų lapas `app/icons/scan_names.webp` (154 KB) ir `data/scan_names.json`; `build.py` juos įdeda į `index.html`, o skeno miestams prideda numerį `sn`.
+- 1 naujas naršyklės patikrinimas (iš viso 109). Ekrano vaizdas 144.
+
+### Pakeista
+- README, README.en.md, ROADMAP („Miestų vardų patikra“ pažymėta atlikta; liko kraštų ir jūrų pavadinimai).
+
 ## [1.26.2] – 2026-12-24
 
 ### Saugumas

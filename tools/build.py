@@ -108,7 +108,7 @@ if os.path.exists(SF):
     for p in sf.get("borders", []): add("borders", "line", p, "", g="scan")
     k = [l["id"] for l in layers].index("labels")
     layers.insert(k, dict(id="towns", name="Miestai (iš skeno)", stroke="#3a2a1c", fill="#3a2a1c", fo=0, w=1, vis=True, lock=False, add=k))
-    for c in sf.get("cities", []): add("towns", "pt", [c["p"]], c["n"], ic="sym:" + c["k"], g="scan")
+    for i, c in enumerate(sf.get("cities", [])): add("towns", "pt", [c["p"]], c["n"], ic="sym:" + c["k"], g="scan", sn=i)   # sn – skeno miesto numeris (vardų patikrai)
     mtns = sf.get("mountains", []); scanbox = sf.get("box")
     for l in layers:                       # seni sutrupėję vektoriai – paslėpti (lieka sluoksnių sąraše)
         if l["id"] in ("lines", "detail"): l["vis"] = False
@@ -131,6 +131,13 @@ if os.path.isdir(I18):
         if fn.endswith(".json") and fn not in ("keys.json", "names.json"): tr[fn[:-5]] = json.load(open(os.path.join(I18, fn), encoding="utf-8"))
 html = html.replace("/*I18N*/{}", json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
 NM = os.path.join(I18, "names.json")
+# skeno miestų iškarpos vardų patikrai (tools/name_crops.py)
+SN, SNI = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "scan_names.json"), os.path.join("icons", "scan_names.webp")
+if os.path.exists(SN) and os.path.exists(SNI) and os.path.exists(SF):
+    import base64
+    sn = json.load(open(SN, encoding="utf-8")); sn["img"] = "data:image/webp;base64," + base64.b64encode(open(SNI, "rb").read()).decode()
+    sn["p"] = [c["p"] for c in json.load(open(SF, encoding="utf-8")).get("cities", [])]
+    html = html.replace("/*SCANNAMES*/null", json.dumps(sn, ensure_ascii=False, separators=(",", ":")))
 html = html.replace("/*NAMES*/{}", json.dumps(json.load(open(NM, encoding="utf-8")) if os.path.exists(NM) else {}, ensure_ascii=False, separators=(",", ":")))
 print("vertimai:", ", ".join("%s %d" % (k, len(v)) for k, v in tr.items()))
 open("index.html", "w", encoding="utf-8").write(html)

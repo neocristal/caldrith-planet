@@ -821,5 +821,19 @@
  "Atradimas": "Discovery",
  "Pabaisa": "Monster",
  "Žemės drebėjimas": "Earthquake",
- "Įvykiai": "Events"
+ "Įvykiai": "Events",
+ "Miestų vardų patikra": "City name check",
+ "Vardai perskaityti iš ranka rašyto skeno. Palyginkite su iškarpa, pataisykite ir pažymėkite „Teisingai“. Enter – patvirtinti ir pereiti prie kito.": "The names were read from the hand-written scan. Compare with the clipping, correct them and tick “Correct”. Enter – confirm and go to the next.",
+ "Ieškoti": "Search",
+ "Tik nepatikrinti": "Unchecked only",
+ "Tikrinti vardus pagal skeną": "Check names against the scan",
+ "Palyginti miestų vardus su ranka rašytu skenu ir pataisyti": "Compare city names with the hand-written scan and correct them",
+ "Iškarpa iš skeno": "Clipping from the scan",
+ "Vardas": "Name",
+ "Skene perskaityta:": "Read from the scan:",
+ "pakeista": "changed",
+ "Teisingai": "Correct",
+ "Rodyti žemėlapyje": "Show on the map",
+ "Visi vardai patikrinti.": "All names checked.",
+ "Patikrinta:": "Checked:"
 }
