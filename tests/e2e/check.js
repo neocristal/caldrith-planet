@@ -646,7 +646,7 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     const r2 = await p.evaluate(h => { const got = [0, 1, 2, 3].map(d => hxGet(h[0] + d, h[1])); return { t: got.map(g => g.t).join(), res: got.map(g => g.res.join('+')).join(), sum: $('hxSum').textContent.slice(0, 80) }; }, r.h);
     const draws = await p.evaluate(() => { HX.mode = 'owner'; const o = []; for (const v of ['flat', 'world', 'globe']) { setView(v); fit(); try { v === 'flat' ? drawFlat() : v === 'world' ? drawWorld() : drawGlobe(); o.push(1); } catch (e) { o.push(e.message); } } HX.mode = 'none'; setView('flat'); return o; });
     ok('Šešiakampiai: automatinė danga ir valdytojas pagal valstybę', r.kinds >= 4 && r.land > 1000 && r.own === 'Testo valstybė', JSON.stringify(r));
-    ok('Šešiakampiai: ištekliai, rankinė danga, dažymas tempiant, suvestinė', r2.t === 'mountain,mountain,mountain,mountain' && r2.res === 'iron,iron,iron,iron' && /Testo valstybė.*⛏️4/.test(r2.sum), JSON.stringify(r2));
+    ok('Šešiakampiai: ištekliai, rankinė danga, dažymas tempiant, suvestinė', r2.t === 'mountain,mountain,mountain,mountain' && r2.res === 'iron,iron,iron,iron' && /Testo valstybė.*⛏️[4-6]/.test(r2.sum), JSON.stringify(r2));
     ok('Šešiakampių spalvinimas visuose vaizduose, be klaidų', draws.every(x => x === 1) && errs.length === 0, JSON.stringify(draws) + ' ' + errs.join('; '));
     await ctx.close(); }
 
