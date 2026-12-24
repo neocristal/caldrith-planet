@@ -103,6 +103,17 @@ Arba tiesiai iš tomo, laikinu konteineriu:
 docker run --rm -v caldrith-data:/data:ro -v "$PWD":/repo -w /repo python:3.12-slim python3 tools/backup.py --data /data --history
 ```
 
+## Iš naršyklės ar artefakto į savo serverį
+
+Jei žemėlapį redagavote naršyklėje (Claude artefakte, faile ar svetainėje), jis saugomas toje naršyklėje. Perkelti į savo serverį:
+
+1. Redaktoriuje skiltyje **„Bendras žemėlapis (serveris)“** spauskite **„⭳ Atsisiųsti atsarginę kopiją“** – atsisiunčiamas `caldrith_kopija_<data>_<laikas>.json` (visas žemėlapis: miestai, planai su variantais, šešiakampiai, įvykiai, vertimai).
+2. Įkelkite į serverį vienu iš būdų:
+   - atidarykite **savo serverio** redaktorių → **„Importuoti“** → pasirinkite failą → **„⭱ Išsaugoti į serverį“** (su raktu);
+   - arba serveryje: `sudo python3 tools/restore.py caldrith_kopija_….json --data /var/lib/caldrith && sudo systemctl restart caldrith`;
+   - arba per API: `CALDRITH_TOKEN=raktas python3 tools/restore.py caldrith_kopija_….json --url https://jusu-serveris`.
+3. Kopiją galima įdėti ir į saugyklą: `backups/` aplanke (`git add backups/… && git commit && git push`).
+
 ## 3. Atkūrimas (importas atgal į serverio duomenų bazę)
 
 Atkuriant įrašoma **nauja versija**, o dabartinė lieka serverio istorijoje (`history/`), todėl atkūrimą galima atšaukti.

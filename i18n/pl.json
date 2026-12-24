@@ -902,5 +902,9 @@
  "P": "Pd",
  "PV": "Pd-Zach",
  "V": "Zach",
- "ŠV": "Pn-Zach"
+ "ŠV": "Pn-Zach",
+ "⭳ Atsisiųsti atsarginę kopiją": "⭳ Pobierz kopię zapasową",
+ "Visas dabartinis žemėlapis (miestai, planai, šešiakampiai, įvykiai) vienu JSON failu su data": "Cała bieżąca mapa (miasta, plany, heksy, wydarzenia) w jednym pliku JSON z datą",
+ "Atsisiųsta": "Pobrano",
+ "Kopiją įkelkite į savo serverį: atidarykite jo redaktorių → „Importuoti“ → „⭱ Išsaugoti į serverį“ (su raktu), arba serveryje": "Wczytaj kopię na własny serwer: otwórz jego edytor → „Importuj” → „⭱ Zapisz na serwerze” (z kluczem), albo na serwerze"
 }
