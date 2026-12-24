@@ -124,6 +124,7 @@ footer b{color:var(--text);font-weight:500}
 #pal button{padding:2px;height:38px;display:flex;align-items:center;justify-content:center;background:#f0e5c9;border-color:#b9ab86}
 #pal button.on{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
 #pal canvas{position:static;width:30px;height:30px;touch-action:auto;pointer-events:none}
+button canvas{position:static;inset:auto;touch-action:auto;pointer-events:none;margin:auto}   /* ženklų mygtukai (pvz. miesto plano redaktoriuje) – drobelė mygtuko viduje, ne skydelio kampe */
 @media (max-width:760px){
   body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 30% auto}
   header{padding:5px 8px;gap:4px 8px}
@@ -4880,18 +4881,20 @@ setView(['flat', 'world', 'globe'].includes(v0) ? v0 : 'world');
 /* Aplinkos ikonos (icons/manifest.json + icons/atlas.webp, paruošta slice_icons.py ir make_atlas.py):
    kiekviena priskirta rūšiai (kalnai, miškas, pelkė…) ir tampa tos rūšies piešinio variantu; visas jas galima rinktis ir po vieną. */
 const ATLASES = {}, SEASON_KEY = { autumn: 'r', winter: 'z' };
+// paveikslėliai įkeliami vėliau nei UI: kai atkeliauja, perpiešiami ir paletė, ir miesto plano redaktoriaus mygtukai, ir atviras miesto vaizdas
+let ilT = 0; function iconsLoaded() { clearTimeout(ilT); ilT = setTimeout(() => { uiPal(); draw(); if (typeof CED !== 'undefined' && CED.on) cedPanel(); if ($('cityView') && $('cityView').classList.contains('on') && typeof drawEnvOrCity === 'function') drawEnvOrCity(); }, 60); }
 fetch('icons/manifest.json').then(r => r.ok ? r.json() : null).then(man => {
   if (!Array.isArray(man) || !man.length) return;
   const sems = {}, cats = {}, order = [];
   for (const e of man) {
     const a = e.a || (e.x != null ? 'atlas.webp' : null);
-    if (a && !ATLASES[a]) { const im = new Image(); im.onload = () => { uiPal(); draw(); }; im.src = 'icons/' + a; ATLASES[a] = im; }
+    if (a && !ATLASES[a]) { const im = new Image(); im.onload = iconsLoaded; im.src = 'icons/' + a; ATLASES[a] = im; }
     const sem = e.sem || e.id; if (!sems[sem]) { sems[sem] = { e, v: {} }; order.push(sem); }
     sems[sem].v[e.season || 'v'] = e;
   }
   const mk = e => {      // vieno varianto piešimas
     const m = Math.max(e.w || 1, e.h || 1), dw = 20 * (e.w || 1) / m, dh = 20 * (e.h || 1) / m, a = e.a || (e.x != null ? 'atlas.webp' : null);
-    let img = a ? ATLASES[a] : null; if (!img) { img = new Image(); img.onload = () => draw(); img.src = 'icons/' + e.file; }
+    let img = a ? ATLASES[a] : null; if (!img) { img = new Image(); img.onload = iconsLoaded; img.src = 'icons/' + e.file; }
     return c => { if (img.complete && img.naturalWidth) { c.imageSmoothingQuality = 'high'; a ? c.drawImage(img, e.x, e.y, e.w, e.h, -dw / 2, 9 - dh, dw, dh) : c.drawImage(img, -dw / 2, 9 - dh, dw, dh); } };
   };
   for (const sem of order) {
