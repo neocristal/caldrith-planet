@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.23.0**:
+Current version – **1.24.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -16,7 +16,8 @@ Current version – **1.23.0**:
 - **roads avoid obstacles** – lakes, sea and mountains, going through passes, with bridges over rivers; both on the world map and in the surroundings map;
 - **PDF for printing** – the map, town plan and surroundings on A4–A0 at print resolution;
 - **journey planning** – the fastest route on foot, on horseback, by cart or by ship, with days and overnight stops;
-- **terra incognita** – players see only explored places, which the game master reveals.
+- **terra incognita** – players see only explored places, which the game master reveals;
+- **town plan editing** – buildings, castle, trees, streets, rivers, lakes, labels, numbered notable places.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -53,7 +54,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (138) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (140) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -75,6 +76,7 @@ All screenshots taken during development (138) – [docs/screenshots](docs/scree
 - [Journey planning](#journey-planning)
 - [Terra incognita (for players)](#terra-incognita-for-players)
 - [Cities: plan and description](#cities-plan-and-description)
+  - [Editing the town plan](#editing-the-town-plan)
 - [Cartography](#cartography)
 - [Placement check (nothing overlaps)](#placement-check-nothing-overlaps)
 - [Scale and thinning](#scale-and-thinning)
@@ -341,6 +343,32 @@ When you select a city (capital, city, town, village, port, fortress or quarter 
 Descriptions are saved together with the map (project JSON, field `cities`). **SQLite**: in the editor “Export → Cities (SQLite .sql)” („Eksportuoti → Miestai (SQLite .sql)“) or `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
 
 
+### Editing the town plan
+
+In the town plan window, the **“✎ Edit plan”** button opens the editor. The generated plan can be changed however you like – as in old town maps:
+
+- **Select and drag:**
+  - drag a building, label, street, river or lake;
+  - **Delete** removes it, **[** and **]** rotate, **+** and **−** change the size;
+  - in the panel: name, size, rotation (for a river – width).
+- **Building** – a palette by group: houses, buildings (church, inn, market hall, mill…), **castle and defences** (castle gate, towers, gates, walls, palisades), squares and gardens, trees and nature, ruins. A size is suggested by type (a castle is larger).
+- **Trees** – a brush: drag to plant trees or a forest.
+- **Street**, **River**, **Lake** – click the points (Enter or double-click to finish). Where a street crosses a river – a bridge.
+- **Label** – free text on the plan (a place name, a quarter); the size can be changed.
+- **Named buildings** get a number and appear in the **“Notable places”** legend in the corner of the plan.
+- **Nothing overlaps:**
+  - a building is placed in the nearest free spot;
+  - one dropped on another moves aside;
+  - a new street, river or lake removes the houses, trees and fields under it (Ctrl+Z restores them);
+  - trees are not planted on fields or water.
+- **Undo** (Ctrl+Z), **“Restore generated”** (click twice).
+- **Saving:** manual changes are saved with the city (in the project, versions and the shared server map). “Another variant” discards them only when clicked twice.
+- The generated plan now also has **cross streets between the houses** (rings around the square), and wall towers and gates no longer sit on houses.
+
+| Editor | Generated plan |
+|---|---|
+| ![Town plan editor](docs/screenshots/139_city_editor.webp) | ![Streets between houses](docs/screenshots/140_city_streets.webp) |
+
 ### Surroundings map
 
 When you select any settlement or castle (capital, city, town, village, fortress, port), a **“Surroundings”** („Apylinkės“) button appears. In the city plan window it switches to the surroundings and back. It opens a detailed map of the area around it:
@@ -582,7 +610,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (746), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (782), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -693,7 +721,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 96 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita):
+Editor in the browser (Playwright; 101 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing):
 
 ```bash
 python3 tools/serve.py

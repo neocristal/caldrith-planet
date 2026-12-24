@@ -35,7 +35,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 
 - [ ] **Miesto plano mastelis**: gatvių, sienų ir palisadų dalys jungiasi į ištisinę gatvę ar sieną, prilimpa tinkleliu.
 - [x] **Miesto generatorius** (1.3.0).
-- [ ] **Miesto plano redagavimas**: pastatų tampymas, pavadinimai gatvėms ir pastatams, išsaugomi rankiniai pakeitimai.
+- [x] **Miesto plano redagavimas** (1.24.0): pastatų pridėjimas, tampymas, sukimas, dydis, trynimas; medžių teptukas; gatvės, upės, ežerai, užrašai; pastatų pavadinimai su numeruota legenda; rankiniai pakeitimai saugomi su miestu.
 - [x] **Miesto aprašai** su SQLite eksportu (1.3.0).
 - [ ] **Bendra SQLite / serverio duomenų bazė** miestams ir įvykiams, kad aprašymus matytų visi žaidėjai.
 

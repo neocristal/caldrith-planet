@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.23.0**:
+Dabartinė versija – **1.24.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -16,7 +16,8 @@ Dabartinė versija – **1.23.0**:
 - **keliai aplenkia kliūtis** – ežerus, jūrą ir kalnus, eina per perėjas, per upes – tiltai; ir pasaulyje, ir apylinkių žemėlapyje;
 - **PDF spausdinimui** – žemėlapis, miesto planas ir apylinkės A4–A0 lape spaudos raiška;
 - **kelionės planavimas** – greičiausias maršrutas pėsčiomis, raitu, vežimu ar laivu, dienos ir nakvynės;
-- **terra incognita** – žaidėjai mato tik ištirtas vietas, žaidimo vedėjas jas atidengia.
+- **terra incognita** – žaidėjai mato tik ištirtas vietas, žaidimo vedėjas jas atidengia;
+- **miesto plano redagavimas** – pastatai, pilis, medžiai, gatvės, upės, ežerai, užrašai, numeruotos svarbios vietos.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -55,7 +56,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (138) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (140) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -77,6 +78,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (138) – [docs/screenshots](docs/scre
 - [Kelionės planavimas](#kelionės-planavimas)
 - [Terra incognita (žaidėjams)](#terra-incognita-žaidėjams)
 - [Miestai: planas ir aprašymas](#miestai-planas-ir-aprašymas)
+  - [Miesto plano redagavimas](#miesto-plano-redagavimas)
 - [Kartografija](#kartografija)
 - [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
 - [Mastelis ir retinimas](#mastelis-ir-retinimas)
@@ -343,6 +345,32 @@ Pažymėjus miestą (sostinę, miestą, miestelį, kaimą, uostą, tvirtovę ar 
 Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLite**: redaktoriuje „Eksportuoti → Miestai (SQLite .sql)“ arba `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
 
 
+### Miesto plano redagavimas
+
+Miesto plano lange mygtukas **„✎ Redaguoti planą“** atveria redaktorių. Sugeneruotą planą galima keisti, kaip norite – kaip senuose miestų planuose:
+
+- **Žymėti ir tampyti:**
+  - pastatą, užrašą, gatvę, upę ar ežerą galima pertempti;
+  - **Delete** – ištrinti, **[** ir **]** – pasukti, **+** ir **−** – dydis;
+  - skydelyje: pavadinimas, dydis, posūkis (upei – plotis).
+- **Pastatas** – paletė pagal grupes: namai, pastatai (bažnyčia, užeiga, turgaus halė, malūnas…), **pilis ir gynyba** (pilies vartai, bokštai, vartai, sienos, palisados), aikštės ir sodai, medžiai ir gamta, griuvėsiai. Siūlomas dydis pagal tipą (pilis didesnė).
+- **Medžiai** – teptukas: tempiant pasodinami medžiai ar miškas.
+- **Gatvė**, **Upė**, **Ežeras** – spaudžiant taškus (Enter arba dvigubas spustelėjimas – baigti). Kur gatvė kerta upę – tiltas.
+- **Užrašas** – laisvas tekstas plane (vietovardis, kvartalas); dydis keičiamas.
+- **Pavadinti pastatai** gauna numerį ir patenka į legendą **„Svarbios vietos“** plano kampe.
+- **Niekas nepersidengia:**
+  - pastatas dedamas į artimiausią laisvą vietą;
+  - numestas ant kito – pasislenka;
+  - nauja gatvė, upė ar ežeras nuima po jais buvusius namus, medžius ir laukus (Ctrl+Z – grąžinti);
+  - medžiai nesodinami ant laukų ir vandens.
+- **Atšaukti** (Ctrl+Z), **„Atkurti sugeneruotą“** (paspaudus du kartus).
+- **Saugojimas:** rankiniai pakeitimai saugomi su miestu (projekte, versijose, bendrame serverio žemėlapyje). „Kitas variantas“ juos išmeta tik paspaudus du kartus.
+- Sugeneruotame plane dabar yra ir **skersinės gatvės tarp namų** (žiedai aplink aikštę), o sienų bokštai ir vartai neužlipa ant namų.
+
+| Redaktorius | Sugeneruotas planas |
+|---|---|
+| ![Miesto plano redaktorius](docs/screenshots/139_city_editor.webp) | ![Gatvės tarp namų](docs/screenshots/140_city_streets.webp) |
+
 ### Apylinkių žemėlapis
 
 Pažymėjus bet kurią gyvenvietę ar pilį (sostinę, miestą, miestelį, kaimą, tvirtovę, uostą), atsiranda mygtukas **„Apylinkės“**. Miesto plano lange jis perjungia į apylinkes ir atgal. Atsidaro išsamus vietovės aplink ją žemėlapis:
@@ -584,7 +612,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (746), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (782), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -695,7 +723,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 96 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita):
+Redaktorius naršyklėje (Playwright; 101 patikrinimas: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas):
 
 ```bash
 python3 tools/serve.py

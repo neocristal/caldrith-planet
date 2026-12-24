@@ -142,3 +142,5 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 136 | [136_trip.webp](136_trip.webp) | Kelionės planavimas: pėsčiomis iš Suplano į Kalidarą, dienų žymos (A – pradžia, B – tikslas) |
 | 137 | [137_fog_players.webp](137_fog_players.webp) | Terra incognita – žaidėjų vaizdas: matoma tik ištirta juosta, kompasas ir legenda |
 | 138 | [138_fog_gm.webp](138_fog_gm.webp) | Terra incognita – žaidimo vedėjo vaizdas: neištirta pritemdyta, matomas visas žemėlapis |
+| 139 | [139_city_editor.webp](139_city_editor.webp) | Miesto plano redaktorius: pilis, ežeras, upė su tiltu, gatvė, užrašas, numeruotos svarbios vietos |
+| 140 | [140_city_streets.webp](140_city_streets.webp) | Sugeneruotas miesto planas: skersinės gatvės tarp namų, siena su bokštais ir vartais |

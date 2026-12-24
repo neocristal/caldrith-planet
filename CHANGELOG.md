@@ -2,13 +2,33 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.24.0] – 2026-12-24
+
+### Pridėta
+- **Miesto plano redagavimas** – mygtukas „✎ Redaguoti planą“ miesto plano lange:
+  - **įrankiai:** žymėti ir tampyti, pastatas, medžiai (teptukas), gatvė, upė, ežeras, užrašas, trinti;
+  - **paletė** pagal grupes: namai, pastatai, pilis ir gynyba (pilies vartai, bokštai, vartai, sienos, palisados), aikštės ir sodai, medžiai ir gamta, griuvėsiai; siūlomas dydis pagal tipą;
+  - **pažymėtam:** pavadinimas, dydis, posūkis ([ ]), upės plotis, ištrynimas (Delete);
+  - **pavadinti pastatai** sunumeruojami ir patenka į legendą „Svarbios vietos“;
+  - **niekas nepersidengia:**
+    - pastatas dedamas į artimiausią laisvą vietą, numestas ant kito pasislenka;
+    - nauja gatvė, upė ar ežeras nuima po jais buvusius namus, medžius ir laukus;
+    - medžiai nesodinami ant laukų ir vandens;
+  - **atšaukimas** (Ctrl+Z, iki 60 žingsnių), „Atkurti sugeneruotą“ (du paspaudimai);
+  - rankiniai pakeitimai saugomi su miestu; „Kitas variantas“ juos išmeta tik paspaudus du kartus.
+- Miesto plane piešiami ežerai, papildomos upės (su tiltais), skersinės gatvės, užrašai ir pasukti pastatai.
+- 6 nauji naršyklės patikrinimai (iš viso 101). Ekrano vaizdai 139–140.
 
 ### Pakeista
-- README ir README.en.md: paaiškinta, kad ekrane, siauresniame nei 1800 px, grupė „Failai“ (PNG, PDF, Eksportuoti…) iš pradžių suskleista ir kaip ją išskleisti; prie PDF nurodyta, kad mygtukas yra grupėje „Failai“.
+- **Sugeneruotas miesto planas:**
+  - skersinės gatvės tarp namų (žiedai aplink aikštę) ir namai palei jas;
+  - sienų bokštai ir vartai nebeužlipa ant namų;
+  - bokštas prie vartų neberodomas;
+  - prieplaukos išstumia ant jų stovėjusius namus.
+- README ir README.en.md: paaiškinta, kur rasti suskleistą „Failai“ grupę; prie PDF nurodyta grupė „Failai“.
 
 ### Patikrinta
-- 1.23.0 sujungta į `main` be GitHub CI (GitHub paskyra užblokuota dėl mokėjimo problemos); vietoje praėjo 96 naršyklės ir 10 Python patikrinimų.
+- 1.23.0 sujungta į `main` be GitHub CI (GitHub paskyra užblokuota dėl mokėjimo problemos); vietoje praėjo visi patikrinimai.
 
 ## [1.23.0] – 2026-12-24
 

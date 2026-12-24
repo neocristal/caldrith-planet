@@ -547,6 +547,35 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Rūkas saugomas su projektu, peržiūros režime – žaidėjų vaizdas', em[0] && em[1] && em[2] > 2 && errs.length === 0, JSON.stringify(em) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 23. Miesto plano redaktorius: pastatai, medžiai, gatvė, upė, ežeras, užrašas, pavadinimai legendoje; niekas nepersidengia; išsaugoma su miestu
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => openCityView(S.feats.find(f => isCity(f) && cityType(f) === 'city') || S.feats.find(f => isCity(f)))); await p.waitForTimeout(500);
+    const ov0 = await p.evaluate(() => { const D = cityData; let n = 0; for (let i = 0; i < D.items.length; i++) for (let j = i + 1; j < D.items.length; j++) { const a = D.items[i], c = D.items[j]; if (!a.plaza && !c.plaza && Math.hypot(a.x - c.x, a.y - c.y) < (13 * a.sz + 13 * c.sz) * 0.5) n++; } return [n, (D.streets || []).length]; });
+    ok('Miesto planas: gatvės tarp namų, sienų bokštai neužlipa ant namų', ov0[0] === 0 && ov0[1] > 0, JSON.stringify(ov0));
+    await p.click('#cvEditPlan');
+    const P = (x, y) => p.evaluate(([x, y]) => { const c = $('cityCv'), b = c.getBoundingClientRect(), D = cityData, sc = Math.min(b.width / D.W, b.height / D.H); return [b.left + (b.width - D.W * sc) / 2 + x * sc, b.top + (b.height - D.H * sc) / 2 + y * sc]; }, [x, y]);
+    const cs = await p.evaluate(() => !!document.querySelector('[data-cs="img_castle_gate"]') || (cedToggle(true), CED.tool = 'put', cedPanel(), !!document.querySelector('[data-cs="img_castle_gate"]')));
+    await p.click('[data-ct=put]'); await p.click('[data-cs="img_castle_gate"]'); let q = await P(1200, 180); await p.mouse.click(q[0], q[1]); await p.fill('#cedName', 'Pilis');
+    await p.click('[data-ct=tree]'); q = await P(1150, 720); await p.mouse.move(q[0], q[1]); await p.mouse.down(); for (let i = 0; i < 12; i++) { const r = await P(1150 + i * 12, 720); await p.mouse.move(r[0], r[1]); } await p.mouse.up();
+    await p.click('[data-ct=lake]'); for (const [x, y] of [[160, 640], [320, 610], [380, 720], [300, 830], [170, 790]]) { q = await P(x, y); await p.mouse.click(q[0], q[1]); } await p.keyboard.press('Enter');
+    await p.click('[data-ct=street]'); for (const [x, y] of [[520, 640], [560, 800], [600, 900]]) { q = await P(x, y); await p.mouse.click(q[0], q[1]); } await p.keyboard.press('Enter');
+    await p.click('[data-ct=label]'); q = await P(260, 720); await p.mouse.click(q[0], q[1]); await p.fill('#cedName', 'Ežeras');
+    const r = await p.evaluate(() => { const D = cityData; let ov = 0; for (let i = 0; i < D.items.length; i++) for (let j = i + 1; j < D.items.length; j++) { const a = D.items[i], c = D.items[j]; if (!a.plaza && !c.plaza && Math.hypot(a.x - c.x, a.y - c.y) < (13 * a.sz + 13 * c.sz) * 0.5) ov++; }
+      return { named: D.items.filter(i => i.n).map(i => i.n), lakes: D.lakes.length, inLake: D.items.filter(it => D.lakes.some(L => inPoly(L, it.x, it.y))).length, streets: D.streets.length, labels: D.labels.map(l => l.t), ov, plan: !!cityRec(cityF).plan, castle: D.items.some(i => i.k === 'img_castle_gate' && i.n === 'Pilis') }; });
+    ok('Plano redaktorius: pilis, medžiai, ežeras, gatvė, užrašas', r.castle && r.lakes === 1 && r.streets > ov0[1] && r.labels[0] === 'Ežeras' && r.plan, JSON.stringify(r));
+    ok('Plano redaktorius: niekas nepersidengia, po ežeru nieko nėra', r.ov === 0 && r.inLake === 0, JSON.stringify([r.ov, r.inLake]));
+    // atšaukti, ištrinti, išsaugoti ir vėl atidaryti
+    await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('Control+z'); const u1 = await p.evaluate(() => cityData.labels.map(l => l.t).join());
+    await p.keyboard.press('Control+z'); const u = await p.evaluate(() => cityData.labels.length) + (u1 === 'Užrašas' ? 0 : 10);
+    await p.click('[data-ct=sel]'); const cq = await p.evaluate(() => { const it = cityData.items.find(i => i.n === 'Pilis'); return [it.x, it.y]; }); q = await P(cq[0], cq[1]); await p.mouse.click(q[0], q[1]); await p.keyboard.press('Delete');
+    const d = await p.evaluate(() => cityData.items.some(i => i.n === 'Pilis'));
+    await p.keyboard.press('Control+z'); await p.click('#cedDone'); await p.click('#cvBack'); await p.evaluate(() => save()); await p.waitForTimeout(900);
+    await p.reload(); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats); await p.waitForTimeout(1000);
+    const re = await p.evaluate(() => { const f = S.feats.find(f => S.cities && S.cities[f.id] && S.cities[f.id].plan); if (!f) return null; openCityView(f); return [cityData.items.some(i => i.n === 'Pilis'), cityData.lakes.length, $('cvEditPlan').style.display]; });
+    ok('Plano redaktorius: atšaukimas, trynimas, išsaugojimas su miestu', u === 0 && !d && re && re[0] && re[1] === 1, JSON.stringify([u, d, re]));
+    ok('Plano redaktorius be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {
