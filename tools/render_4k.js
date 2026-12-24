@@ -26,7 +26,7 @@ function grid(level) {                       // kadrų centrai: 2^L stulpelių, 
 }
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const planF = path.join(OUT, 'plan.json'), plan = fs.existsSync(planF) ? JSON.parse(fs.readFileSync(planF, 'utf8')) : {};
+  const planF = path.join(OUT, 'plan.json'), plan = (() => { try { return JSON.parse(fs.readFileSync(planF, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; } })();   // be „patikrink, tada skaityk“ lenktynių
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   await p.goto(URL); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats && window.EG4K, null, { timeout: 30000 });
   await p.waitForTimeout(2500);
@@ -53,5 +53,5 @@ function grid(level) {                       // kadrų centrai: 2^L stulpelių, 
   }
   await b.close();
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ planet: 'Caldrith', radius_km: +(6371 * 1.3).toFixed(1), projection: 'equirectangular (lon/lat)', size_px: [3840, 2160], style: 'viduramžių pergamentas', generated: new Date().toISOString().slice(0, 10), items }, null, 2) + '\n');
-  if (!fs.existsSync(planF)) fs.writeFileSync(planF, JSON.stringify({ note: 'Papildomos vietos 4K kadrams: name, lon, lat (laipsniais), span – kadro plotis ilgumos laipsniais.', extra: [] }, null, 2) + '\n');
+  try { fs.writeFileSync(planF, JSON.stringify({ note: 'Papildomos vietos 4K kadrams: name, lon, lat (laipsniais), span – kadro plotis ilgumos laipsniais.', extra: [] }, null, 2) + '\n', { flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; }   // sukuriamas tik jei dar nėra (atominiu būdu)
 })().catch(e => { console.error(e); process.exit(1); });
