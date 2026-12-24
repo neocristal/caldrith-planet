@@ -159,7 +159,6 @@ def test_backup_and_restore(tmp_path):
         rs.main([str(out / "latest.json"), "--data", str(tmp_path / "c")])                      # tiesiai į aplanką
         assert json.loads((tmp_path / "c" / "meta.json").read_text())["version"] == 1
         db = str(tmp_path / "k.db"); bk.main(["--url", ua, "--sqlite", db]); bk.main(["--url", ua, "--sqlite", db])   # SQLite, be dublikato
-        import sqlite3
         with sqlite3.connect(db) as c: assert c.execute("SELECT COUNT(*), MAX(version) FROM backups").fetchone() == (1, 1)
         rs.main(["--sqlite", db, "--data", str(tmp_path / "d")])
         assert json.loads((tmp_path / "d" / "map.json").read_text())["feats"][0]["n"] == "Engora"
