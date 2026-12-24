@@ -634,6 +634,22 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Miestų vardų patikra: 70 iškarpų, taisymas, patvirtinimas, perėjimas prie miesto', r0[0] === 70 && r0[1] === 70 && r0[2] && r1[0] === 'Vuetruks' && r1[1] === 1 && r1[2] === 69 && /1 \/ 70/.test(r1[3]) && !r2[0] && r2[1] && errs.length === 0, JSON.stringify([r0, r1, r2]) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 28. Šešiakampių duomenys: automatinė danga ir valdytojas, rankiniai ištekliai, dažymas tempiant, suvestinė, rodymas visuose vaizduose
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(() => { setView('flat'); fit(); const A = hxAuto(), cnt = {}; for (const v of A.values()) cnt[v.t] = (cnt[v.t] || 0) + 1;
+      const c = S.feats.find(f => isCity(f)).p[0]; ensureRegion('states'); const R = stateFill(c); S.feats.push({ id: S.nid++, l: 'states', t: 'poly', p: R.p, n: 'Testo valstybė', c: '#b0413e' }); changed();
+      const h = hexAt(c[0], c[1]); HX.sel = h; hxUi(); return { kinds: Object.keys(cnt).length, land: A.size - (cnt.water || 0), own: hxOwnName(hxGet(h[0], h[1]).own), h }; });
+    await p.click('#hxTool'); await p.check('[data-hr=iron]'); await p.selectOption('#hxT', 'mountain');
+    // dažymas tempiant: trys šešiakampiai į dešinę
+    await p.check('#hxPaint'); const q = await p.evaluate(h => { const b = cv.getBoundingClientRect(), a = scr(hxC(h[0], h[1])), z = scr(hxC(h[0] + 3, h[1])); return [a[0] + b.left, a[1] + b.top, z[0] + b.left, z[1] + b.top]; }, r.h);
+    await p.mouse.move(q[0], q[1]); await p.mouse.down(); await p.mouse.move(q[2], q[3], { steps: 12 }); await p.mouse.up();
+    const r2 = await p.evaluate(h => { const got = [0, 1, 2, 3].map(d => hxGet(h[0] + d, h[1])); return { t: got.map(g => g.t).join(), res: got.map(g => g.res.join('+')).join(), sum: $('hxSum').textContent.slice(0, 80) }; }, r.h);
+    const draws = await p.evaluate(() => { HX.mode = 'owner'; const o = []; for (const v of ['flat', 'world', 'globe']) { setView(v); fit(); try { v === 'flat' ? drawFlat() : v === 'world' ? drawWorld() : drawGlobe(); o.push(1); } catch (e) { o.push(e.message); } } HX.mode = 'none'; setView('flat'); return o; });
+    ok('Šešiakampiai: automatinė danga ir valdytojas pagal valstybę', r.kinds >= 4 && r.land > 1000 && r.own === 'Testo valstybė', JSON.stringify(r));
+    ok('Šešiakampiai: ištekliai, rankinė danga, dažymas tempiant, suvestinė', r2.t === 'mountain,mountain,mountain,mountain' && r2.res === 'iron,iron,iron,iron' && /Testo valstybė.*⛏️4/.test(r2.sum), JSON.stringify(r2));
+    ok('Šešiakampių spalvinimas visuose vaizduose, be klaidų', draws.every(x => x === 1) && errs.length === 0, JSON.stringify(draws) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

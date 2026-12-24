@@ -42,7 +42,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 ## 4. Žaidimo ir pasakojimo įrankiai
 
 - [x] **Kelionės planavimas** (1.22.0) – greičiausias maršrutas per kelių tinklą ir vietovę pėsčiomis, raitu, vežimu ar laivu; dienos, nakvynės; savi greičiai saugomi su projektu.
-- [ ] **Šešiakampių duomenys** – dangos tipas, ištekliai, valdytojas kiekvienam šešiakampiui; šešiakampiai ir pasaulio bei gaublio vaizduose.
+- [x] **Šešiakampių duomenys** (1.28.0) – danga (automatiškai iš žemėlapio), ištekliai, valdytojas (pagal valstybes), pastaba; dažymas tempiant, spalvinimas visuose vaizduose, valstybių suvestinė.
 - [x] **Įvykių sluoksnis** (1.26.0) – įvykiai su tipais ir datomis, bet kurio objekto laikas (nuo–iki), laiko juosta su paleidimu, įvykių sąrašas.
 - [x] **„Terra incognita“ atidengimas** (1.23.0) – žaidėjų vaizdas (?player=1, ?embed=1), atidengimas teptuku, aplink objektą ir palei kelionę, uždengimas, ištirtos sausumos procentas.
 

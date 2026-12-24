@@ -2,6 +2,22 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.28.0] – 2026-12-24
+
+### Pridėta
+- **Šešiakampių duomenys** – nauja skiltis „Šešiakampiai“:
+  - **danga** automatiškai iš žemėlapio (lygumos, miškas, kalvos, kalnai, dykuma, pelkė, ledynai, vanduo); tapytame žemėlapyje – pagal jo klimato laukus; galima pakeisti, yra ir „Dirbamos žemės“;
+  - **valdytojas** automatiškai pagal valstybės ribas; galima pasirinkti kitą valstybę, „Niekieno“ arba įrašyti savo;
+  - **12 išteklių rūšių** (mediena, grūdai, geležis, auksas, akmuo, žuvis, druska, vynas, arkliai, prieskoniai, brangakmeniai, kailiai) – priartinus rodomi šešiakampių centruose; **pastaba**;
+  - **„⬡ Šešiakampis“** – pasirinkti spustelėjus; **„Dažyti tempiant“** – perkelti dangą, valdytoją ir išteklius ant kitų; „Grąžinti automatines reikšmes“;
+  - **spalvinimas** pagal dangą, valdytoją arba išteklius – žemėlapio, pasaulio ir gaublio vaizduose;
+  - **suvestinė** pagal valstybes: šešiakampių skaičius, apytikslis plotas, ištekliai;
+  - saugomi tik rankiniai pakeitimai (`S.hexd`); automatinės reikšmės (~31 800 šešiakampių, ~0,2 s) persiskaičiuoja pasikeitus žemėlapiui.
+- 3 nauji naršyklės patikrinimai (iš viso 112). Ekrano vaizdas 145.
+
+### Pakeista
+- README, README.en.md, ROADMAP („Šešiakampių duomenys“ pažymėti atlikti).
+
 ## [1.27.0] – 2026-12-24
 
 ### Pridėta

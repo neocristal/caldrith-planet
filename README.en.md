@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.27.0**:
+Current version – **1.28.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -20,7 +20,8 @@ Current version – **1.27.0**:
 - **town plan editing** – buildings, castle, trees, streets, rivers, lakes, labels, numbered notable places;
 - **a state for a whole island in one click** and shared borders edited for both states at once;
 - **events and timeline** – battles, uprisings, floods with dates, war zone status history, the map at a chosen year;
-- **city name check** – each city's name next to a clipping from the scan, to correct and confirm.
+- **city name check** – each city's name next to a clipping from the scan, to correct and confirm;
+- **hex data** – terrain, resources, ruler and a note for every hex, with colouring and a summary by state.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -57,7 +58,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (144) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (145) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -76,6 +77,7 @@ All screenshots taken during development (144) – [docs/screenshots](docs/scree
 - [States and war zones](#states-and-war-zones)
 - [Physical map (layer)](#physical-map-layer)
 - [Ocean currents](#ocean-currents)
+- [Hexes](#hexes)
 - [Events and timeline](#events-and-timeline)
 - [Journey planning](#journey-planning)
 - [Terra incognita (for players)](#terra-incognita-for-players)
@@ -307,6 +309,26 @@ The layer is switched on and off with the eye icon, and its intensity with **“
 - Each current gets a name after the nearest region or state (e.g. “Warm Aradija Current” („Šiltoji Aradijos srovė“)); if there is nothing nearby, an invented one.
 - Arrows show the direction of flow; the name is written along the current.
 - **“+ Warm current” / “+ Cold current”** („+ Šilta srovė“ / „+ Šalta srovė“) – draw by hand (drag in the direction of flow). After selecting a current, you can switch it between warm and cold and change its name.
+
+## Hexes
+
+In the **“Hexes”** („Šešiakampiai“) section, each hex of the grid (~150 km across, with Q/R numbers as shown at the bottom) can be given game data:
+
+- **Terrain** is set **automatically from the map**: plains, forest, hills, mountains, desert, swamp, glaciers, water; on the painted map – from its climate. It can be changed, e.g. to “Farmland”.
+- **Ruler** – automatically **from state borders**; you can pick another state, “No one's” or type your own (e.g. “Free city”, a tribe).
+- **Resources** – 12 kinds: 🪵 timber, 🌾 grain, ⛏️ iron, 🪙 gold, 🪨 stone, 🐟 fish, 🧂 salt, 🍇 wine, 🐎 horses, 🌶️ spices, 💎 gems, 🦊 furs. When zoomed in, their symbols are shown at the hex centres.
+- **Note** – free text.
+
+How to use it:
+
+- **“⬡ Hex”** – click a hex on the map, and its data appears in the section.
+- **“Paint by dragging”** – dragging copies the selected hex's terrain, ruler and resources onto other hexes.
+- **“Restore automatic values”** – discards the manual changes.
+- **Colour by:** terrain, ruler, or where there are resources – in every view (map, world, globe).
+- **A summary** by state: how many hexes, approximate area and resources (e.g. “Daglaga: 5340 hexes (~83.5 million km²) · ⛏️4 🪙1”).
+- Only what you change by hand is saved; the automatic values are recalculated when the map changes.
+
+![Hex data](docs/screenshots/145_hexes.webp)
 
 ## Events and timeline
 
@@ -654,7 +676,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (836), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (878), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -768,7 +790,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 109 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check):
+Editor in the browser (Playwright; 112 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data):
 
 ```bash
 python3 tools/serve.py
