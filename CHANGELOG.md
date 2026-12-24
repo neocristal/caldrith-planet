@@ -2,6 +2,13 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.29.1] – 2026-12-24
+
+### Pridėta
+- **„⭳ Atsisiųsti atsarginę kopiją“** skiltyje „Bendras žemėlapis (serveris)“ – visas dabartinis žemėlapis vienu JSON failu su data ir laiku pavadinime (`caldrith_kopija_<data>_<laikas>.json`); veikia ir Claude artefakte. Šalia – kaip ją įkelti į savo serverį.
+- BACKUP.md: skyrius „Iš naršyklės ar artefakto į savo serverį“.
+- Naujas naršyklės patikrinimas (iš viso 117).
+
 ## [1.29.0] – 2026-12-24
 
 ### Pridėta

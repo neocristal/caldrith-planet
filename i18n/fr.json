@@ -902,5 +902,9 @@
  "P": "S",
  "PV": "SO",
  "V": "O",
- "ŠV": "NO"
+ "ŠV": "NO",
+ "⭳ Atsisiųsti atsarginę kopiją": "⭳ Télécharger une sauvegarde",
+ "Visas dabartinis žemėlapis (miestai, planai, šešiakampiai, įvykiai) vienu JSON failu su data": "Toute la carte actuelle (villes, plans, hexagones, événements) en un seul fichier JSON daté",
+ "Atsisiųsta": "Téléchargé",
+ "Kopiją įkelkite į savo serverį: atidarykite jo redaktorių → „Importuoti“ → „⭱ Išsaugoti į serverį“ (su raktu), arba serveryje": "Charger la sauvegarde sur votre serveur : ouvrez son éditeur → « Importer » → « ⭱ Enregistrer sur le serveur » (avec la clé), ou sur le serveur"
 }

@@ -902,5 +902,9 @@
  "P": "南",
  "PV": "南西",
  "V": "西",
- "ŠV": "北西"
+ "ŠV": "北西",
+ "⭳ Atsisiųsti atsarginę kopiją": "⭳ バックアップをダウンロード",
+ "Visas dabartinis žemėlapis (miestai, planai, šešiakampiai, įvykiai) vienu JSON failu su data": "現在の地図全体（都市・計画・ヘックス・出来事）を日付付きJSON 1ファイルで",
+ "Atsisiųsta": "ダウンロード済み",
+ "Kopiją įkelkite į savo serverį: atidarykite jo redaktorių → „Importuoti“ → „⭱ Išsaugoti į serverį“ (su raktu), arba serveryje": "自分のサーバーに読み込む：そのエディターで「インポート」→「⭱ サーバーに保存」（キーが必要）、またはサーバー上で"
 }

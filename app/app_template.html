@@ -318,6 +318,8 @@ button canvas{position:static;inset:auto;touch-action:auto;pointer-events:none;m
     <div class="row"><button id="shLoad">⭳ Įkelti iš serverio</button><button id="shSave" class="on">⭱ Išsaugoti į serverį</button></div>
     <div class="row"><input type="checkbox" id="shAuto"><label for="shAuto" style="min-width:0;flex:1">Sinchronizuoti automatiškai: išsaugoti mano pakeitimus ir gauti kitų</label></div>
     <div class="row" id="shConf" style="display:none"><button id="shTake">Įkelti naujesnę</button><button id="shForce">Perrašyti savąja</button></div>
+    <div class="row"><button id="shBak" title="Visas dabartinis žemėlapis (miestai, planai, šešiakampiai, įvykiai) vienu JSON failu su data">⭳ Atsisiųsti atsarginę kopiją</button></div>
+    <p class="small" id="shBakMsg" style="margin:4px 0 0">Kopiją įkelkite į savo serverį: atidarykite jo redaktorių → „Importuoti“ → „⭱ Išsaugoti į serverį“ (su raktu), arba serveryje <code>python3 tools/restore.py kopija.json --data /var/lib/caldrith</code> (BACKUP.md).</p>
     <p class="small" id="shMsg" style="margin:6px 0 0">Bendras žemėlapis saugomas serveryje (tools/serve.py), kad visi matytų ir redaguotų tą patį. Skaityti gali visi, įrašyti – tik žinantys raktą.</p>
   </section>
   <section>
@@ -4339,6 +4341,11 @@ function useProject(d, from) {
   actLay = (S.layers.find(l => l.id === 'user') || S.layers[S.layers.length - 1]).id;
   uiLayers(); uiProps(); uiPlanet(); uiCarto(); uiSky(); updBtns(); changed(); return true;
 }
+$('shBak').onclick = async () => {               // atsarginė kopija: visas projektas vienu failu, su data pavadinime
+  const d = new Date(), z = n => String(n).padStart(2, '0'), name = 'caldrith_kopija_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()) + '.json', data = clean(), msg = t => { $('shBakMsg').textContent = t; };
+  if (dlCap) { try { await dlCap.save({ filename: name, data }); msg(tr('Atsisiųsta') + ': „' + name + '“.'); } catch (e) { msg(e && e.code === 'declined' ? tr('Atšaukta.') : tr('Atsisiųsti nepavyko – naudokite „Eksportuoti“.')); } return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; a.click(); msg(tr('Atsisiųsta') + ': „' + name + '“.'); } catch (e) { msg(tr('Atsisiųsti nepavyko – naudokite „Eksportuoti“.')); }
+};
 $('fSave').onclick = async () => {
   if (!fsOk) {   // atsarginis kelias: atsisiųsti projekto JSON
     const data = clean(), name = 'engarde_projektas.json';

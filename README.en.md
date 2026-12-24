@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.29.0**:
+Current version – **1.29.1**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -661,7 +661,7 @@ sudo sh deploy/install.sh
 
 **Updating to a new version:** unpack the new package over the old one; Docker – `docker build -t caldrith .`, then `docker stop caldrith && docker rm caldrith` and the same `docker run …` (the shared map in the volume is kept); systemd – run `sudo sh deploy/install.sh` again. Until you do, the server keeps running the old version. Details (in Lithuanian): [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
-**Backups and restore.** `python3 tools/backup.py` backs up the shared map to `backups/` (JSON) or `--sqlite backups/caldrith.db` (SQLite); with `--git` it goes straight to GitHub. `sudo sh deploy/install-backup.sh` installs a daily backup (systemd timer); if the server is reachable from the internet, the GitHub workflow “Atsarginė kopija” can also back it up into `backups/` (set `CALDRITH_URL`). To restore into the server database use `tools/restore.py` (through the API with the key, or straight into the data folder / Docker volume). Details (in Lithuanian): [BACKUP.md](BACKUP.md).
+**Backups and restore.** In the editor – “⭳ Download a backup” (the whole map as one file that you can load into your own server). `python3 tools/backup.py` backs up the shared map to `backups/` (JSON) or `--sqlite backups/caldrith.db` (SQLite); with `--git` it goes straight to GitHub. `sudo sh deploy/install-backup.sh` installs a daily backup (systemd timer); if the server is reachable from the internet, the GitHub workflow “Atsarginė kopija” can also back it up into `backups/` (set `CALDRITH_URL`). To restore into the server database use `tools/restore.py` (through the API with the key, or straight into the data folder / Docker volume). Details (in Lithuanian): [BACKUP.md](BACKUP.md).
 
 **Docker:**
 
@@ -704,7 +704,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (903), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (907), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -818,7 +818,7 @@ Tools (Python; 11 tests, including the server API, backup and restore):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 116 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
+Editor in the browser (Playwright; 117 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
 
 ```bash
 python3 tools/serve.py

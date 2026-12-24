@@ -901,5 +901,9 @@
  "P",
  "PV",
  "V",
- "ŠV"
+ "ŠV",
+ "⭳ Atsisiųsti atsarginę kopiją",
+ "Visas dabartinis žemėlapis (miestai, planai, šešiakampiai, įvykiai) vienu JSON failu su data",
+ "Atsisiųsta",
+ "Kopiją įkelkite į savo serverį: atidarykite jo redaktorių → „Importuoti“ → „⭱ Išsaugoti į serverį“ (su raktu), arba serveryje"
 ]

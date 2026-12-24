@@ -686,6 +686,13 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Miesto variantai: pirmasis ir trys paskesni, grįžus – rankiniai pakeitimai išlieka', vr.n === 4 && vr.vi === 3 && vr.btn === 4 && back && errs.length === 0, JSON.stringify({ vr, back }) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 31. Atsarginė kopija iš redaktoriaus: visas žemėlapis vienu failu su data
+  { const { ctx, p, errs } = await fresh(b);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => $('shBak').click())]);
+    const j = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8')), n = await p.evaluate(() => S.feats.length);
+    ok('Atsarginė kopija: „⭳ Atsisiųsti atsarginę kopiją“ – visas žemėlapis, failas su data', /^caldrith_kopija_\d{4}-\d\d-\d\d_\d{4}\.json$/.test(dl.suggestedFilename()) && j.feats.length === n && Array.isArray(j.layers) && errs.length === 0, dl.suggestedFilename() + ' ' + j.feats.length + '/' + n + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {
