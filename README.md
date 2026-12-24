@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.21.0**:
+Dabartinė versija – **1.22.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -14,7 +14,8 @@ Dabartinė versija – **1.21.0**:
 - **paruošta perkelti į svetainę** (statinis paketas, peržiūros režimas įdėti į kitą puslapį);
 - **bendras žemėlapis serveryje** – visi mato ir redaguoja tą patį (su raktu, versijomis ir automatine sinchronizacija);
 - **keliai aplenkia kliūtis** – ežerus, jūrą ir kalnus, eina per perėjas, per upes – tiltai; ir pasaulyje, ir apylinkių žemėlapyje;
-- **PDF spausdinimui** – žemėlapis, miesto planas ir apylinkės A4 ar A3 lape spaudos raiška.
+- **PDF spausdinimui** – žemėlapis, miesto planas ir apylinkės A4–A0 lape spaudos raiška;
+- **kelionės planavimas** – greičiausias maršrutas pėsčiomis, raitu, vežimu ar laivu, dienos ir nakvynės.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -53,7 +54,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (135) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (136) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -72,6 +73,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (135) – [docs/screenshots](docs/scre
 - [Valstybės ir karo zonos](#valstybės-ir-karo-zonos)
 - [Fizinis žemėlapis (sluoksnis)](#fizinis-žemėlapis-sluoksnis)
 - [Vandenynų srovės](#vandenynų-srovės)
+- [Kelionės planavimas](#kelionės-planavimas)
 - [Miestai: planas ir aprašymas](#miestai-planas-ir-aprašymas)
 - [Kartografija](#kartografija)
 - [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
@@ -141,7 +143,7 @@ Visuose trijuose vaizduose galima redaguoti. Paskutinis pasirinktas vaizdas pris
 | Užrašas | T | Tekstas su dydžiu ir posūkiu. |
 | Žymeklis | M | Pasirinktas ženklas į spustelėtą vietą (galima dėti kelis iš eilės). |
 | Teptukas | B | Tempiant išbarsto ženklus arba nutiesia upę, kelią, taką, sieną, srovę, vėją, požeminę upę. Žemėlapį stumti – dešiniu pelės klavišu. |
-| Matuoti | R | Atstumas planetos paviršiumi ir kelionės trukmė pagal reljefą. |
+| Matuoti | R | Atstumas planetos paviršiumi ir kelionės trukmė pagal reljefą (maršrutą su nakvynėmis – žr. [Kelionės planavimas](#kelionės-planavimas)). |
 
 **Ikonų trynimas**: pažymėkite ikoną ir spauskite prie jos atsiradusį „🗑 Ištrinti“ arba Delete. Kelias – Shift + spustelėjimas, plotą – Ctrl (⌘) + tempimas.
 
@@ -151,7 +153,7 @@ Visuose trijuose vaizduose galima redaguoti. Paskutinis pasirinktas vaizdas pris
 
 **Ikonų sukimas**: du kartus spustelėjus ikoną atsiranda sukimo žiedas – ↺ pasuka prieš laikrodžio rodyklę, ↻ pagal ją (po 15°, su Shift po 5°), rožinę rankenėlę galima tempti laisvai; tą patį daro klavišai `[` ir `]` bei laukas „Posūkis°“ skydelyje. Dar kartą du kartus spustelėjus – sukimo režimas baigiamas.
 
-Atšaukti – Ctrl+Z, grąžinti – Ctrl+Y. Patarimai slepiasi po apvaliu „?“ mygtuku.
+Atšaukti – Ctrl+Z, grąžinti – Ctrl+Y. Žemėlapio mastelis – Ctrl (⌘) ir + / − (Ctrl+0 – pradinis vaizdas); šie klavišai keičia žemėlapio, o ne viso puslapio mastelį. Dešiniajame žemėlapio kampe: **☰** – suskleisti ar išskleisti šoninę juostą (klavišas `\`, būsena įsimenama), **⛶** – visas ekranas (klavišas `F`). Patarimai slepiasi po apvaliu „?“ mygtuku.
 
 ## Sluoksniai
 
@@ -290,11 +292,25 @@ Sluoksnis įjungiamas ir išjungiamas akute, ryškumas – „Užpildas“. Kai 
 - Rodyklės rodo tekėjimo kryptį; pavadinimas rašomas palei srovę.
 - **„+ Šilta srovė“ / „+ Šalta srovė“** – nubrėžti ranka (tempiama ta kryptimi, kuria teka). Pažymėjus srovę galima pakeisti šiltą ir šaltą, pavadinimą.
 
+## Kelionės planavimas
+
+Skiltyje **„Kelionė“** pasirinkite, **iš** kur ir **į** kur keliauti (pavadintos gyvenvietės) ir **kaip**: pėsčiomis, raitu, vežimu ar laivu. Paspaudus **„Planuoti kelionę“**:
+
+- surandamas **greičiausias maršrutas** (A* paieška pagal laiką): keliais greičiausiai; lygumomis, kalvomis, mišku, dykuma, kalnais, ledynais ir pelkėmis – vis lėčiau. Laivu – vandeniu tarp pakrantės vietų;
+- parodoma: **atstumas**, **dienų skaičius** ir kiek kelio tenka kokiai dangai;
+- **dienų sąrašas su nakvynėmis**: jei paskutinėje dienos dalyje kelias eina pro gyvenvietę, nakvojama joje (diena trumpesnė), kitaip – lauke;
+- maršrutas nupiešiamas žemėlapyje su dienų žymomis (A – pradžia, B – tikslas); žymos nepersidengia – tolinant rodoma mažiau;
+- **⇄** – sukeisti kryptį; **„Išsaugoti“** – maršrutas įrašomas kaip linija sluoksnyje „Linijos“; **„Išvalyti“** – nuimti nuo žemėlapio.
+
+**Greičiai** (km per dieną keliu): pėsčiomis 30, raitu 50, vežimu 35, laivu 120. Juos galima keisti; jie saugomi su projektu. Jei sausuma vietų nesujungia, siūloma rinktis laivą.
+
+![Kelionės maršrutas](docs/screenshots/136_trip.webp)
+
 ## Miestai: planas ir aprašymas
 
 Pažymėjus miestą (sostinę, miestą, miestelį, kaimą, uostą, tvirtovę ar kvartalo ikoną), po juo atsiranda du piliulės formos mygtukai:
 
-- **„Eiti į miestą“** – sugeneruojamas miesto planas iš miestų ikonų: aikštė centre, gatvės iš jos, mūro siena su bokštais ir vartais (sostinė, miestas, uostas, tvirtovė) arba palisada (miestelis), namai palei gatves ir tarp jų, svarbūs pastatai (bažnyčia, rotušė, karčema, kalvė, arena…), laukai ir sodybos už sienos. Jei miestas pasaulio žemėlapyje stovi prie jūros ar ežero, plane vanduo atsiranda toje pačioje pusėje (su prieplaukomis ir laivais); upė – su tiltais ir malūnu. Niekas neužlipa ant kito. „Kitas variantas“ – kitas išdėstymas; PNG – paveikslas, PDF – spausdinimui (A4 / A3). Planas atkuriamas iš sėklos, todėl išlieka tas pats.
+- **„Eiti į miestą“** – sugeneruojamas miesto planas iš miestų ikonų: aikštė centre, gatvės iš jos, mūro siena su bokštais ir vartais (sostinė, miestas, uostas, tvirtovė) arba palisada (miestelis), namai palei gatves ir tarp jų, svarbūs pastatai (bažnyčia, rotušė, karčema, kalvė, arena…), laukai ir sodybos už sienos. Jei miestas pasaulio žemėlapyje stovi prie jūros ar ežero, plane vanduo atsiranda toje pačioje pusėje (su prieplaukomis ir laivais); upė – su tiltais ir malūnu. Niekas neužlipa ant kito. „Kitas variantas“ – kitas išdėstymas; PNG – paveikslas, PDF – spausdinimui (A4–A0). Planas atkuriamas iš sėklos, todėl išlieka tas pats.
 - **„Aprašyti miestą“** – pavadinimas, tipas, gyventojai, valdovas, valstybė (nustatoma automatiškai pagal valstybių sluoksnį), frakcijos ir gildijos, prekės ir ištekliai, gynyba, istorija, pastabos žaidimo vedėjui.
 
 Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLite**: redaktoriuje „Eksportuoti → Miestai (SQLite .sql)“ arba `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
@@ -318,7 +334,7 @@ Pažymėjus bet kurią gyvenvietę ar pilį (sostinę, miestą, miestelį, kaim�
   - malūnas prie upės;
 - **dydis pagal tipą:** sostinė – 60 km spinduliu, miestas – 50 km, miestelis – 38 km, tvirtovė – 32 km, kaimas – 26 km;
 - jei gyvenvietė stovi saloje, kurios pasaulio duomenyse nėra, sala sukuriama;
-- **„Kitas variantas“** – kitas išdėstymas (sėkla saugoma su miestu); **PNG** – atsisiųsti (`apylinkes_<vardas>.png`); **PDF** – spausdinimui (A4 / A3).
+- **„Kitas variantas“** – kitas išdėstymas (sėkla saugoma su miestu); **PNG** – atsisiųsti (`apylinkes_<vardas>.png`); **PDF** – spausdinimui (A4–A0).
 
 ![Engoros apylinkės](docs/screenshots/128_env_engora.webp)
 
@@ -437,16 +453,16 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
 
 ## PDF spausdinimui
 
-Mygtukas **„PDF“** viršutinėje juostoje išsaugo dabartinį vaizdą kaip PDF, paruoštą spausdinti. Šalia jo pasirenkamas popieriaus dydis – **A4** arba **A3** (pasirinkimas įsimenamas).
+Mygtukas **„PDF“** viršutinėje juostoje išsaugo dabartinį vaizdą kaip PDF, paruoštą spausdinti. Paspaudus atsiranda popieriaus dydžiai **A4, A3, A2, A1, A0** (paskutinis pasirinkimas pažymimas).
 
-- **Spaudos raiška:** vaizdas iš naujo nupiešiamas didesne raiška – ilgoji kraštinė A4 lape ~3300 px, A3 lape ~4700 px (~280 dpi).
+- **Spaudos raiška:** vaizdas iš naujo nupiešiamas didesne raiška (~280 dpi) – ilgoji kraštinė A4 ~3300 px, A3 ~4700 px, A2 ~6600 px, A1 ~9300 px, A0 ~13 200 px. Prieš piešiant patikrinama, kokio dydžio vaizdą naršyklė gali sukurti (Safari ~16 Mpx, Chrome daugiau); jei mažiau, raiška sumažinama ir apie tai parašoma. A0 Chrome naršyklėje sukuriamas per ~8 s.
 - **Lapas:**
   - 10 mm paraštės;
   - lapo padėtis (gulsčias ar stačias) parenkama pagal vaizdo formą;
   - proporcijos nekeičiamos.
 - **Kas patenka į PDF:** tai, kas matoma ekrane: kartušas, kompasas, legenda, mastelio juosta ir apžvalgos langelis.
 - **Miesto planas ir apylinkės:** jų lange yra savas mygtukas **„PDF“**. Į PDF patenka tik pats lapas, be fono aplink. Failų vardai: `miestas_<vardas>_A4.pdf` ir `apylinkes_<vardas>_A3.pdf`.
-- PDF sukuriamas pačioje naršyklėje per ~1 s; jokių papildomų programų nereikia.
+- PDF sukuriamas pačioje naršyklėje (A4 – per ~1 s); jokių papildomų programų nereikia.
 
 ![PDF A4 lape](docs/screenshots/135_pdf_a4.webp)
 
@@ -541,7 +557,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (681), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (723), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -652,7 +668,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 85 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui):
+Redaktorius naršyklėje (Playwright; 93 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas):
 
 ```bash
 python3 tools/serve.py

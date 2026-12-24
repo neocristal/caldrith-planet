@@ -2,15 +2,30 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.22.0] – 2026-12-24
+
+### Pridėta
+- **Kelionės planavimas** – skiltis „Kelionė“:
+  - iš kur, į kur (pavadintos gyvenvietės) ir kaip: pėsčiomis, raitu, vežimu, laivu;
+  - greičiausias maršrutas – A* paieška pagal laiką: keliais greičiausiai, ne keliu – pagal dangą (lygumos, kalvos, miškas, dykuma, kalnai, ledynai, pelkės); laivu – vandeniu;
+  - atstumas, dienų skaičius, kiek kelio tenka kokiai dangai;
+  - dienų sąrašas su nakvynėmis: jei paskutinėje dienos dalyje kelias eina pro gyvenvietę, nakvojama joje, kitaip – lauke; viena tinklelio atkarpa gali trukti kelias dienas;
+  - maršrutas žemėlapyje su dienų žymomis, kurios nepersidengia; sukeisti kryptį, išsaugoti kaip liniją, išvalyti;
+  - savi greičiai saugomi su projektu.
+- **Ctrl (⌘) ir + / − / 0** keičia žemėlapio mastelį (vietoj viso puslapio artinimo naršyklėje).
+- **Šoninė juosta suskleidžiama ir išskleidžiama** – mygtukas ☰ žemėlapio kampe arba klavišas `\`; būsena įsimenama, žemėlapio centras lieka vietoje.
+- **Visas ekranas** – mygtukas ⛶ arba klavišas `F`; jei naršyklė neleidžia (pvz. įterptame puslapyje), paaiškinama.
+- **PDF: A2, A1, A0** (iki ~13 200 px ilgajai kraštinei, ~280 dpi). Prieš piešiant patikrinama, kokio dydžio vaizdą naršyklė gali sukurti; jei per didelis – raiška sumažinama ir apie tai pranešama.
+- 8 nauji naršyklės patikrinimai (iš viso 93). Ekrano vaizdas 136.
+
+### Pataisyta
+- Viršutinė juosta po PDF pridėjimo (1.21.0) lūždavo į dvi eilutes: popieriaus dydis dabar pasirenkamas meniu ant mygtuko „PDF ▾“.
 
 ### Pakeista
-- README ir README.en.md: PDF paminėtas ir prie miesto plano, mastelio juostos ir peržiūros režimo (`?embed=1`).
+- README ir README.en.md: PDF paminėtas prie miesto plano, mastelio juostos ir peržiūros režimo; nauji skyriai „Kelionės planavimas“.
 
 ### Patikrinta
-- 1.21.0 sujungta į `main` be GitHub CI: GitHub Actions darbai nepaleidžiami, nes GitHub paskyra užblokuota dėl mokėjimo problemos („account is locked due to a billing issue“).
-  - Vietoje praėjo 85 naršyklės ir 10 Python patikrinimų.
-  - Kol mokėjimas nesutvarkytas (*Settings → Billing and plans*), neveikia testai, ZIP paketų kūrimas („dist“) ir GitHub Pages.
+- 1.21.0 sujungta į `main` be GitHub CI: GitHub Actions darbai nepaleidžiami, nes GitHub paskyra užblokuota dėl mokėjimo problemos („account is locked due to a billing issue“). Vietoje praėjo visi patikrinimai. Kol mokėjimas nesutvarkytas (*Settings → Billing and plans*), neveikia testai, ZIP paketų kūrimas („dist“) ir GitHub Pages.
 
 ## [1.21.0] – 2026-12-23
 

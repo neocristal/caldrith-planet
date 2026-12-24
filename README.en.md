@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.21.0**:
+Current version – **1.22.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -14,7 +14,8 @@ Current version – **1.21.0**:
 - **ready to move to a website** (static package, view-only mode for embedding in another page);
 - **shared map on the server** – everyone sees and edits the same map (with a key, versions and automatic sync);
 - **roads avoid obstacles** – lakes, sea and mountains, going through passes, with bridges over rivers; both on the world map and in the surroundings map;
-- **PDF for printing** – the map, town plan and surroundings on A4 or A3 at print resolution.
+- **PDF for printing** – the map, town plan and surroundings on A4–A0 at print resolution;
+- **journey planning** – the fastest route on foot, on horseback, by cart or by ship, with days and overnight stops.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -51,7 +52,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (135) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (136) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -70,6 +71,7 @@ All screenshots taken during development (135) – [docs/screenshots](docs/scree
 - [States and war zones](#states-and-war-zones)
 - [Physical map (layer)](#physical-map-layer)
 - [Ocean currents](#ocean-currents)
+- [Journey planning](#journey-planning)
 - [Cities: plan and description](#cities-plan-and-description)
 - [Cartography](#cartography)
 - [Placement check (nothing overlaps)](#placement-check-nothing-overlaps)
@@ -139,7 +141,7 @@ Editing works in all three views. The last selected view is remembered.
 | Label | T | Text with size and rotation. |
 | Marker | M | Places the chosen symbol at the clicked spot (you can place several in a row). |
 | Brush | B | Dragging scatters symbols or draws a river, road, trail, border, current, wind, underground river. Pan the map with the right mouse button. |
-| Measure | R | Distance along the planet's surface and travel time based on terrain. |
+| Measure | R | Distance along the planet's surface and travel time based on terrain (for a route with overnight stops see [Journey planning](#journey-planning)). |
 
 **Deleting icons**: select an icon and press the **“🗑 Delete”** („🗑 Ištrinti“) button that appears next to it, or Delete. Several icons – Shift + click; an area – Ctrl (⌘) + drag.
 
@@ -149,7 +151,7 @@ Editing works in all three views. The last selected view is remembered.
 
 **Rotating icons**: double-clicking an icon brings up a rotation ring – ↺ rotates counterclockwise, ↻ clockwise (15° at a time, 5° with Shift); the pink handle can be dragged freely; the keys `[` and `]` and the **“Rotation°”** („Posūkis°“) field in the panel do the same. Double-click again to leave rotation mode.
 
-Undo – Ctrl+Z, redo – Ctrl+Y. Tips are hidden behind the round “?” button.
+Undo – Ctrl+Z, redo – Ctrl+Y. Map zoom – Ctrl (⌘) and + / − (Ctrl+0 – initial view); these keys zoom the map, not the whole page. In the top-right corner of the map: **☰** collapses or expands the sidebar (key `\`, the state is remembered), **⛶** switches to full screen (key `F`). Tips are hidden behind the round “?” button.
 
 ## Layers
 
@@ -288,11 +290,25 @@ The layer is switched on and off with the eye icon, and its intensity with **“
 - Arrows show the direction of flow; the name is written along the current.
 - **“+ Warm current” / “+ Cold current”** („+ Šilta srovė“ / „+ Šalta srovė“) – draw by hand (drag in the direction of flow). After selecting a current, you can switch it between warm and cold and change its name.
 
+## Journey planning
+
+In the **“Journey”** („Kelionė“) section choose **from** where and **to** where (named settlements) and **how**: on foot, on horseback, by cart or by ship. **“Plan the journey”**:
+
+- finds the **fastest route** (A* search by time): roads are fastest; plains, hills, forest, desert, mountains, glaciers and swamps are progressively slower. By ship – over water between coastal places;
+- shows the **distance**, the **number of days** and how much of the way goes over each terrain;
+- **a list of days with overnight stops**: if the way passes a settlement in the last part of the day, the night is spent there (a shorter day), otherwise in the open;
+- draws the route on the map with day markers (A – start, B – destination); markers never overlap – fewer are shown when zoomed out;
+- **⇄** swaps the direction; **“Save”** adds the route as a line in the “Lines” layer; **“Clear”** removes it from the map.
+
+**Speeds** (km per day on a road): on foot 30, on horseback 50, by cart 35, by ship 120. They can be changed and are saved with the project. If no land connects the places, the planner suggests the ship.
+
+![A journey route](docs/screenshots/136_trip.webp)
+
 ## Cities: plan and description
 
 When you select a city (capital, city, town, village, port, fortress or quarter icon), two pill-shaped buttons appear below it:
 
-- **“Go to city”** („Eiti į miestą“) – generates a city plan from the city icons: a square in the center, streets leading from it, a stone wall with towers and gates (capital, city, port, fortress) or a palisade (town), houses along and between the streets, important buildings (church, town hall, tavern, smithy, arena…), fields and farmsteads outside the wall. If the city stands by a sea or lake on the world map, the water appears on the same side in the plan (with piers and ships); a river comes with bridges and a mill. Nothing overlaps. **“Another variant”** („Kitas variantas“) – a different layout; PNG – an image, PDF – for printing (A4 / A3). The plan is rebuilt from a seed, so it stays the same.
+- **“Go to city”** („Eiti į miestą“) – generates a city plan from the city icons: a square in the center, streets leading from it, a stone wall with towers and gates (capital, city, port, fortress) or a palisade (town), houses along and between the streets, important buildings (church, town hall, tavern, smithy, arena…), fields and farmsteads outside the wall. If the city stands by a sea or lake on the world map, the water appears on the same side in the plan (with piers and ships); a river comes with bridges and a mill. Nothing overlaps. **“Another variant”** („Kitas variantas“) – a different layout; PNG – an image, PDF – for printing (A4–A0). The plan is rebuilt from a seed, so it stays the same.
 - **“Describe city”** („Aprašyti miestą“) – name, type, population, ruler, state (determined automatically from the states layer), factions and guilds, goods and resources, defense, history, notes for the game master.
 
 Descriptions are saved together with the map (project JSON, field `cities`). **SQLite**: in the editor “Export → Cities (SQLite .sql)” („Eksportuoti → Miestai (SQLite .sql)“) or `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
@@ -316,7 +332,7 @@ When you select any settlement or castle (capital, city, town, village, fortress
   - a mill by the river;
 - **size by type:** capital – 60 km radius, city – 50 km, town – 38 km, fortress – 32 km, village – 26 km;
 - if the settlement stands on an island that does not exist in the world data, the island is created;
-- **“Another variant”** – a different layout (the seed is saved with the city); **PNG** – download (`apylinkes_<vardas>.png`); **PDF** – for printing (A4 / A3).
+- **“Another variant”** – a different layout (the seed is saved with the city); **PNG** – download (`apylinkes_<vardas>.png`); **PDF** – for printing (A4–A0).
 
 ![Surroundings of Engora](docs/screenshots/128_env_engora.webp)
 
@@ -435,16 +451,16 @@ Additional places are added to `maps/4k/plan.json` (`name`, `lon`, `lat`, `span`
 
 ## PDF for printing
 
-The **“PDF”** button in the top bar saves the current view as a print-ready PDF. Next to it you choose the paper size, **A4** or **A3** (the choice is remembered).
+The **“PDF”** button in the top bar saves the current view as a print-ready PDF. Clicking it shows the paper sizes **A4, A3, A2, A1, A0** (the last choice is highlighted).
 
-- **Print resolution:** the view is redrawn at a higher resolution – the long side is ~3300 px on A4 and ~4700 px on A3 (~280 dpi).
+- **Print resolution:** the view is redrawn at a higher resolution (~280 dpi) – the long side is ~3300 px on A4, ~4700 px on A3, ~6600 px on A2, ~9300 px on A1 and ~13,200 px on A0. Before drawing, the editor checks how large an image the browser can create (Safari ~16 Mpx, Chrome more); if less, the resolution is reduced and you are told so. A0 takes about 8 s in Chrome.
 - **Page:**
   - 10 mm margins;
   - landscape or portrait is chosen from the shape of the view;
   - proportions are kept.
 - **What goes into the PDF:** what you see on screen: cartouche, compass, legend, scale bar and the overview inset.
 - **Town plan and surroundings:** their window has its own **“PDF”** button. Only the sheet itself goes into the PDF, without the background around it. File names: `miestas_<name>_A4.pdf` and `apylinkes_<name>_A3.pdf`.
-- The PDF is created in the browser itself in about 1 s; no extra software is needed.
+- The PDF is created in the browser itself (A4 in about 1 s); no extra software is needed.
 
 ![PDF on an A4 page](docs/screenshots/135_pdf_a4.webp)
 
@@ -539,7 +555,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (681), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (723), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -650,7 +666,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 85 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing):
+Editor in the browser (Playwright; 93 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen):
 
 ```bash
 python3 tools/serve.py

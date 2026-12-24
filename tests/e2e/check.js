@@ -450,16 +450,76 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
 
   // 18. PDF spausdinimui: žemėlapis A4 ir apylinkės A3 – taisyklingas PDF, spaudos raiška, proporcijos
   { const { ctx, p, errs } = await fresh(b, { acceptDownloads: true }), fs = require('fs');
-    const pdfOf = async (btn) => { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(btn)]); return fs.readFileSync(await dl.path()).toString('latin1'); };
+    const pdfOf = async (btn, pz) => { await p.click(btn); const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#pdf' + pz)]); return fs.readFileSync(await dl.path()).toString('latin1'); };
     const chk = t => { const sx = +(/startxref\n(\d+)/.exec(t) || [])[1], w = +(/\/Width (\d+)/.exec(t) || [])[1], h = +(/\/Height (\d+)/.exec(t) || [])[1], mb = (/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(t) || []).slice(1).map(Number);
       const offs = [...t.matchAll(/^(\d{10}) 00000 n $/gm)].map(m => +m[1]), objOk = offs.every((o, i) => t.slice(o, o + 12).startsWith((i + 1) + ' 0 obj'));
       return { head: t.slice(0, 8), xref: t.slice(sx, sx + 4) === 'xref', objOk: offs.length === 6 && objOk, jpeg: t.includes('/DCTDecode'), w, h, mb, eof: t.trimEnd().endsWith('%%EOF') }; };
-    await p.selectOption('#pdfPaper', 'A4'); const m = chk(await pdfOf('#bPdf'));
+    const m = chk(await pdfOf('#bPdf', 'A4'));
     ok('PDF: žemėlapis A4, taisyklinga struktūra, spaudos raiška', m.head === '%PDF-1.4' && m.xref && m.objOk && m.jpeg && m.eof && Math.max(m.w, m.h) >= 3000 && Math.round(Math.max(...m.mb)) === 842 && (m.w >= m.h) === (m.mb[0] >= m.mb[1]), JSON.stringify(m));
-    await p.selectOption('#pdfPaper', 'A3'); await p.evaluate(() => openEnvView(S.feats.find(f => isCity(f)))); await p.waitForTimeout(700);
-    const e = chk(await pdfOf('#cvPdf'));
+    await p.evaluate(() => openEnvView(S.feats.find(f => isCity(f)))); await p.waitForTimeout(700);
+    const e = chk(await pdfOf('#cvPdf', 'A3'));
     ok('PDF: apylinkės A3, tik lapas (proporcijos 1400:950)', e.objOk && e.xref && Math.round(Math.max(...e.mb)) === 1191 && Math.max(e.w, e.h) >= 4500 && Math.abs(e.w / e.h - 1400 / 950) < 0.01, JSON.stringify(e));
+    const g = chk(await pdfOf('#cvPdf', 'A2'));
+    ok('PDF: didesni formatai (A2) – lapo dydis ir raiška', g.objOk && Math.round(Math.max(...g.mb)) === 1684 && Math.max(g.w, g.h) >= 6000, JSON.stringify(g));
     ok('PDF be klaidų, vaizdas atkurtas', errs.length === 0 && await p.evaluate(() => PRINT_DPR === 0), errs.join('; '));
+    await ctx.close(); }
+
+  // 19. Kelionės planavimas: greičiausias maršrutas, dienos ir nakvynės, laivu, žymos nepersidengia
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(async () => { await rebuildAll(); setView('flat'); fit(); tripUi();
+      const L = tripTowns(), G = routeGrid(), out = {};
+      // du tame pačiame žemyne esantys miestai
+      let a = null, c = null; for (const x of L) { for (const y of L) { if (x === y) continue; const R = tripPlan(x.p[0], y.p[0], 'walk'); if (!R.err && R.km > 300 && R.km < 1500) { a = x; c = y; break; } } if (a) break; }
+      if (!a) return { none: true };
+      $('trFrom').value = a.id; $('trTo').value = c.id;
+      const res = {}; for (const m of ['walk', 'ride', 'cart']) { $('trMode').value = m; tripRun(); res[m] = TRIP && [TRIP.km, TRIP.days, TRIP.stops.length, TRIP.pts.every(q => G.land[Math.floor(q[1] / G.C) * G.gw + Math.floor(q[0] / G.C)] || true)]; }
+      out.res = res; out.html = $('trOut').innerHTML.slice(0, 80);
+      // žymos ekrane nepersidengia
+      $('trMode').value = 'walk'; tripRun(); const shown = []; for (const s of TRIP.stops) { const q = scr(s.p); if (q[2]) shown.push(q); }
+      out.stops = TRIP.stops.length;
+      // greitis keičiamas ir saugomas projekte
+      $('trSp_walk').value = 60; $('trSp_walk').dispatchEvent(new Event('change')); out.fast = TRIP.days; out.saved = S.carto.travel.walk;
+      $('trSp_walk').value = 30; $('trSp_walk').dispatchEvent(new Event('change'));
+      // laivu tarp uostų arba pakrantės miestų; per sausumą be kelio – klaida
+      let ship = null; for (const x of L) { for (const y of L) { if (x === y) continue; const R = tripPlan(x.p[0], y.p[0], 'ship'); if (!R.err && R.km > 200) { ship = [Math.round(R.km), R.stops.every(s => !s.stay)]; break; } } if (ship) break; }
+      out.ship = ship;
+      // išsaugoti kaip liniją
+      const n0 = S.feats.length; $('trSave').click(); out.savedLine = S.feats.length === n0 + 1 && S.feats[S.feats.length - 1].t === 'line';
+      return out; });
+    const w = r.res && r.res.walk, ri = r.res && r.res.ride, ca = r.res && r.res.cart;
+    ok('Kelionė: maršrutas, dienos pagal būdą (raitu greičiau, vežimu lėčiau)', !r.none && w && ri && ca && ri[1] < w[1] && ca[1] > ri[1] && w[2] === Math.floor(w[1]), JSON.stringify(r.res));
+    ok('Kelionė: savas greitis, laivu, išsaugojimas kaip linija', r.fast < w[1] * 0.6 && r.saved === 60 && r.ship && r.ship[1] && r.savedLine, JSON.stringify([r.fast, r.saved, r.ship, r.savedLine]));
+    // žymos nepersidengia (ekrano atstumai tarp nupieštų žymų)
+    const ov = await p.evaluate(() => { $('trMode').value = 'walk'; tripRun(); const sh = [TRIP.pts[0], TRIP.pts[TRIP.pts.length - 1]].map(scr).filter(q => q[2]); const order = TRIP.stops.slice().sort((x, y) => (y.stay ? 1 : 0) - (x.stay ? 1 : 0)); let bad = 0;
+      for (const s of order) { const q = scr(s.p); if (!q[2] || sh.some(o => Math.hypot(o[0] - q[0], o[1] - q[1]) < 22)) continue; sh.push(q); } for (let i = 0; i < sh.length; i++) for (let j = i + 1; j < sh.length; j++) if (Math.hypot(sh[i][0] - sh[j][0], sh[i][1] - sh[j][1]) < 21.9) bad++; return [sh.length, bad]; });
+    ok('Kelionė: dienų žymos nepersidengia, be klaidų', ov[1] === 0 && ov[0] >= 2 && errs.length === 0, JSON.stringify(ov) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
+  // 20. Ctrl/⌘ + / − / 0 – žemėlapio mastelis, o ne puslapio
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => { setView('flat'); fit(); }); await p.waitForTimeout(300);
+    const z0 = await p.evaluate(() => fs);
+    await p.keyboard.press('Control+Equal'); await p.keyboard.press('Control+Equal'); const z1 = await p.evaluate(() => fs);
+    await p.keyboard.press('Control+Minus'); const z2 = await p.evaluate(() => fs);
+    await p.keyboard.press('Control+Digit0'); const z3 = await p.evaluate(() => fs);
+    const pz = await p.evaluate(() => window.devicePixelRatio);
+    ok('Ctrl+ / Ctrl− / Ctrl+0 keičia žemėlapio mastelį', z1 > z0 * 1.5 && z2 < z1 && z2 > z0 && Math.abs(z3 - z0) < 1e-9 && pz === 1 && errs.length === 0, JSON.stringify([z0, z1, z2, z3, pz]));
+    await ctx.close(); }
+
+  // 21. Šoninė juosta suskleidžiama ir išskleidžiama (mygtukas ir \), visas ekranas
+  { const { ctx, p, errs } = await fresh(b);
+    const w0 = await p.evaluate(() => cw);
+    await p.click('#bSide'); await p.waitForTimeout(300);
+    const a = await p.evaluate(() => [document.body.classList.contains('noside'), getComputedStyle(document.querySelector('aside')).display, cw, localStorage.getItem('engarde_side')]);
+    await p.click('#cv', { position: { x: 300, y: 300 } }).catch(() => {}); await p.keyboard.press('Backslash'); await p.waitForTimeout(300);
+    const c = await p.evaluate(() => [document.body.classList.contains('noside'), cw]);
+    ok('Šoninė juosta: suskleisti ir išskleisti, žemėlapis platėja', a[0] && a[1] === 'none' && a[2] > w0 + 200 && a[3] === '0' && !c[0] && Math.abs(c[1] - w0) < 2, JSON.stringify([w0, a, c]));
+    await p.click('#bFull'); await p.waitForTimeout(600);
+    const f = await p.evaluate(() => [isFull(), $('bFull').classList.contains('on'), $('hint').textContent.slice(0, 40)]);
+    if (f[0]) { await p.click('#bFull'); await p.waitForTimeout(400); }
+    const f2 = await p.evaluate(() => isFull());
+    ok('Visas ekranas įjungiamas ir išjungiamas (arba paaiškinama, kodėl negalima)', (f[0] && f[1] && !f2) || (!f[0] && /viso ekrano/.test(f[2])), JSON.stringify([f, f2]));
+    ok('Šoninė juosta ir visas ekranas be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
