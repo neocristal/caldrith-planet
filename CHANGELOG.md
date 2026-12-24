@@ -2,6 +2,21 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.26.1] – 2026-12-24
+
+### Pridėta
+- **Favicon** – viduramžių kompaso rožė pergamento rate (SVG), įdėta tiesiai į `index.html`, todėl rodoma visur: vietoje, serveryje, svetainės pakete ir artefakte.
+  - 180 px piktograma telefono pradžios ekranui (`apple-touch-icon`) ir naršyklės juostos spalva.
+  - Failai `app/favicon.svg` ir `app/apple-touch-icon.png` įtraukti ir į ZIP paketus.
+- 1 naujas naršyklės patikrinimas (iš viso 108). Ekrano vaizdas 143.
+
+### Pataisyta
+- **Sugeneruotos upės nebekerta ranka sudėtų ženklų:**
+  - anksčiau upė buvo tikrinama tik prieš išlyginimą ir vingiavimą, todėl vingis kartais užlipdavo ant ženklo (atsitiktinai nepavykdavo patikrinimas „Upės … nekerta ranka sudėtų ženklų“);
+  - dabar tikrinama ir galutinė upė: užkliuvusi ji nupjaunama ties ženklu (lieka žemupys);
+  - tikrinami ir paslėptų sluoksnių ženklai;
+  - patikrinta 15 perkūrimų iš eilės – 0 susikirtimų, upių skaičius nepakito.
+
 ## [1.26.0] – 2026-12-24
 
 ### Pridėta

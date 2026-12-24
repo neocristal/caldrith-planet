@@ -146,3 +146,4 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 140 | [140_city_streets.webp](140_city_streets.webp) | Sugeneruotas miesto planas: skersinės gatvės tarp namų, siena su bokštais ir vartais |
 | 141 | [141_states_fill.webp](141_states_fill.webp) | „Visa sala“: rytinė valstybė užpildo likusią žemyno dalį, siena su vakarine – bendra |
 | 142 | [142_timeline.webp](142_timeline.webp) | Įvykiai ir laiko juosta: 1252 m. – maras, karo zona (vyksta mūšiai), įvykių sąrašas |
+| 143 | [143_favicon.webp](143_favicon.webp) | Favicon – viduramžių kompaso rožė (180, 64, 32 ir 16 px) |
