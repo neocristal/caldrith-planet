@@ -562,7 +562,7 @@ The editor is a static site, so it can be uploaded to any web hosting: cPanel or
   - on GitHub, *Actions → dist → Artifacts* → `caldrith-web-<version>.zip`;
   - locally, `python3 tools/make_dist.py --web`.
 
-  The package has `index.html` at the root, plus `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf` and `embed-example.html`.
+  The package has `index.html` at the root, plus `favicon.svg` and `apple-touch-icon.png` (the compass rose), `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf` and `embed-example.html`.
 - **Upload:** put the whole content into `public_html/` or into a subfolder (all paths are relative).
 - **URL parameters:**
   - `?lang=en` (`lt`, `en`, `pl`, `ja`, `de`, `fr`) – language;

@@ -564,7 +564,7 @@ Redaktorius yra statinė svetainė, todėl jį galima įkelti į bet kokį sveta
   - GitHub – *Actions → dist → Artifacts* → `caldrith-web-<versija>.zip`;
   - vietoje – `python3 tools/make_dist.py --web`.
   
-  Pakete `index.html` yra šaknyje, kartu `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf` ir `embed-example.html`.
+  Pakete `index.html` yra šaknyje, kartu `favicon.svg` ir `apple-touch-icon.png` (kompaso rožė), `icons/`, `maps/4k/`, `.htaccess` (Apache), `_headers` (Netlify / Cloudflare), `nginx-caldrith.conf` ir `embed-example.html`.
 - **Įkelti:** visą turinį įkelkite į `public_html/` arba į poaplankį (keliai santykiniai).
 - **Nuorodos parametrai:**
   - `?lang=en` (`lt`, `en`, `pl`, `ja`, `de`, `fr`) – kalba;
