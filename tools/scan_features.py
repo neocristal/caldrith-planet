@@ -10,6 +10,7 @@ Didelės raiškos centro skenas sutapdinamas su source/caldrith_scan_2000px.jpg 
 lapo taškas = 2000 px skeno taškas × W/2000.
 """
 import json, sys, math
+import pathlib
 import cv2, numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
@@ -18,7 +19,7 @@ from skimage.morphology import skeletonize
 HI, OUT = sys.argv[1], sys.argv[2]
 PREV = sys.argv[3] if len(sys.argv) > 3 else None
 ROOT = __file__.rsplit('/tools/', 1)[0] if '/tools/' in __file__ else '.'
-wd = json.load(open(ROOT + '/data/world_data.json')); W = wd['W']; S = W / 2000
+wd = json.loads(pathlib.Path(ROOT + '/data/world_data.json').read_text()); W = wd['W']; S = W / 2000
 
 # Miestai, perskaityti iš skeno (vieta – didelės raiškos skeno taškais, patikslinama pagal apskritimą)
 CITIES = [  # vardas, x, y, ◎ (True) ar ○
@@ -195,7 +196,8 @@ res = dict(source='caldrith_scan_center_hi.webp', box=box, affine_hi_to_2000=A.r
            mountains=[to_sheet([[x, y]])[0] + [round(v)] for x, y, v in mts],
            borders=[to_sheet(p.tolist()) for p in borders_px],
            cities=[dict(n=c['n'], p=c['p'], k=c['k']) for c in cities])
-json.dump(res, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+with open(OUT, 'w') as fh:
+    json.dump(res, fh, ensure_ascii=False, separators=(',', ':'))
 print(f"upių {len(res['rivers'])}, ežerų {len(lakes)}, kalnų taškų {len(mts)}, sienų {len(res['borders'])}, miestų {len(cities)}", file=sys.stderr)
 
 if PREV:

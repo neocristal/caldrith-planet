@@ -2,11 +2,12 @@
 """Sukarpytas aplinkos ikonas (slice_icons.py išvestis) priskiria rūšims, pervadina ir sudeda į vieną atlasą žemėlapiui.
 Naudojimas: python make_atlas.py SUKARPYTA/manifest.json IŠVESTIS"""
 import json, os, sys
+import pathlib
 from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
 base = os.path.dirname(src)
-man = json.load(open(src, encoding="utf-8"))
+man = json.loads(pathlib.Path(src).read_text(encoding="utf-8"))
 NAMES = {"mountain": "Kalnai", "volcano": "Ugnikalnis", "hills": "Kalvos", "cave": "Urvas, pilkapis", "forest": "Miškas", "conifer": "Spygliuočių miškas",
          "jungle": "Atogrąžų miškas", "swamp": "Pelkė", "burnt": "Išdegęs miškas", "mystic": "Paslaptingas miškas", "desert": "Dykuma", "oasis": "Oazė",
          "lake": "Ežeras", "savanna": "Krūmynai", "glacier": "Ledynas", "ruins": "Griuvėsiai", "ship": "Laivas", "monster": "Jūrų pabaisa",
@@ -57,5 +58,6 @@ for it in items:
 atlas.save(os.path.join(out, "atlas.webp"), "WEBP", quality=88, method=6)
 for it in items:
     del it["im"]
-json.dump(items, open(os.path.join(out, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
+    json.dump(items, fh, ensure_ascii=False, indent=0)
 print(len(items), "ikonų,", "atlasas", atlas.size, os.path.getsize(os.path.join(out, "atlas.webp")) // 1024, "KB;", ", ".join(f"{k}: {v}" for k, v in sorted(cnt.items())))

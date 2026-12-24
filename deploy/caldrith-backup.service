@@ -1,0 +1,11 @@
+# Caldrith – bendro žemėlapio atsarginė kopija į GitHub (paleidžia caldrith-backup.timer; įdiegia deploy/install-backup.sh)
+[Unit]
+Description=Caldrith shared map backup to GitHub
+After=network-online.target caldrith.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=CALDRITH_USER
+WorkingDirectory=CALDRITH_REPO
+ExecStart=/usr/bin/python3 CALDRITH_REPO/tools/backup.py --data /var/lib/caldrith --history --git

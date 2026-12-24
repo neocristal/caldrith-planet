@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.28.0**:
+Current version – **1.28.1**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -105,7 +105,7 @@ All screenshots taken during development (145) – [docs/screenshots](docs/scree
 
 ## Quick start
 
-Published editor: <https://neocristal.github.io/caldrith-planet/>. It is updated after every change on the `main` branch, but **works only once GitHub Pages is enabled**. Pages is not yet enabled for the repository, so the address does not work, and the workflow “Paskelbti (GitHub Pages)” fails with the error “Get Pages site failed … Not Found”.
+Published editor: <https://neocristal.github.io/caldrith-planet/>. It is updated after every change on the `main` branch, but **works only once GitHub Pages is enabled**. Pages is not yet enabled for the repository, so the address does not work. Until it is, the “Paskelbti (GitHub Pages)” workflow skips publishing with the notice “GitHub Pages neįjungtas” (before, it failed with “Get Pages site failed … Not Found”, and *Deployments → github-pages* showed failures).
 
 How to enable it: in the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. After the next change on the `main` branch, or after running *Actions → Paskelbti (GitHub Pages) → Run workflow*, the editor will appear at that address.
 
@@ -635,6 +635,8 @@ sudo sh deploy/install.sh
 
 **Updating to a new version:** unpack the new package over the old one; Docker – `docker build -t caldrith .`, then `docker stop caldrith && docker rm caldrith` and the same `docker run …` (the shared map in the volume is kept); systemd – run `sudo sh deploy/install.sh` again. Until you do, the server keeps running the old version. Details (in Lithuanian): [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
+**Backups and restore.** `python3 tools/backup.py` backs up the shared map to `backups/` (JSON) or `--sqlite backups/caldrith.db` (SQLite); with `--git` it goes straight to GitHub. `sudo sh deploy/install-backup.sh` installs a daily backup (systemd timer). To restore into the server database use `tools/restore.py` (through the API with the key, or straight into the data folder / Docker volume). Details (in Lithuanian): [BACKUP.md](BACKUP.md).
+
 **Docker:**
 
 ```bash
@@ -802,7 +804,7 @@ node tests/e2e/check.js http://localhost:31101/
 
 In another browser: `BROWSER=firefox` or `BROWSER=webkit` before the command. GitHub Actions runs all three browsers and also checks that `app/index.html` matches `app_template.html` (rebuilt with `build.py`).
 
-**Security.** CodeQL (`.github/workflows/codeql.yml`) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
+**Security.** CodeQL (`.github/workflows/codeql.yml`, the extended security suite) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
 
 ## Data format
 

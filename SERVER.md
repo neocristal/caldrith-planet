@@ -46,6 +46,10 @@ docker run -d --restart unless-stopped -p 31101:31101 -v caldrith-data:/data -e 
 
 Tomas `caldrith-data` saugo bendrą žemėlapį (žr. [Bendras žemėlapis](#bendras-žemėlapis)); be `CALDRITH_TOKEN` jį galima tik skaityti.
 
+## Atsarginės kopijos
+
+Bendro žemėlapio kopijas (JSON arba SQLite, rankiniu būdu arba kas parą į GitHub) ir atkūrimą atgal į serverį aprašo [BACKUP.md](BACKUP.md): `tools/backup.py`, `tools/restore.py`, `deploy/install-backup.sh`.
+
 ## 4. Atnaujinti į naują versiją
 
 Redaktorius įdėtas į paketą, todėl nauja versija atsiranda tik įdiegus naują paketą. Kol to nepadarysite, serveryje veiks senoji (pvz. nebus „✎ Redaguoti planą“ miesto lange).

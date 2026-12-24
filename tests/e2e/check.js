@@ -372,7 +372,7 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
       document.getElementById('cvMode').click(); const m1 = CVMODE; document.getElementById('cvMode').click(); const m2 = CVMODE;
       document.getElementById('cvBack').click(); return [out, s1 > s0, m1, m2]; });
     ok('Apylinkių žemėlapis miestui, kaimui ir piliai', r[0].every(o => o[1] && o[2] && o[3] === 'env' && o[4] > 0) && r[0][1][5] < r[0][0][5], JSON.stringify(r[0]));
-    const er = await p.evaluate(() => { const out = []; let wet = 0, bent = 0, n = 0;
+    const er = await p.evaluate(() => { let wet = 0, bent = 0, n = 0;
       for (const f of S.feats.filter(f => isCity(f)).slice(0, 14)) { const D = envGen(f); for (const g0 of D.gen) { n++; let L = 0;
         for (let k = 1; k < g0.p.length; k++) { const a = g0.p[k - 1], c = g0.p[k], m = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 5); L += Math.hypot(c[0] - a[0], c[1] - a[1]);
           for (let t = 1; t < m; t++) { const x = a[0] + (c[0] - a[0]) * t / m, y = a[1] + (c[1] - a[1]) * t / m; if (x > 0 && y > 0 && x < D.W && y < D.H && !D.land(x, y)) wet++; } }
@@ -555,7 +555,6 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Miesto planas: gatvės tarp namų, sienų bokštai neužlipa ant namų', ov0[0] === 0 && ov0[1] > 0, JSON.stringify(ov0));
     await p.click('#cvEditPlan');
     const P = (x, y) => p.evaluate(([x, y]) => { const c = $('cityCv'), b = c.getBoundingClientRect(), D = cityData, sc = Math.min(b.width / D.W, b.height / D.H); return [b.left + (b.width - D.W * sc) / 2 + x * sc, b.top + (b.height - D.H * sc) / 2 + y * sc]; }, [x, y]);
-    const cs = await p.evaluate(() => !!document.querySelector('[data-cs="img_castle_gate"]') || (cedToggle(true), CED.tool = 'put', cedPanel(), !!document.querySelector('[data-cs="img_castle_gate"]')));
     await p.click('[data-ct=put]'); await p.click('[data-cs="img_castle_gate"]'); let q = await P(1200, 180); await p.mouse.click(q[0], q[1]); await p.fill('#cedName', 'Pilis');
     await p.click('[data-ct=tree]'); q = await P(1150, 720); await p.mouse.move(q[0], q[1]); await p.mouse.down(); for (let i = 0; i < 12; i++) { const r = await P(1150 + i * 12, 720); await p.mouse.move(r[0], r[1]); } await p.mouse.up();
     await p.click('[data-ct=lake]'); for (const [x, y] of [[160, 640], [320, 610], [380, 720], [300, 830], [170, 790]]) { q = await P(x, y); await p.mouse.click(q[0], q[1]); } await p.keyboard.press('Enter');
@@ -657,7 +656,7 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
       const h = { name: 'testas.json', kind: 'file',
         createWritable: async () => { let buf = ''; return { write: async d => { buf += d; }, close: async () => { window.__fileWrites.push(buf); } }; },
         queryPermission: async () => 'granted', requestPermission: async () => 'granted', getFile: async () => new File([window.__fileWrites.at(-1) || '{}'], 'testas.json') };
-      window.showSaveFilePicker = async () => h; window.showOpenFilePicker = async () => [h];
+      window.showSaveFilePicker = async opts => (void opts, h); window.showOpenFilePicker = async opts => (void opts, [h]);
     });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats, null, { timeout: 20000 }); await p.waitForTimeout(800);

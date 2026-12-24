@@ -6,7 +6,8 @@
 Iškarpos tvarka – tokia pati kaip tools/scan_features.py sąraše CITIES (ir data/scan_features.json „cities“).
 build.py jas įdeda į app/index.html (redaktoriuje: „Miestai ir geografija“ → „Tikrinti vardus pagal skeną“).
 """
-import json, os, sys
+import json, os
+import pathlib
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,7 +15,7 @@ SRC = os.path.join(ROOT, "source", "caldrith_scan_center_hi.webp")
 TW, TH, CW, CH, COLS = 240, 120, 180, 90, 10         # iškarpa: 180×90 skeno taškų aplink miestą -> 240×120
 
 def cities():
-    src = open(os.path.join(ROOT, "tools", "scan_features.py"), encoding="utf-8").read()
+    src = pathlib.Path(os.path.join(ROOT, "tools", "scan_features.py")).read_text(encoding="utf-8")
     i = src.index("CITIES = ["); j = src.index("]\n", i)
     return eval(src[i + 9:j + 1])                  # vardas, x, y, ◎
 
@@ -28,7 +29,8 @@ def main():
     out = os.path.join(ROOT, "app", "icons", "scan_names.webp")
     sheet.save(out, quality=55, method=6)
     meta = dict(tile=[TW, TH], cols=COLS, src_px=[CW, CH], names=[c[0] for c in C])
-    json.dump(meta, open(os.path.join(ROOT, "data", "scan_names.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(os.path.join(ROOT, "data", "scan_names.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1)
     print(out, os.path.getsize(out) // 1024, "KB,", len(C), "iškarpos")
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+# Caldrith – kopija kas parą 03:17 (ir praleista, jei kompiuteris tuo metu buvo išjungtas)
+[Unit]
+Description=Daily Caldrith shared map backup
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

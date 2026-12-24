@@ -1,28 +1,54 @@
 name: Paskelbti (GitHub Pages)
+# Redaktorius adresu https://<savininkas>.github.io/<saugykla>/.
+# Veikia tik įjungus Pages: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# Kol Pages neįjungtas, darbo eiga paskelbimą praleidžia ir tai paaiškina (be nesėkmingų „deployment“ įrašų).
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - id: pages
+        name: Ar GitHub Pages įjungtas?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages")
+          if [ "$code" = "200" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=GitHub Pages neįjungtas::Paskelbimas praleistas. Įjunkite: Settings → Pages → Build and deployment → Source: GitHub Actions (atsakymas $code)."
+          fi
+  deploy:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
-        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" .
-      - name: Paruošti svetainę (redaktorius ir ikonos)
+        env:
+          TOKEN: ${{ github.token }}
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" .
+      - name: Paruošti svetainę (redaktorius, ikonos, favicon)
         run: |
           mkdir -p _site
-          cp app/index.html _site/
+          cp app/index.html app/favicon.svg app/apple-touch-icon.png _site/
           cp -r app/icons _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
