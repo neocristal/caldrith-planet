@@ -576,6 +576,29 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Plano redaktorius be klaidų', errs.length === 0, errs.join('; '));
     await ctx.close(); }
 
+  // 24. Valstybės sienos pagal krantą: „Visa sala“ (laisva sala ir likusi dalis), bendra siena su kaimynu, susieti taškai
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(() => { setView('flat'); fit();
+      const eng = S.feats.find(f => isCity(f)).p[0], host = S.feats.filter(f => f.t === 'poly' && (f.l === 'land' || f.l === 'gen') && inPoly(f.p, eng[0], eng[1])).sort((a, b) => Math.abs(polyArea(a.p)) - Math.abs(polyArea(b.p)))[0], hb = bbox(host);
+      // laisva sala – tiksli kranto linija
+      const W1 = stateFill(eng); const whole = W1.whole && W1.p.length === host.p.length;
+      // vakarinė valstybė, tada likusi dalis
+      const mx = (hb[0] + hb[2]) / 2; ensureRegion('states'); const A = { id: S.nid++, l: 'states', t: 'poly', p: [[hb[0] - 300, hb[1] - 300], [mx, hb[1] - 300], [mx + 150, (hb[1] + hb[3]) / 2], [mx, hb[3] + 300], [hb[0] - 300, hb[3] + 300]], n: 'A', c: '#aa4444' }; S.feats.push(A);
+      let pt = null; for (let k = 0; k < 40000 && !pt; k++) { const x = mx + 200 + Math.random() * (hb[2] - mx - 200), y = hb[1] + Math.random() * (hb[3] - hb[1]); if (inPoly(host.p, x, y) && !inPoly(A.p, x, y)) pt = [x, y]; }
+      const R = stateFill(pt); if (R.err) return { err: R.err }; const B = { id: S.nid++, l: 'states', t: 'poly', p: R.p, n: 'B', c: '#4466aa' }; S.feats.push(B);
+      let none = 0, both = 0, tot = 0; for (let k = 0; k < 5000; k++) { const x = hb[0] + Math.random() * (hb[2] - hb[0]), y = hb[1] + Math.random() * (hb[3] - hb[1]); if (!inPoly(host.p, x, y)) continue; tot++; const a = inPoly(A.p, x, y), c = inPoly(B.p, x, y); if (!a && !c) none++; if (a && c) both++; }
+      const shared = B.p.filter(q => sharedAt(B, q).length).length, again = stateFill(pt).err;
+      changed(); window.__AB = [A.id, B.id]; return { whole, none, both, tot, shared, again };
+    });
+    ok('Visa sala: laisva sala – tiksli kranto linija; užimta vieta neperimama', r.whole && /priklauso|belongs/.test(r.again || ''), JSON.stringify(r));
+    ok('Likusi salos dalis: be tarpų ir persidengimų, siena bendra su kaimynu', r.tot > 500 && r.none <= r.tot * 0.01 && r.both <= r.tot * 0.01 && r.shared >= 2, JSON.stringify(r));
+    // bendros sienos taškas tempiamas – juda abiem
+    const d = await p.evaluate(() => { const [ai, bi] = window.__AB, B = feat(bi), i = B.p.findIndex(q => sharedAt(B, q).length), q = B.p[i], c = scr(q), bb = cv.getBoundingClientRect(); sel = bi; setTool('sel'); draw(); return { i, q: q.slice(), sx: c[0] + bb.left, sy: c[1] + bb.top, ai, bi }; });
+    await p.waitForTimeout(200); await p.mouse.move(d.sx, d.sy); await p.mouse.down(); await p.mouse.move(d.sx + 20, d.sy + 12, { steps: 4 }); await p.mouse.up();
+    const af = await p.evaluate(d => { const A = feat(d.ai), B = feat(d.bi), nb = B.p[d.i]; return [Math.hypot(nb[0] - d.q[0], nb[1] - d.q[1]) > 1, A.p.some(q => Math.abs(q[0] - nb[0]) < 0.6 && Math.abs(q[1] - nb[1]) < 0.6)]; }, d);
+    ok('Bendros sienos taškas tempiamas abiem valstybėms', af[0] && af[1] && errs.length === 0, JSON.stringify(af) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

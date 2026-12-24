@@ -144,3 +144,4 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 138 | [138_fog_gm.webp](138_fog_gm.webp) | Terra incognita – žaidimo vedėjo vaizdas: neištirta pritemdyta, matomas visas žemėlapis |
 | 139 | [139_city_editor.webp](139_city_editor.webp) | Miesto plano redaktorius: pilis, ežeras, upė su tiltu, gatvė, užrašas, numeruotos svarbios vietos |
 | 140 | [140_city_streets.webp](140_city_streets.webp) | Sugeneruotas miesto planas: skersinės gatvės tarp namų, siena su bokštais ir vartais |
+| 141 | [141_states_fill.webp](141_states_fill.webp) | „Visa sala“: rytinė valstybė užpildo likusią žemyno dalį, siena su vakarine – bendra |
