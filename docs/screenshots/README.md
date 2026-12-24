@@ -149,3 +149,5 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 143 | [143_favicon.webp](143_favicon.webp) | Favicon – viduramžių kompaso rožė (180, 64, 32 ir 16 px) |
 | 144 | [144_name_check.webp](144_name_check.webp) | Miestų vardų patikra: skeno iškarpa, vardas, „Teisingai“ |
 | 145 | [145_hexes.webp](145_hexes.webp) | Šešiakampių duomenys: spalvinimas pagal dangą, pažymėtas šešiakampis (kalnai, geležis, auksas), valstybės suvestinė |
+| 146 | [146_city_autumn.webp](146_city_autumn.webp) | Miesto planas rudenį: kalvos, upelis į tvenkinį, keliukai iki sodybų, kelrodžiai (runų akmuo, medinis stulpas) su kryptimi ir kitu miestu |
+| 147 | [147_city_winter_snow.webp](147_city_winter_snow.webp) | Tas pats miestas žiemą, sninga: apsnigti stogai, laukai ir eglės, užšalęs tvenkinys |

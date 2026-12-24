@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.28.2**:
+Dabartinė versija – **1.29.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -22,7 +22,8 @@ Dabartinė versija – **1.28.2**:
 - **įvykiai ir laiko juosta** – mūšiai, sukilimai, potvyniai su datomis, karo zonų būklių istorija, žemėlapis pagal pasirinktus metus;
 - **miestų vardų patikra** – kiekvieno miesto vardas šalia skeno iškarpos, taisymas ir patvirtinimas;
 - **šešiakampių duomenys** – danga, ištekliai, valdytojas ir pastaba kiekvienam šešiakampiui, spalvinimas ir valstybių suvestinė;
-- **atsarginės kopijos** – bendro žemėlapio kopijos (JSON arba SQLite) į GitHub ir atkūrimas į serverį ([BACKUP.md](BACKUP.md)).
+- **atsarginės kopijos** – bendro žemėlapio kopijos (JSON arba SQLite) į GitHub ir atkūrimas į serverį ([BACKUP.md](BACKUP.md));
+- **gyvas miesto planas** – kalvos, upeliai, keliukai iki sodybų, kelrodžiai su kryptimi ir kitu miestu, metų laikas ir oras, keturi išsaugomi variantai.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -61,7 +62,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (145) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (147) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -85,6 +86,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (145) – [docs/screenshots](docs/scre
 - [Kelionės planavimas](#kelionės-planavimas)
 - [Terra incognita (žaidėjams)](#terra-incognita-žaidėjams)
 - [Miestai: planas ir aprašymas](#miestai-planas-ir-aprašymas)
+  - [Plano aplinka, metų laikas ir oras](#plano-aplinka-metų-laikas-ir-oras)
   - [Miesto plano redagavimas](#miesto-plano-redagavimas)
 - [Kartografija](#kartografija)
 - [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
@@ -403,6 +405,28 @@ Pažymėjus miestą (sostinę, miestą, miestelį, kaimą, uostą, tvirtovę ar 
 Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLite**: redaktoriuje „Eksportuoti → Miestai (SQLite .sql)“ arba `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
 
 
+### Plano aplinka, metų laikas ir oras
+
+Aplink miestą – ne vienoda spalva, o kraštovaizdis:
+
+- **kalvos ir kalnai** – senoviškais kauburiais su šešėlio brūkšneliais; ten, kur pasaulio žemėlapyje aplink miestą kalvos ar kalnai, jų daugiau ir jie didesni;
+- **upeliai** – nuo kalvų ar plano krašto į upę, ežerą, tvenkinį ar jūrą, su lieptais per kelius; **tvenkinys**, jei plane nėra ežero; **pelkės**, jei jos yra aplink miestą;
+- **miško žemė** po medžių grupėmis;
+- **keliukai iki kiekvienos sodybos** už sienų – nuo artimiausio kelio, gatvės ar kito keliuko, aplenkiant pastatus;
+- **kelrodžiai** ten, kur kelias išeina už plano: medinis stulpas su lentelėmis, akmeninis riboženklis arba vikingų runų akmuo. Ant lentelės – kryptis (rodyklė ir pasaulio šalis) ir kur kelias veda: artimiausias miestas ar kaimas ta kryptimi su atstumu, kita valstybė arba jūra.
+
+Dešinėje, po miesto duomenimis:
+
+- **Metų laikas** – pagal žemėlapį, pavasaris, vasara, ruduo arba žiema. Keičiasi žolė, laukai (žali, prinokę, ražienos, arimai, apsnigti), vanduo, keliai, aikštė, medžiai (rudenį – rudeniniai, žiemą – apsnigti) ir namų stogai.
+- **Oras** – giedra, debesuota, lietus, rūkas, sninga arba audra (su žaibu).
+
+Abu nustatymai saugomi su miestu ir patenka į PNG ir PDF.
+
+**Variantai.** „Kitas variantas“ nebeištrina ankstesnio plano: saugomas **pirmasis** ir **trys paskesni** variantai su visais rankiniais pakeitimais (✎). Dešinėje – mygtukai „1 2 3 4“ perjungti tarp jų.
+
+![Miesto planas rudenį](docs/screenshots/146_city_autumn.webp)
+![Tas pats miestas žiemą](docs/screenshots/147_city_winter_snow.webp)
+
 ### Miesto plano redagavimas
 
 Miesto plano lange mygtukas **„✎ Redaguoti planą“** (viršuje arba langelyje „✎ Miestą galite koreguoti patys“ dešinėje, po miesto duomenimis) atveria redaktorių. Sugeneruotą planą galima keisti, kaip norite – kaip senuose miestų planuose:
@@ -682,7 +706,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (881), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (903), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -796,7 +820,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 113 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta, favicon, miestų vardų patikra, šešiakampių duomenys, kvietimas redaguoti miesto planą):
+Redaktorius naršyklėje (Playwright; 116 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta, favicon, miestų vardų patikra, šešiakampių duomenys, kvietimas redaguoti miesto planą, plano aplinka, metų laikas ir oras, variantai):
 
 ```bash
 python3 tools/serve.py

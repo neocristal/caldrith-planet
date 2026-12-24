@@ -2,6 +2,27 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.29.0] – 2026-12-24
+
+### Pridėta
+- **Miesto plano aplinka** – vietoj vienodo rudai geltono fono:
+  - **kalvos ir kalnai** – senoviškais kauburiais su šešėlio brūkšneliais; daugiau ir didesni ten, kur pasaulio žemėlapyje aplink miestą kalvos ar kalnai;
+  - **upeliai** – nuo kalvų ar plano krašto į upę, ežerą, tvenkinį ar jūrą, su lieptais per kelius;
+  - **tvenkinys** (jei plane nėra ežero), **pelkės** (jei jos aplink miestą), **miško žemė** po medžių grupėmis, žolės lopai;
+  - niekas neužlipa ant pastatų; laukai, per kuriuos eina keliukas ar upelis, nerodomi.
+- **Keliukai iki kiekvienos sodybos** už sienų – nuo artimiausio kelio, gatvės ar kito keliuko, aplenkiant pastatus, tvenkinius ir kalvas.
+- **Kelrodžiai** ten, kur kelias išeina už plano:
+  - medinis stulpas su viena ar dviem lentelėmis, akmeninis riboženklis arba vikingų runų akmuo;
+  - rodyklė ir pasaulio šalis, kur kelias veda: artimiausias miestas ar kaimas ta kryptimi pagal pasaulio žemėlapį su atstumu, kita valstybė arba jūra.
+- **Metų laikas ir oras miesto plane** (dešinėje, po miesto duomenimis; saugoma su miestu):
+  - metų laikas – pagal žemėlapį, pavasaris, vasara, ruduo, žiema: žolė, laukai, vanduo, keliai, aikštė, medžiai ir stogai;
+  - oras – giedra, debesuota, lietus, rūkas, sninga, audra su žaibu.
+- **Miesto plano variantai** – „Kitas variantas“ nebeištrina ankstesnio plano: saugomas pirmasis ir trys paskesni variantai su rankiniais pakeitimais; mygtukai „1 2 3 4“ perjungti.
+- 3 nauji naršyklės patikrinimai (iš viso 116). Ekrano vaizdai 146–147.
+
+### Pakeista
+- „Kitas variantas“ nebeklausia „Tikrai? Rankiniai pakeitimai dings“ – pakeitimai lieka savo variante.
+
 ## [1.28.2] – 2026-12-24
 
 ### Pridėta
