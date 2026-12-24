@@ -20,6 +20,10 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 
 ### Pataisyta
 - Viršutinė juosta po PDF pridėjimo (1.21.0) lūždavo į dvi eilutes: popieriaus dydis dabar pasirenkamas meniu ant mygtuko „PDF ▾“.
+- Pakeitimai, padaryti tiesiai artefakte, perkelti į saugyklą:
+  - tamsūs išskleidžiamieji sąrašai su sava rodykle;
+  - viršutinės juostos grupės „Įrankiai“ ir „Failai“ suskleidžiamos (būsena įsimenama) – suskleidus juosta telpa į vieną eilutę; telefone iš pradžių suskleistos, kad žemėlapiui liktų vietos;
+  - pataisyta: paspaudus „Įrankiai“, nebeišjungiamas pasirinktas įrankis.
 
 ### Pakeista
 - README ir README.en.md: PDF paminėtas prie miesto plano, mastelio juostos ir peržiūros režimo; nauji skyriai „Kelionės planavimas“.

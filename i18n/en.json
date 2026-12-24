@@ -721,5 +721,7 @@
  "Rodyti / slėpti šoninę juostą (\\)": "Show / hide the sidebar (\\)",
  "Visas ekranas": "Full screen",
  "Visas ekranas (F)": "Full screen (F)",
- "Naršyklė neleido įjungti viso ekrano (pvz. įterptame puslapyje). Atidarykite redaktorių atskirame lange.": "The browser did not allow full screen (e.g. in an embedded page). Open the editor in a separate window."
+ "Naršyklė neleido įjungti viso ekrano (pvz. įterptame puslapyje). Atidarykite redaktorių atskirame lange.": "The browser did not allow full screen (e.g. in an embedded page). Open the editor in a separate window.",
+ "Failai": "Files",
+ "Sutraukti / išplėsti": "Collapse / expand"
 }

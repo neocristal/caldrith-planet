@@ -23,11 +23,18 @@ header{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:cent
 header h1{font:600 15px var(--map);margin:0 6px 0 0;letter-spacing:.02em;color:var(--accent)}
 .grp{display:flex;gap:4px;align-items:center}
 button,select,input{font:inherit;color:var(--text)}
+select{-webkit-appearance:none;appearance:none;background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239db0be'/%3E%3C/svg%3E") no-repeat right 7px center!important;color:var(--text)!important;border:1px solid var(--line);border-radius:5px;padding:4px 22px 4px 6px!important;cursor:pointer}
+select:hover{border-color:var(--accent)}
+option,optgroup{background:var(--panel)!important;color:var(--text)!important}
+:root{color-scheme:dark!important}
 button{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:5px 9px;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button.on{background:var(--accent);color:#1b1407;border-color:var(--accent);font-weight:600}
 button:disabled{opacity:.4;cursor:default}
+.fold.shut > :not(.foldBtn){display:none!important}
+.foldBtn::before{content:'▾ ';color:var(--muted)}
+.fold.shut .foldBtn::before{content:'▸ '}
 #stage{position:relative;min-width:0;min-height:0;background:var(--sea)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #hint{position:absolute;left:62px;top:22px;background:rgba(23,33,43,.92);padding:7px 11px;border-radius:6px;max-width:min(330px,calc(100% - 84px));pointer-events:none;display:none}
@@ -128,7 +135,8 @@ footer b{color:var(--text);font-weight:500}
   </div>
   <div class="grp" data-notr><select id="langSel" title="Kalba / Language" aria-label="Kalba / Language" style="max-width:120px"></select>
   </div>
-  <div class="grp" role="group" aria-label="Įrankiai" id="tools">
+  <div class="grp fold" role="group" aria-label="Įrankiai" id="tools">
+    <button class="foldBtn" id="bFoldT" aria-expanded="true" aria-controls="tools" title="Sutraukti / išplėsti">Įrankiai</button>
     <button data-tool="sel" class="on" title="Žymėti ir tampyti taškus (V)">Žymėti</button>
     <button data-tool="poly" title="Piešti teritoriją (P)">Teritorija</button>
     <button data-tool="line" title="Piešti liniją (L)">Linija</button>
@@ -140,9 +148,13 @@ footer b{color:var(--text);font-weight:500}
   <div class="grp">
     <button id="undo" title="Atšaukti (Ctrl+Z)">↶</button><button id="redo" title="Grąžinti (Ctrl+Y)">↷</button>
   </div>
-  <div class="grp">
+  <div class="grp fold" id="fileGrp">
+    <button class="foldBtn" id="bFold" aria-expanded="true" aria-controls="fileGrp" title="Sutraukti / išplėsti">Failai</button>
     <button id="bPng" title="Išsaugoti dabartinį vaizdą kaip paveikslą">PNG</button><button id="bPdf" title="PDF spausdinimui: dabartinis vaizdas spaudos raiška, su legenda ir mastelio juosta" aria-haspopup="true">PDF ▾</button><select id="pdfPaper" hidden aria-hidden="true"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option>A0</option></select><button id="bExp">Eksportuoti</button><button id="bImp">Importuoti</button><button id="bReset" title="Grąžinti pradinį žemėlapį">Iš naujo</button>
   </div>
+  <script>for (const [g, b, key] of [['tools', 'bFoldT', 'egToolsGrpShut'], ['fileGrp', 'bFold', 'egFileGrpShut']]) { const G = document.getElementById(g), B = document.getElementById(b);   // grupės suskleidžiamos, būsena įsimenama
+    try { const v = localStorage.getItem(key); if (v === '1' || (v === null && matchMedia('(max-width:760px)').matches)) { G.classList.add('shut'); B.setAttribute('aria-expanded', 'false'); } } catch (e) {}   // telefone – iš pradžių suskleista
+    B.addEventListener('click', () => { const sh = G.classList.toggle('shut'); B.setAttribute('aria-expanded', String(!sh)); try { localStorage.setItem(key, sh ? '1' : '0'); } catch (e) {} }); }</script>
 </header>
 <div id="stage">
   <canvas id="cv"></canvas>
@@ -3145,7 +3157,7 @@ window.addEventListener('keydown', e => {
 /* ---------- sąsaja ---------- */
 function setTool(t) {
   tool = t; draft = null; measured = 0;
-  document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+  document.querySelectorAll('#tools button[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'brush' && (!curSym || CATS[0][1].split(' ').includes(curSym))) curSym = 'forest';
   if (t === 'pt' && !curSym) curSym = 'town';
   if (t === 'pt' && (LINEK[curSym] || curSym === 'river')) curSym = 'town';
@@ -3254,7 +3266,7 @@ function status() {
     $('slon').textContent = ll[0].toFixed(2) + '°'; $('slat').textContent = ll[1].toFixed(2) + '°';
   }
 }
-document.querySelectorAll('#tools button').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+document.querySelectorAll('#tools button[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 $('vFlat').onclick = () => setView('flat'); $('vGlobe').onclick = () => setView('globe'); $('vWorld').onclick = () => setView('world');
 $('undo').onclick = () => undo(undoSt, redoSt); $('redo').onclick = () => undo(redoSt, undoSt);
 /* šoninė juosta: suskleisti / išskleisti; visas ekranas */

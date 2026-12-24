@@ -151,7 +151,7 @@ Editing works in all three views. The last selected view is remembered.
 
 **Rotating icons**: double-clicking an icon brings up a rotation ring – ↺ rotates counterclockwise, ↻ clockwise (15° at a time, 5° with Shift); the pink handle can be dragged freely; the keys `[` and `]` and the **“Rotation°”** („Posūkis°“) field in the panel do the same. Double-click again to leave rotation mode.
 
-Undo – Ctrl+Z, redo – Ctrl+Y. Map zoom – Ctrl (⌘) and + / − (Ctrl+0 – initial view); these keys zoom the map, not the whole page. In the top-right corner of the map: **☰** collapses or expands the sidebar (key `\`, the state is remembered), **⛶** switches to full screen (key `F`). Tips are hidden behind the round “?” button.
+The **“Tools”** and **“Files”** groups in the top bar collapse (▸/▾) so that the bar fits on one line. Undo – Ctrl+Z, redo – Ctrl+Y. Map zoom – Ctrl (⌘) and + / − (Ctrl+0 – initial view); these keys zoom the map, not the whole page. In the top-right corner of the map: **☰** collapses or expands the sidebar (key `\`, the state is remembered), **⛶** switches to full screen (key `F`). Tips are hidden behind the round “?” button.
 
 ## Layers
 
@@ -555,7 +555,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (723), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (725), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|

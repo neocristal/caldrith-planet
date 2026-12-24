@@ -721,5 +721,7 @@
  "Rodyti / slėpti šoninę juostą (\\)": "サイドバーの表示 / 非表示（\\）",
  "Visas ekranas": "全画面",
  "Visas ekranas (F)": "全画面（F）",
- "Naršyklė neleido įjungti viso ekrano (pvz. įterptame puslapyje). Atidarykite redaktorių atskirame lange.": "ブラウザーが全画面を許可しませんでした（埋め込みページなど）。エディターを別ウィンドウで開いてください。"
+ "Naršyklė neleido įjungti viso ekrano (pvz. įterptame puslapyje). Atidarykite redaktorių atskirame lange.": "ブラウザーが全画面を許可しませんでした（埋め込みページなど）。エディターを別ウィンドウで開いてください。",
+ "Failai": "ファイル",
+ "Sutraukti / išplėsti": "折りたたむ / 展開"
 }
