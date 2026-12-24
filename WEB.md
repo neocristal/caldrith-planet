@@ -8,7 +8,7 @@ Redaktorius yra statinė svetainė: `index.html`, `icons/` ir, jei norite, `maps
 - **Iš GitHub** – *Actions → dist → Artifacts → caldrith-planet-server* → `caldrith-web-<versija>.zip`.
 - **Vietoje:** paleiskite `python3 tools/make_dist.py --web`, paketas atsiras `dist/` aplanke.
 
-Paketo turinys: `index.html`, `icons/`, `maps/4k/`, `.htaccess`, `_headers`, `nginx-caldrith.conf`, `embed-example.html`, `WEB.md`.
+Paketo turinys: `index.html`, `favicon.svg`, `apple-touch-icon.png`, `icons/`, `maps/4k/`, `.htaccess`, `_headers`, `nginx-caldrith.conf`, `embed-example.html`, `WEB.md`.
 
 ## 2. Įkelti
 

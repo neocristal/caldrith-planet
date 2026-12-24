@@ -2,6 +2,14 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README, README.en.md ir WEB.md: svetainės paketo turinyje paminėti `favicon.svg` ir `apple-touch-icon.png`.
+
+### Patikrinta
+- 1.26.1 sujungta į `main` be GitHub CI (GitHub paskyra užblokuota dėl mokėjimo problemos); vietoje praėjo 108 naršyklės ir 10 Python patikrinimų.
+
 ## [1.26.1] – 2026-12-24
 
 ### Pridėta
