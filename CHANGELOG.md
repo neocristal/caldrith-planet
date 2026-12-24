@@ -14,6 +14,12 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
   - klaidų ir pasiūlymų formos („Issues“), saugumo spragoms – nuoroda į privatų pranešimą;
   - PR šablonas su testų sąrašu.
 
+### Pataisyta
+- **Miesto plano redaktoriuje nesimatė ženklų ikonų** (mygtukai „Namai“, „Pastatai“, „Pilis ir gynyba“… buvo tušti):
+  - bendra žemėlapio drobės taisyklė (`canvas{position:absolute}`) iškeldavo ikonėlių drobeles iš mygtukų į skydelio kampą; dabar jos mygtukų viduje;
+  - jei ikonų paveikslėliai atkeliauja vėliau nei atveriamas redaktorius, mygtukai ir miesto vaizdas perpiešiami;
+  - testas tikrina, kad kiekvienas ženklo mygtukas turi matomą ikoną.
+
 ### Pakeista
 - README ir README.en.md:
   - įžangoje – atsarginės kopijos ([BACKUP.md](BACKUP.md));
