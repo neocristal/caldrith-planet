@@ -153,7 +153,7 @@ Editing works in all three views. The last selected view is remembered.
 
 **Rotating icons**: double-clicking an icon brings up a rotation ring – ↺ rotates counterclockwise, ↻ clockwise (15° at a time, 5° with Shift); the pink handle can be dragged freely; the keys `[` and `]` and the **“Rotation°”** („Posūkis°“) field in the panel do the same. Double-click again to leave rotation mode.
 
-The **“Tools”** and **“Files”** groups in the top bar collapse (▸/▾) so that the bar fits on one line. Undo – Ctrl+Z, redo – Ctrl+Y. Map zoom – Ctrl (⌘) and + / − (Ctrl+0 – initial view); these keys zoom the map, not the whole page. In the top-right corner of the map: **☰** collapses or expands the sidebar (key `\`, the state is remembered), **⛶** switches to full screen (key `F`). Tips are hidden behind the round “?” button.
+The **“Tools”** and **“Files”** groups in the top bar collapse (▸/▾) so that the bar fits on one line. On screens narrower than 1800 px, “Files” (PNG, PDF, Export, Import, Reset) starts collapsed – click **“▸ Files”**; on a phone both groups start collapsed. The choice is remembered. Undo – Ctrl+Z, redo – Ctrl+Y. Map zoom – Ctrl (⌘) and + / − (Ctrl+0 – initial view); these keys zoom the map, not the whole page. In the top-right corner of the map: **☰** collapses or expands the sidebar (key `\`, the state is remembered), **⛶** switches to full screen (key `F`). Tips are hidden behind the round “?” button.
 
 ## Layers
 
@@ -478,7 +478,7 @@ Additional places are added to `maps/4k/plan.json` (`name`, `lon`, `lat`, `span`
 
 ## PDF for printing
 
-The **“PDF”** button in the top bar saves the current view as a print-ready PDF. Clicking it shows the paper sizes **A4, A3, A2, A1, A0** (the last choice is highlighted).
+The **“PDF”** button in the top bar (in the “Files” group) saves the current view as a print-ready PDF. Clicking it shows the paper sizes **A4, A3, A2, A1, A0** (the last choice is highlighted).
 
 - **Print resolution:** the view is redrawn at a higher resolution (~280 dpi) – the long side is ~3300 px on A4, ~4700 px on A3, ~6600 px on A2, ~9300 px on A1 and ~13,200 px on A0. Before drawing, the editor checks how large an image the browser can create (Safari ~16 Mpx, Chrome more); if less, the resolution is reduced and you are told so. A0 takes about 8 s in Chrome.
 - **Page:**

@@ -155,7 +155,7 @@ Visuose trijuose vaizduose galima redaguoti. Paskutinis pasirinktas vaizdas pris
 
 **Ikonų sukimas**: du kartus spustelėjus ikoną atsiranda sukimo žiedas – ↺ pasuka prieš laikrodžio rodyklę, ↻ pagal ją (po 15°, su Shift po 5°), rožinę rankenėlę galima tempti laisvai; tą patį daro klavišai `[` ir `]` bei laukas „Posūkis°“ skydelyje. Dar kartą du kartus spustelėjus – sukimo režimas baigiamas.
 
-Grupės **„Įrankiai“** ir **„Failai“** viršutinėje juostoje suskleidžiamos (▸/▾), kad juosta tilptų į vieną eilutę. Atšaukti – Ctrl+Z, grąžinti – Ctrl+Y. Žemėlapio mastelis – Ctrl (⌘) ir + / − (Ctrl+0 – pradinis vaizdas); šie klavišai keičia žemėlapio, o ne viso puslapio mastelį. Dešiniajame žemėlapio kampe: **☰** – suskleisti ar išskleisti šoninę juostą (klavišas `\`, būsena įsimenama), **⛶** – visas ekranas (klavišas `F`). Patarimai slepiasi po apvaliu „?“ mygtuku.
+Grupės **„Įrankiai“** ir **„Failai“** viršutinėje juostoje suskleidžiamos (▸/▾), kad juosta tilptų į vieną eilutę. Ekrane, siauresniame nei 1800 px, „Failai“ (PNG, PDF, Eksportuoti, Importuoti, Iš naujo) iš pradžių suskleista – spauskite **„▸ Failai“**; telefone suskleistos abi grupės. Pasirinkimas įsimenamas. Atšaukti – Ctrl+Z, grąžinti – Ctrl+Y. Žemėlapio mastelis – Ctrl (⌘) ir + / − (Ctrl+0 – pradinis vaizdas); šie klavišai keičia žemėlapio, o ne viso puslapio mastelį. Dešiniajame žemėlapio kampe: **☰** – suskleisti ar išskleisti šoninę juostą (klavišas `\`, būsena įsimenama), **⛶** – visas ekranas (klavišas `F`). Patarimai slepiasi po apvaliu „?“ mygtuku.
 
 ## Sluoksniai
 
@@ -480,7 +480,7 @@ Papildomos vietos įrašomos į `maps/4k/plan.json` (`name`, `lon`, `lat`, `span
 
 ## PDF spausdinimui
 
-Mygtukas **„PDF“** viršutinėje juostoje išsaugo dabartinį vaizdą kaip PDF, paruoštą spausdinti. Paspaudus atsiranda popieriaus dydžiai **A4, A3, A2, A1, A0** (paskutinis pasirinkimas pažymimas).
+Mygtukas **„PDF“** viršutinėje juostoje (grupėje „Failai“) išsaugo dabartinį vaizdą kaip PDF, paruoštą spausdinti. Paspaudus atsiranda popieriaus dydžiai **A4, A3, A2, A1, A0** (paskutinis pasirinkimas pažymimas).
 
 - **Spaudos raiška:** vaizdas iš naujo nupiešiamas didesne raiška (~280 dpi) – ilgoji kraštinė A4 ~3300 px, A3 ~4700 px, A2 ~6600 px, A1 ~9300 px, A0 ~13 200 px. Prieš piešiant patikrinama, kokio dydžio vaizdą naršyklė gali sukurti (Safari ~16 Mpx, Chrome daugiau); jei mažiau, raiška sumažinama ir apie tai parašoma. A0 Chrome naršyklėje sukuriamas per ~8 s.
 - **Lapas:**

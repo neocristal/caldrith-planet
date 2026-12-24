@@ -2,6 +2,14 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [Neišleista]
+
+### Pakeista
+- README ir README.en.md: paaiškinta, kad ekrane, siauresniame nei 1800 px, grupė „Failai“ (PNG, PDF, Eksportuoti…) iš pradžių suskleista ir kaip ją išskleisti; prie PDF nurodyta, kad mygtukas yra grupėje „Failai“.
+
+### Patikrinta
+- 1.23.0 sujungta į `main` be GitHub CI (GitHub paskyra užblokuota dėl mokėjimo problemos); vietoje praėjo 96 naršyklės ir 10 Python patikrinimų.
+
 ## [1.23.0] – 2026-12-24
 
 ### Pridėta
