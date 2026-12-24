@@ -19,6 +19,7 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats, null, { timeout: 20000 }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { const g = document.getElementById('fileGrp'); if (g && g.classList.contains('shut')) document.getElementById('bFold').click(); });   // „Failai“ grupė siauresniame ekrane suskleista
   return { ctx, p, errs };
 }
 
@@ -520,6 +521,30 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     const f2 = await p.evaluate(() => isFull());
     ok('Visas ekranas įjungiamas ir išjungiamas (arba paaiškinama, kodėl negalima)', (f[0] && f[1] && !f2) || (!f[0] && /viso ekrano/.test(f[2])), JSON.stringify([f, f2]));
     ok('Šoninė juosta ir visas ekranas be klaidų', errs.length === 0, errs.join('; '));
+    await ctx.close(); }
+
+  // 22. Terra incognita: rūkas žaidėjams – atidengimas teptuku, aplink objektą, palei kelionę; žaidėjų vaizde paslėpti objektai nespaudžiami
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => { setView('flat'); fit(); }); await p.check('#fogOn');
+    const r = await p.evaluate(() => { const f = S.feats.find(f => isCity(f)); sel = f.id; $('fogSel').click(); const a = fogClear(f.p[0]);
+      const far = S.feats.find(g => isCity(g) && Math.hypot(g.p[0][0] - f.p[0][0], g.p[0][1] - f.p[0][1]) > 3000); return [a, !fogClear(far.p[0]), S.fog.ops.length, f.id, far.id]; });
+    await p.click('#fogRev'); const q = await p.evaluate(id => { const c = scr(S.feats.find(f => f.id === id).p[0]), b = cv.getBoundingClientRect(); return [c[0] + b.left, c[1] + b.top]; }, r[4]);
+    await p.mouse.move(q[0] - 30, q[1]); await p.mouse.down(); for (let i = 0; i <= 6; i++) await p.mouse.move(q[0] - 30 + i * 10, q[1]); await p.mouse.up();
+    const r2 = await p.evaluate(id => [fogClear(S.feats.find(f => f.id === id).p[0]), tool, S.fog.ops.length], r[4]);
+    await p.click('#fogHide'); await p.mouse.move(q[0], q[1]); await p.mouse.down(); await p.mouse.up();
+    const r3 = await p.evaluate(id => fogClear(S.feats.find(f => f.id === id).p[0]), r[4]);
+    await p.keyboard.press('Escape');
+    ok('Terra incognita: atidengti aplink objektą ir teptuku, vėl uždengti', r[0] && r[1] && r2[0] && r2[1] === 'fog' && r2[2] > r[2] && !r3, JSON.stringify([r, r2, r3]));
+    // žaidėjų vaizdas: neištirti objektai nespaudžiami, kelionės sąraše – tik ištirtos gyvenvietės, apžvalga paslėpta
+    await p.check('#fogPl'); await p.waitForTimeout(300);
+    const pl = await p.evaluate(() => { const hid = S.feats.find(f => isCity(f) && !fogClear(f.p[0])), q = scr(hid.p[0]); tripUi();
+      return [!pick(q[0], q[1]), [...$('trFrom').options].every(o => fogClear(S.feats.find(f => String(f.id) === o.value).p[0])), insetRect === null]; });
+    ok('Žaidėjų vaizdas: neištirta paslėpta (objektai, kelionės sąrašas, apžvalga)', pl.every(Boolean), JSON.stringify(pl));
+    // peržiūros režimas (?embed=1) – visada žaidėjų vaizdas; išsaugota su projektu
+    await p.uncheck('#fogPl'); await p.evaluate(() => save()); await p.waitForTimeout(900);
+    await p.goto(URL + (URL.includes('?') ? '&' : '?') + 'embed=1'); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats); await p.waitForTimeout(1200);
+    const em = await p.evaluate(() => [fogOn(), fogPlayer(), S.fog.ops.length]);
+    ok('Rūkas saugomas su projektu, peržiūros režime – žaidėjų vaizdas', em[0] && em[1] && em[2] > 2 && errs.length === 0, JSON.stringify(em) + ' ' + errs.join('; '));
     await ctx.close(); }
 
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)

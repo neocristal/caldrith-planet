@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.22.0**:
+Current version – **1.23.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -15,7 +15,8 @@ Current version – **1.22.0**:
 - **shared map on the server** – everyone sees and edits the same map (with a key, versions and automatic sync);
 - **roads avoid obstacles** – lakes, sea and mountains, going through passes, with bridges over rivers; both on the world map and in the surroundings map;
 - **PDF for printing** – the map, town plan and surroundings on A4–A0 at print resolution;
-- **journey planning** – the fastest route on foot, on horseback, by cart or by ship, with days and overnight stops.
+- **journey planning** – the fastest route on foot, on horseback, by cart or by ship, with days and overnight stops;
+- **terra incognita** – players see only explored places, which the game master reveals.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -52,7 +53,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (136) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (138) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -72,6 +73,7 @@ All screenshots taken during development (136) – [docs/screenshots](docs/scree
 - [Physical map (layer)](#physical-map-layer)
 - [Ocean currents](#ocean-currents)
 - [Journey planning](#journey-planning)
+- [Terra incognita (for players)](#terra-incognita-for-players)
 - [Cities: plan and description](#cities-plan-and-description)
 - [Cartography](#cartography)
 - [Placement check (nothing overlaps)](#placement-check-nothing-overlaps)
@@ -304,6 +306,31 @@ In the **“Journey”** („Kelionė“) section choose **from** where and **to
 
 ![A journey route](docs/screenshots/136_trip.webp)
 
+## Terra incognita (for players)
+
+The **“Terra incognita (for players)”** section turns on **unknown lands**: players see only explored places, and the unexplored ones are covered with hatched parchment. Neither towns nor labels show through it.
+
+- **The game master** sees the whole map, with unexplored places only dimmed. The **“Show as players see it”** checkbox shows the real player view.
+- **Reveal:**
+  - **with the brush** – drag across the map;
+  - **around the selected** object – a town, line or area;
+  - **along the journey** – along the planned route (see [Journey planning](#journey-planning)).
+
+  The radius is 20–2000 km. **“Cover with brush”** hides a place again; **“Reveal all”** / **“Cover all”**. Esc ends the brush, Ctrl+Z undoes.
+- **In the player view:**
+  - unexplored objects cannot be clicked;
+  - the journey lists show only explored settlements;
+  - the overview inset is hidden.
+
+  The compass, legend and frame remain.
+- The section shows how much of the land has been explored (in percent).
+- **Give players a link** with `?player=1` or the view-only mode `?embed=1` (see [Website](#website-move-to-your-own-site)). What is revealed is saved with the project. With the [shared map](#shared-map), players see newly revealed places within ~15 s.
+- Works in every view: map, world and globe.
+
+| Player view | Game master view |
+|---|---|
+| ![Player view](docs/screenshots/137_fog_players.webp) | ![Game master view](docs/screenshots/138_fog_gm.webp) |
+
 ## Cities: plan and description
 
 When you select a city (capital, city, town, village, port, fortress or quarter icon), two pill-shaped buttons appear below it:
@@ -346,7 +373,7 @@ When you select any settlement or castle (capital, city, town, village, fortress
 - Automatic legend built from the symbols used and the visible layers; clicking its header collapses and expands the legend.
 - Season (summer, autumn, winter) – changes the tints of land and trees and the city icons.
 - Parchment palette; the sea color can be changed.
-- “Terra incognita” – a hatched layer of unexplored areas.
+- “Terra incognita” – a hatched layer of unexplored areas (areas drawn by hand); for the fog for players see [Terra incognita (for players)](#terra-incognita-for-players).
 - **Travel time**: when measuring, the route is split every ~20 km and the terrain is determined at each point (road, plain, hills, forest, desert, mountains, glaciers, swamp, sea). Speeds in km per day (on foot / on horseback): road 30/50, plains 25/40, hills 20/30, forest 18/24, desert 15/22, mountains 12/14, glaciers 10/10, swamps 8/8, sea by ship 120.
 
 **Medieval parchment** (Cartography → Style, default): parchment texture with stains and darkened edges, a checkered old-map border, curled parchment corners and the title on a ribbon with rolled ends. **“Simple frame”** („Paprastas rėmelis“) – the previous look.
@@ -555,7 +582,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (725), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (746), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -666,7 +693,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 93 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen):
+Editor in the browser (Playwright; 96 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita):
 
 ```bash
 python3 tools/serve.py
