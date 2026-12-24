@@ -1,0 +1,9 @@
+# GitHub Actions veiksmų versijų atnaujinimai (pvz. Node 20 → 24 perėjimas) – kas savaitę, PR pavidalu.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "Actions"

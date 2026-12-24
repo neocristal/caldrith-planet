@@ -2,6 +2,26 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.28.2] – 2026-12-24
+
+### Pridėta
+- **Laida vienu paspaudimu** – darbo eiga „Sukurti laidą“ (`.github/workflows/release.yml`, paleidžiama ranka: *Actions → Sukurti laidą → Run workflow*):
+  - versija ir aprašas – iš viršutinio `CHANGELOG.md` skyriaus;
+  - sukuriama žyma `vX.Y.Z`, laida ir trys ZIP paketai;
+  - jei tokia laida jau yra, sustoja; galima pažymėti kaip bandomąją.
+- **GitHub saugyklos tvarka:**
+  - Dependabot kas savaitę siūlo GitHub Actions veiksmų atnaujinimus (pvz. Node 20 → 24);
+  - klaidų ir pasiūlymų formos („Issues“), saugumo spragoms – nuoroda į privatų pranešimą;
+  - PR šablonas su testų sąrašu.
+
+### Pakeista
+- README ir README.en.md:
+  - įžangoje – atsarginės kopijos ([BACKUP.md](BACKUP.md));
+  - skyriuje „Miesto plano redagavimas“ – kur rasti „✎ Redaguoti planą“;
+  - testų aprašymai (113 naršyklės, 11 Python);
+  - kaip sukurti laidą.
+- SECURITY.md – pastaba apie atsargines kopijas viešoje saugykloje.
+
 ## [1.28.1] – 2026-12-24
 
 ### Pridėta

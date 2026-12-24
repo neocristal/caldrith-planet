@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.28.1**:
+Current version – **1.28.2**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -21,7 +21,8 @@ Current version – **1.28.1**:
 - **a state for a whole island in one click** and shared borders edited for both states at once;
 - **events and timeline** – battles, uprisings, floods with dates, war zone status history, the map at a chosen year;
 - **city name check** – each city's name next to a clipping from the scan, to correct and confirm;
-- **hex data** – terrain, resources, ruler and a note for every hex, with colouring and a summary by state.
+- **hex data** – terrain, resources, ruler and a note for every hex, with colouring and a summary by state;
+- **backups** – backups of the shared map (JSON or SQLite) to GitHub and restore into the server ([BACKUP.md](BACKUP.md), in Lithuanian).
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -402,7 +403,7 @@ Descriptions are saved together with the map (project JSON, field `cities`). **S
 
 ### Editing the town plan
 
-In the town plan window, the **“✎ Edit plan”** button opens the editor. The generated plan can be changed however you like – as in old town maps:
+In the town plan window, the **“✎ Edit plan”** button (at the top, or in the “✎ You can edit the city yourself” box on the right, below the city data) opens the editor. The generated plan can be changed however you like – as in old town maps:
 
 - **Select and drag:**
   - drag a building, label, street, river or lake;
@@ -614,7 +615,8 @@ The editor can be run on your own Linux server. All you need is **Python 3**; th
 
 **Where to get the ZIP:**
 - **From the editor** – the **“Server (Linux)”** („Serveris (Linux)“) section → **⬇ Server package (ZIP)** („⬇ Serverio paketas (ZIP)“). The package contains the editor with **your current map** as the initial one, the icons, the server and the installation files. If you check **“Include 4K maps from this browser”** („Įdėti 4K žemėlapius iš šios naršyklės“), your 4K frames are added too.
-- **From GitHub** – after every change on the `main` branch, GitHub Actions (“dist”) builds `caldrith-planet-<versija>.zip` (with `maps/4k`, ~17 MB) and `-lite.zip` (without them, ~3 MB). Both are under *Actions → dist →* the latest run *→ Artifacts → caldrith-planet-server*. GitHub keeps them for 90 days. When a Release is created, both ZIPs are attached to it automatically – this is a permanent download link.
+- **From GitHub** – after every change on the `main` branch, GitHub Actions (“dist”) builds `caldrith-planet-<versija>.zip` (with `maps/4k`, ~17 MB) and `-lite.zip` (without them, ~3 MB). Both are under *Actions → dist →* the latest run *→ Artifacts → caldrith-planet-server*. GitHub keeps them for 90 days. When a Release is created, the ZIPs are attached to it automatically – this is a permanent download link.
+- **A release in one click:** *Actions → “Sukurti laidą” → Run workflow*. The version and notes come from the top section of `CHANGELOG.md`; it creates the tag `vX.Y.Z` on `main`, the release and three ZIPs (server, lite, website). If that version already exists, the workflow stops – bump the version in `CHANGELOG.md` first.
 - **Locally:** `python3 tools/make_dist.py` (or `--no-maps`) → `dist/`.
 
 **Run:**
@@ -786,13 +788,13 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 
 ## Tests
 
-Tools (Python):
+Tools (Python; 11 tests, including the server API, backup and restore):
 
 ```bash
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 113 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data):
+Editor in the browser (Playwright; 113 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan):
 
 ```bash
 python3 tools/serve.py

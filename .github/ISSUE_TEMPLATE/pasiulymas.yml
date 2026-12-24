@@ -1,0 +1,15 @@
+name: Pasiūlymas
+description: Nauja galimybė arba patobulinimas
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Ką norėtumėte?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Kam to reikia?
+      description: Kaip tai padėtų kuriant žemėlapį ar žaidžiant.

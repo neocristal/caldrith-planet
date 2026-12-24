@@ -1,0 +1,62 @@
+name: Sukurti laidą
+# Paleidžiama ranka: Actions → „Sukurti laidą“ → Run workflow.
+# Versija ir aprašas imami iš CHANGELOG.md (viršutinis skyrius ## [x.y.z]); sukuriama žyma vX.Y.Z ant main,
+# laida su tuo aprašu ir trys ZIP paketai (serveris, lite, svetainė).
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Pažymėti kaip bandomąją (pre-release)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # sukurti žymą ir laidą
+    steps:
+      - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4; do git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" . && break; rm -rf ./* ./.git; sleep $((i * 10)); done
+      - name: Versija ir aprašas iš CHANGELOG.md
+        id: v
+        run: |
+          python3 - <<'PY'
+          import os, re
+          s = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## \[(\d+\.\d+\.\d+)\][^\n]*\n(.*?)(?=^## \[|\Z)", s, re.M | re.S)
+          ver, body = m.group(1), m.group(2).strip()
+          repo = os.environ["GITHUB_REPOSITORY"]
+          body += f"\n\n**Atsisiųsti:** `caldrith-planet-{ver}.zip` – Linux serveris su 4K žemėlapiais; `-lite.zip` – be jų; `caldrith-web-{ver}.zip` – statinė svetainė. Paleidimas – `python3 tools/serve.py`, išsamiau [SERVER.md](https://github.com/{repo}/blob/main/SERVER.md), atsarginės kopijos – [BACKUP.md](https://github.com/{repo}/blob/main/BACKUP.md).\n\nVisi pakeitimai – [CHANGELOG.md](https://github.com/{repo}/blob/main/CHANGELOG.md).\n"
+          open("notes.md", "w", encoding="utf-8").write(body)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write(f"ver={ver}\n")
+          PY
+      - name: Ar tokia laida jau yra?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.ver }}
+        run: |
+          if gh release view "v$VER" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error title=Laida jau yra::v$VER jau sukurta. Pirma padidinkite versiją CHANGELOG.md."; exit 1; fi
+      - name: Paketai
+        run: |
+          python3 tools/make_dist.py
+          python3 tools/make_dist.py --no-maps
+          python3 tools/make_dist.py --web
+          ls -la dist
+      - name: Sukurti laidą
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.ver }}
+          PRE: ${{ inputs.prerelease }}
+        run: |
+          extra=""; [ "$PRE" = "true" ] && extra="--prerelease"
+          gh release create "v$VER" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Caldrith $VER" --notes-file notes.md $extra
+          echo "### Laida v$VER sukurta" >> "$GITHUB_STEP_SUMMARY"

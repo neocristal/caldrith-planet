@@ -26,6 +26,7 @@ Atsakome per 7 dienas; patvirtintą spragą stengiamės ištaisyti per 30 dienų
   - įrašomas tik Caldrith projekto JSON iki 40 MB, atominiu būdu, su 30 atsarginių versijų;
   - `install.sh` raktą sukuria atsitiktinai ir saugo `/etc/caldrith.env` (skaityti gali tik root); systemd paslauga veikia be teisių (`DynamicUser`, `ProtectSystem=strict`), Docker – kaip `nobody`;
   - raktas siunčiamas su kiekvienu įrašymu, todėl viešame serveryje **naudokite HTTPS** (nginx ar Caddy priekyje).
+- **Atsarginės kopijos** (`tools/backup.py --git`, [BACKUP.md](BACKUP.md)) turi visą bendrą žemėlapį; viešoje saugykloje jos matomos visiems. Raktas į jas nepatenka.
 - **Kodo skenavimas:** CodeQL (`.github/workflows/codeql.yml`) tikrina JavaScript, Python ir GitHub Actions po kiekvieno pakeitimo ir kas savaitę; GitHub darbo eigų `GITHUB_TOKEN` teisės apribotos iki būtinų.
 - **Importas** (projekto JSON, GeoJSON, Leaflet `data.json`) skaito tik duomenis; pavadinimai ir aprašymai į puslapį įrašomi kaip tekstas, ne HTML. Neįkelkite failų iš nepatikimų šaltinių, jei nesate tikri dėl jų turinio.
 - **SQLite eksportas** (`caldrith_miestai.sql`) – tekstinės reikšmės ekranuojamos; `tools/cities_to_sqlite.py` naudoja parametrizuotas užklausas.
