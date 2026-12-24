@@ -9,6 +9,7 @@ gyventojai, valdovas, valstybė, frakcijos, prekės, gynyba, istorija, pastabos,
 Tą patį SQL galima gauti ir redaktoriuje: Eksportuoti -> „Miestai (SQLite .sql)“.
 """
 import json
+import pathlib
 import math
 import sqlite3
 import sys
@@ -58,7 +59,7 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     src, dst = sys.argv[1], sys.argv[2]
-    st = json.load(open(src, encoding="utf-8"))
+    st = json.loads(pathlib.Path(src).read_text(encoding="utf-8"))
     W, H, ext = st["W"], st["H"], st.get("ext", 150)
     recs = st.get("cities", {})
     db = sqlite3.connect(dst)

@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.28.0**:
+Dabartinė versija – **1.28.1**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -107,9 +107,9 @@ Visi kūrimo metu padaryti ekrano vaizdai (145) – [docs/screenshots](docs/scre
 
 ## Greitas paleidimas
 
-Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/>. Jis atnaujinamas po kiekvieno pakeitimo `main` šakoje, bet **veikia tik įjungus GitHub Pages**. Kol kas Pages saugykloje neįjungtas, todėl adresas neveikia, o darbo eiga „Paskelbti (GitHub Pages)“ baigiasi klaida „Get Pages site failed … Not Found“.
+Paskelbtas redaktorius: <https://neocristal.github.io/caldrith-planet/>. Jis atnaujinamas po kiekvieno pakeitimo `main` šakoje, bet **veikia tik įjungus GitHub Pages**. Kol kas Pages saugykloje neįjungtas, todėl adresas neveikia.
 
-Kaip įjungti: saugyklos **Settings → Pages → Build and deployment → Source: GitHub Actions**. Po kito pakeitimo `main` šakoje, arba paleidus *Actions → Paskelbti (GitHub Pages) → Run workflow*, redaktorius atsiras tuo adresu.
+Kaip įjungti: saugyklos **Settings → Pages → Build and deployment → Source: GitHub Actions**. Kol Pages neįjungtas, darbo eiga „Paskelbti (GitHub Pages)“ paskelbimą praleidžia ir parašo pastabą „GitHub Pages neįjungtas“ (anksčiau baigdavosi klaida „Get Pages site failed … Not Found“, o *Deployments → github-pages* rodė nesėkmes). Po kito pakeitimo `main` šakoje, arba paleidus *Actions → Paskelbti (GitHub Pages) → Run workflow*, redaktorius atsiras tuo adresu.
 
 Kol Pages neįjungtas, redaktorių galima atidaryti artefakte, vietoje (žemiau), savo svetainėje (žr. [Svetainė](#svetainė-perkelti-į-savo-svetainę)) arba serveryje (žr. [Linux serveris (ZIP)](#linux-serveris-zip)).
 
@@ -637,6 +637,8 @@ sudo sh deploy/install.sh
 
 **Atnaujinti į naują versiją:** išpakuokite naują paketą vietoj senojo; Docker – `docker build -t caldrith .`, tada `docker stop caldrith && docker rm caldrith` ir tas pats `docker run …` (bendras žemėlapis tome išlieka); systemd – dar kartą `sudo sh deploy/install.sh`. Kol neatnaujinsite, serveryje veiks senoji versija. Išsamiau – [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
+**Atsarginės kopijos ir atkūrimas.** `python3 tools/backup.py` padaro bendro žemėlapio kopiją į `backups/` (JSON) arba `--sqlite backups/caldrith.db` (SQLite); su `--git` – iškart į GitHub. `sudo sh deploy/install-backup.sh` įdiegia kasdienę kopiją (systemd laikmatis). Atkurti į serverio duomenų bazę – `tools/restore.py` (per API su raktu arba tiesiai į aplanką / Docker tomą). Viskas – [BACKUP.md](BACKUP.md).
+
 **Docker:**
 
 ```bash
@@ -678,7 +680,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (878), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (881), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -792,7 +794,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 112 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta, favicon, miestų vardų patikra, šešiakampių duomenys):
+Redaktorius naršyklėje (Playwright; 113 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta, favicon, miestų vardų patikra, šešiakampių duomenys):
 
 ```bash
 python3 tools/serve.py
@@ -804,7 +806,7 @@ node tests/e2e/check.js http://localhost:31101/
 
 Kitoje naršyklėje: `BROWSER=firefox` arba `BROWSER=webkit` prieš komandą. GitHub Actions paleidžia visas tris naršykles ir dar patikrina, ar `app/index.html` sutampa su `app_template.html` (perstatytas per `build.py`).
 
-**Saugumas.** CodeQL (`.github/workflows/codeql.yml`) po kiekvieno pakeitimo ir kas savaitę skenuoja JavaScript, Python ir GitHub Actions kodą (*Security → Code scanning*); darbo eigų `GITHUB_TOKEN` teisės apribotos iki būtinų. Kaip pranešti apie spragą ir ką saugo serveris – [SECURITY.md](SECURITY.md).
+**Saugumas.** CodeQL (`.github/workflows/codeql.yml`, išplėstinis saugumo rinkinys) po kiekvieno pakeitimo ir kas savaitę skenuoja JavaScript, Python ir GitHub Actions kodą (*Security → Code scanning*); darbo eigų `GITHUB_TOKEN` teisės apribotos iki būtinų. Kaip pranešti apie spragą ir ką saugo serveris – [SECURITY.md](SECURITY.md).
 
 ## Duomenų formatas
 

@@ -52,7 +52,7 @@ def mask_of(img):
     rgb, al = a[..., :3], a[..., 3]
     if (al < 250).mean() > 0.05:               # yra permatomas fonas
         return a, np.clip(al / 255.0, 0, 1)
-    h, w = al.shape                            # fonas – vyraujanti kraštų spalva
+    # fonas – vyraujanti kraštų spalva
     border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
     q = (border // 16).astype(int)
     keys, cnt = np.unique(q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2], return_counts=True)

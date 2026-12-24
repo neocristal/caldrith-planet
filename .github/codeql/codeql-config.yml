@@ -1,0 +1,8 @@
+name: Caldrith CodeQL
+# Išplėstinis saugumo rinkinys. app_template.html – šablonas su vietos žymėmis (/*DATA*/ ir kt.),
+# kurias build.py pakeičia; tikrinamas iš jo sukurtas app/index.html.
+queries:
+  - uses: security-extended
+paths-ignore:
+  - app/app_template.html
+  - dist

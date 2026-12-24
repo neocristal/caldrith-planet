@@ -108,7 +108,8 @@ for l in trace(sk):
     nl[big] += 1
     feats.append({"layer": "lines" if big else "detail", "type": "line", "pts": np.round(a*S).astype(int).tolist()})
 print("linijos", nl, "taškų", sum(len(f["pts"]) for f in feats))
-json.dump({"W": FULL_W, "H": round(H*S), "features": feats}, open(out, "w"), separators=(",", ":"))
+with open(out, "w") as fh:
+    json.dump({"W": FULL_W, "H": round(H*S), "features": feats}, fh, separators=(",", ":"))
 
 # peržiūros paveikslas
 vis = np.full((H, W, 3), 255, np.uint8)

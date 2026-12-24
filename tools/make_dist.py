@@ -9,9 +9,10 @@ ZIP viduje – katalogas caldrith-planet/: app/ (index.html, ikonų atlasai), ma
 deploy/ (install.sh, caldrith.service), Dockerfile, SERVER.md, LICENSE.
 """
 import os, re, sys, zipfile
+import pathlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ver = re.search(r"^## \[(\d+\.\d+\.\d+)\]", open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read(), re.M).group(1)
+ver = re.search(r"^## \[(\d+\.\d+\.\d+)\]", pathlib.Path(os.path.join(ROOT, "CHANGELOG.md")).read_text(encoding="utf-8"), re.M).group(1)
 out = os.path.join(ROOT, "dist", f"caldrith-planet-{ver}" + ("-lite" if "--no-maps" in sys.argv else "") + ".zip")
 if "--web" in sys.argv:                     # svetainės paketas: viskas šaknyje, tinka įkelti per FTP ar į Netlify
     out = os.path.join(ROOT, "dist", f"caldrith-web-{ver}.zip"); os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -26,13 +27,14 @@ if "--web" in sys.argv:                     # svetainės paketas: viskas šaknyj
     print(out, round(os.path.getsize(out) / 1048576, 1), "MB,", len(web), "failai"); sys.exit(0)
 os.makedirs(os.path.dirname(out), exist_ok=True)
 files = ["app/index.html", "app/favicon.svg", "app/apple-touch-icon.png", "app/icons/atlas.webp", "app/icons/city_atlas.webp", "app/icons/manifest.json",
-         "tools/serve.py", "deploy/install.sh", "deploy/caldrith.service", "Dockerfile", "SERVER.md", "LICENSE"]
+         "tools/serve.py", "tools/backup.py", "tools/restore.py", "deploy/install.sh", "deploy/caldrith.service",
+         "deploy/install-backup.sh", "deploy/caldrith-backup.service", "deploy/caldrith-backup.timer", "Dockerfile", "SERVER.md", "BACKUP.md", "LICENSE"]
 if "--no-maps" not in sys.argv:
     files += sorted(os.path.join("maps/4k", f) for f in os.listdir(os.path.join(ROOT, "maps/4k")))
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for f in files:
         zi = zipfile.ZipInfo.from_file(os.path.join(ROOT, f), "caldrith-planet/" + f)
-        if f.endswith(".sh") or f == "tools/serve.py": zi.external_attr = 0o100755 << 16
+        if f.endswith(".sh") or f in ("tools/serve.py", "tools/backup.py", "tools/restore.py"): zi.external_attr = 0o100755 << 16
         else: zi.external_attr = 0o100644 << 16
         comp = zipfile.ZIP_STORED if f.endswith(".webp") else zipfile.ZIP_DEFLATED
         with open(os.path.join(ROOT, f), "rb") as fh: z.writestr(zi, fh.read(), compress_type=comp)

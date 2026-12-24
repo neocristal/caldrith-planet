@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.28.0**:
+Current version – **1.28.1**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -105,7 +105,7 @@ All screenshots taken during development (145) – [docs/screenshots](docs/scree
 
 ## Quick start
 
-Published editor: <https://neocristal.github.io/caldrith-planet/>. It is updated after every change on the `main` branch, but **works only once GitHub Pages is enabled**. Pages is not yet enabled for the repository, so the address does not work, and the workflow “Paskelbti (GitHub Pages)” fails with the error “Get Pages site failed … Not Found”.
+Published editor: <https://neocristal.github.io/caldrith-planet/>. It is updated after every change on the `main` branch, but **works only once GitHub Pages is enabled**. Pages is not yet enabled for the repository, so the address does not work. Until it is, the “Paskelbti (GitHub Pages)” workflow skips publishing with the notice “GitHub Pages neįjungtas” (before, it failed with “Get Pages site failed … Not Found”, and *Deployments → github-pages* showed failures).
 
 How to enable it: in the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. After the next change on the `main` branch, or after running *Actions → Paskelbti (GitHub Pages) → Run workflow*, the editor will appear at that address.
 
@@ -635,6 +635,8 @@ sudo sh deploy/install.sh
 
 **Updating to a new version:** unpack the new package over the old one; Docker – `docker build -t caldrith .`, then `docker stop caldrith && docker rm caldrith` and the same `docker run …` (the shared map in the volume is kept); systemd – run `sudo sh deploy/install.sh` again. Until you do, the server keeps running the old version. Details (in Lithuanian): [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
+**Backups and restore.** `python3 tools/backup.py` backs up the shared map to `backups/` (JSON) or `--sqlite backups/caldrith.db` (SQLite); with `--git` it goes straight to GitHub. `sudo sh deploy/install-backup.sh` installs a daily backup (systemd timer). To restore into the server database use `tools/restore.py` (through the API with the key, or straight into the data folder / Docker volume). Details (in Lithuanian): [BACKUP.md](BACKUP.md).
+
 **Docker:**
 
 ```bash
@@ -676,7 +678,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (878), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (881), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -790,7 +792,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 112 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data):
+Editor in the browser (Playwright; 113 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data):
 
 ```bash
 python3 tools/serve.py
@@ -802,7 +804,7 @@ node tests/e2e/check.js http://localhost:31101/
 
 In another browser: `BROWSER=firefox` or `BROWSER=webkit` before the command. GitHub Actions runs all three browsers and also checks that `app/index.html` matches `app_template.html` (rebuilt with `build.py`).
 
-**Security.** CodeQL (`.github/workflows/codeql.yml`) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
+**Security.** CodeQL (`.github/workflows/codeql.yml`, the extended security suite) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
 
 ## Data format
 

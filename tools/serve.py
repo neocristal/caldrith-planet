@@ -100,12 +100,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             body, m = st.read(), st.meta()
             if body is None: return self._json(404, {"error": "Bendras žemėlapis dar neįrašytas."})
             self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Content-Length", str(len(body)))
-            self.send_header("ETag", str(m["version"])); self.end_headers(); self.wfile.write(body); return
+            self.send_header("ETag", str(m["version"])); self.end_headers(); self.wfile.write(body); return None
         return self._json(404, {"error": "Nėra tokio API."})
 
     def do_HEAD(self):
         if self._api() is None: return super().do_HEAD()
         self.send_response(405); self.end_headers()
+        return None
 
     def do_PUT(self):
         a, st = self._api(), self.store
@@ -146,7 +147,7 @@ def main():
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        pass
+        pass                                 # Ctrl+C – tvarkingai išjungti serverį
 
 
 if __name__ == "__main__":

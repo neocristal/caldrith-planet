@@ -1,5 +1,6 @@
 """Įrankių testai:  python -m pytest tests"""
 import json, math, os, sqlite3, subprocess, sys
+import pathlib
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw
@@ -73,7 +74,7 @@ def test_slice_icons_cuts_every_icon(tmp_path, bg):
     p = _sheet(tmp_path, bg=bg)
     out = tmp_path / "out"
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "slice_icons.py"), str(p), "--out", str(out)], check=True, capture_output=True)
-    man = json.load(open(out / "manifest.json", encoding="utf-8"))
+    man = json.loads(pathlib.Path(out / "manifest.json").read_text(encoding="utf-8"))
     assert len(man) == 6
     for e in man:
         im = Image.open(out / e["file"])
@@ -130,3 +131,37 @@ def test_shared_map_api(tmp_path):
         assert req("PUT", base, m, {"Authorization": "Bearer "})[0] == 403
     finally:
         srv.shutdown()
+
+
+def test_backup_and_restore(tmp_path):
+    """Bendro žemėlapio atsarginė kopija (per API ir iš aplanko) ir atkūrimas į kitą serverį."""
+    import importlib.util, threading, http.server, functools, urllib.request
+    def mod(n):
+        spec = importlib.util.spec_from_file_location(n, os.path.join(ROOT, "tools", n + ".py")); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+    sv, bk, rs = mod("serve"), mod("backup"), mod("restore")
+    def start(d, tok):
+        h = type("H", (sv.Handler,), {"store": sv.Store(str(d), tok)})
+        s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(h)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+    a, b = start(tmp_path / "a", "k1"), start(tmp_path / "b", "k2")
+    ua, ub = f"http://127.0.0.1:{a.server_address[1]}", f"http://127.0.0.1:{b.server_address[1]}"
+    try:
+        out = tmp_path / "backups"
+        assert bk.main(["--url", ua, "--out", str(out)]) == 0 and not out.exists()          # tuščias – kopijos nėra
+        m = json.dumps({"layers": [], "feats": [{"id": 1, "n": "Engora"}]}).encode()
+        urllib.request.urlopen(urllib.request.Request(ua + "/api/map", data=m, method="PUT", headers={"Authorization": "Bearer k1"})).read()
+        bk.main(["--url", ua, "--out", str(out)]); bk.main(["--url", ua, "--out", str(out)])   # antras kartas – be dublikato
+        idx = json.loads((out / "index.json").read_text(encoding="utf-8"))
+        assert len(idx) == 1 and idx[0]["version"] == 1 and idx[0]["objects"] == 1 and (out / "latest.json").read_bytes() == m
+        bk.main(["--data", str(tmp_path / "a"), "--out", str(tmp_path / "b2")])               # iš aplanko
+        assert (tmp_path / "b2" / "latest.json").read_bytes() == m
+        rs.main([str(out / "latest.json"), "--url", ub, "--token", "k2"])                       # atkurti į kitą serverį
+        with urllib.request.urlopen(ub + "/api/map") as r: assert json.loads(r.read())["feats"][0]["n"] == "Engora"
+        rs.main([str(out / "latest.json"), "--data", str(tmp_path / "c")])                      # tiesiai į aplanką
+        assert json.loads((tmp_path / "c" / "meta.json").read_text())["version"] == 1
+        db = str(tmp_path / "k.db"); bk.main(["--url", ua, "--sqlite", db]); bk.main(["--url", ua, "--sqlite", db])   # SQLite, be dublikato
+        import sqlite3
+        with sqlite3.connect(db) as c: assert c.execute("SELECT COUNT(*), MAX(version) FROM backups").fetchone() == (1, 1)
+        rs.main(["--sqlite", db, "--data", str(tmp_path / "d")])
+        assert json.loads((tmp_path / "d" / "map.json").read_text())["feats"][0]["n"] == "Engora"
+    finally:
+        a.shutdown(); b.shutdown()

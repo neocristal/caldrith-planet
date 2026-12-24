@@ -3,6 +3,7 @@
 priskiria žemėlapio rūšims, išsaugo webp ir sudeda į atlasą. Papildo esamą icons/manifest.json.
 Naudojimas: python make_city_atlas.py VASARA_DIR RUDUO_DIR ZIEMA_DIR VASARA2_DIR IŠVESTIS"""
 import json, os, sys
+import pathlib
 from PIL import Image
 
 V, R, Z, V2, out = sys.argv[1:6]
@@ -51,7 +52,7 @@ ALIAS = {"house_cottage2": "house_cottage", "cottage_garden2": "cottage_garden",
 os.makedirs(os.path.join(out, "miestai"), exist_ok=True)
 items = []
 for d, season, M in SRC:
-    man = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
+    man = json.loads(pathlib.Path(os.path.join(d, "manifest.json")).read_text(encoding="utf-8"))
     assert len(man) >= max(M), (d, len(man), max(M))
     for i, e in enumerate(man, 1):
         sem = M.get(i)
@@ -77,10 +78,11 @@ for it in items:
     atlas.paste(it.pop("im"), (it["x"], it["y"]))
 atlas.save(os.path.join(out, "city_atlas.webp"), "WEBP", quality=86, method=6)
 mp = os.path.join(out, "manifest.json")
-old = [e for e in json.load(open(mp, encoding="utf-8")) if not e.get("a") == "city_atlas.webp"] if os.path.exists(mp) else []
+old = [e for e in json.loads(pathlib.Path(mp).read_text(encoding="utf-8")) if not e.get("a") == "city_atlas.webp"] if os.path.exists(mp) else []
 for e in old:
     e.setdefault("a", "atlas.webp"); e.setdefault("sem", e["id"]); e.setdefault("season", "v")
-json.dump(old + [{k: v for k, v in it.items() if v is not None} for it in items], open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+with open(mp, "w", encoding="utf-8") as fh:
+    json.dump(old + [{k: v for k, v in it.items() if v is not None} for it in items], fh, ensure_ascii=False, indent=0)
 sems = {it["sem"] for it in items}
 print(len(items), "miestų ikonų,", len(sems), "skirtingų;", "atlasas", atlas.size, os.path.getsize(os.path.join(out, "city_atlas.webp")) // 1024, "KB")
 missing = [s for s in SEM if s not in sems]

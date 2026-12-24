@@ -2,6 +2,37 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.28.1] – 2026-12-24
+
+### Pridėta
+- **Bendro žemėlapio atsarginės kopijos ir atkūrimas** – [BACKUP.md](BACKUP.md):
+  - `tools/backup.py` – kopija iš veikiančio serverio (`/api/map`) arba tiesiai iš duomenų aplanko (`--data`, su `--history`), į `backups/` (JSON su `index.json` ir SHA-256) arba į **SQLite** (`--sqlite`); nepasikeitęs žemėlapis nekopijuojamas, senos kopijos trinamos (`--keep`); `--git` – iškart `commit` ir `push` į GitHub;
+  - `tools/restore.py` – atkūrimas į serverio duomenų bazę: per API su raktu arba tiesiai į aplanką / Docker tomą; iš JSON, „Eksportuoti“ projekto arba SQLite (`--list`, `--id`); ankstesnė versija lieka istorijoje;
+  - `deploy/install-backup.sh`, `caldrith-backup.service`, `caldrith-backup.timer` – kasdienė kopija į GitHub savame serveryje; cron ir Docker pavyzdžiai;
+  - įtraukta į Linux ZIP paketus; nauji Python testai (iš viso 11).
+
+### Pakeista
+- **Miesto vaizde aiškiau matyti, kad planą galima koreguoti:** dešinėje, po miesto duomenimis, – langelis „✎ Miestą galite koreguoti patys“ su mygtuku „Redaguoti planą“ (pastatai, pilis, medžiai, gatvės, upės, ežerai, užrašai). Išverstas ir „Geografija“. Naujas naršyklės patikrinimas (iš viso 113).
+
+### Saugumas ir kodo kokybė
+- **CodeQL:**
+  - dabar naudojamas išplėstinis saugumo rinkinys (`security-extended`), nustatymai – `.github/codeql/codeql-config.yml`;
+  - šablonas `app/app_template.html` praleidžiamas (jame vietos žymės, kurias `build.py` pakeičia), o tikrinamas iš jo sukurtas `app/index.html`.
+- **Ištaisytos visos CodeQL kokybės pastabos** („security-and-quality“ rinkinys, 45):
+  - Python – failai atidaromi ir visada uždaromi (`pathlib`, `with open`) įrankiuose `build.py`, `make_atlas.py`, `make_city_atlas.py`, `make_dist.py`, `name_crops.py`, `scan_features.py`, `vectorize.py`, `cities_to_sqlite.py` ir testuose;
+  - pašalinti nenaudojami importai ir kintamieji;
+  - `serve.py` – aiškūs grąžinimai ir paaiškintas `except`;
+  - JavaScript – pašalinti nenaudojami kintamieji redaktoriuje ir testuose; testų failų lango pakaitalai priima tuos pačius argumentus.
+- Patikrinta vietoje su CodeQL 2.27.7: saugumo rinkiniai (numatytasis ir išplėstinis) ir „security-and-quality“ – 0 įspėjimų.
+- `SECURITY.md`: palaikoma versija – 1.28.x.
+
+### Pataisyta
+- **„Paskelbti (GitHub Pages)“ nebebaigia klaida:**
+  - priežastis – saugykloje neįjungtas GitHub Pages (`configure-pages`: „Get Pages site failed … Not Found“);
+  - dabar darbo eiga pirma patikrina, ar Pages įjungtas: jei ne, paskelbimas praleidžiamas su paaiškinimu („GitHub Pages neįjungtas“), todėl nesikuria nesėkmingi `github-pages` „deployment“ įrašai;
+  - įjungus Pages (*Settings → Pages → Source: GitHub Actions*), redaktorius paskelbiamas kartu su favicon;
+  - raktas komandai perduodamas aplinkos kintamuoju.
+
 ## [1.28.0] – 2026-12-24
 
 ### Pridėta
