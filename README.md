@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.28.1**:
+Dabartinė versija – **1.28.2**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -21,7 +21,8 @@ Dabartinė versija – **1.28.1**:
 - **valstybė visai salai vienu spustelėjimu** ir bendros sienos, redaguojamos abiem valstybėms kartu;
 - **įvykiai ir laiko juosta** – mūšiai, sukilimai, potvyniai su datomis, karo zonų būklių istorija, žemėlapis pagal pasirinktus metus;
 - **miestų vardų patikra** – kiekvieno miesto vardas šalia skeno iškarpos, taisymas ir patvirtinimas;
-- **šešiakampių duomenys** – danga, ištekliai, valdytojas ir pastaba kiekvienam šešiakampiui, spalvinimas ir valstybių suvestinė.
+- **šešiakampių duomenys** – danga, ištekliai, valdytojas ir pastaba kiekvienam šešiakampiui, spalvinimas ir valstybių suvestinė;
+- **atsarginės kopijos** – bendro žemėlapio kopijos (JSON arba SQLite) į GitHub ir atkūrimas į serverį ([BACKUP.md](BACKUP.md)).
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -404,7 +405,7 @@ Aprašymai saugomi kartu su žemėlapiu (projekto JSON, laukas `cities`). **SQLi
 
 ### Miesto plano redagavimas
 
-Miesto plano lange mygtukas **„✎ Redaguoti planą“** atveria redaktorių. Sugeneruotą planą galima keisti, kaip norite – kaip senuose miestų planuose:
+Miesto plano lange mygtukas **„✎ Redaguoti planą“** (viršuje arba langelyje „✎ Miestą galite koreguoti patys“ dešinėje, po miesto duomenimis) atveria redaktorių. Sugeneruotą planą galima keisti, kaip norite – kaip senuose miestų planuose:
 
 - **Žymėti ir tampyti:**
   - pastatą, užrašą, gatvę, upę ar ežerą galima pertempti;
@@ -616,7 +617,8 @@ Redaktorių galima paleisti savo Linux serveryje. Reikia tik **Python 3**, priev
 
 **Kur gauti ZIP:**
 - **Iš redaktoriaus** – skiltis „Serveris (Linux)“ → **⬇ Serverio paketas (ZIP)**. Pakete yra redaktorius su **jūsų dabartiniu žemėlapiu** kaip pradiniu, ikonos, serveris ir diegimo failai. Pažymėjus „Įdėti 4K žemėlapius iš šios naršyklės“, pridedami ir jūsų 4K kadrai.
-- **Iš GitHub** – po kiekvieno pakeitimo `main` šakoje GitHub Actions („dist“) sukuria `caldrith-planet-<versija>.zip` (su `maps/4k`, ~17 MB) ir `-lite.zip` (be jų, ~3 MB). Abu yra *Actions → dist →* paskutinis paleidimas *→ Artifacts → caldrith-planet-server*. GitHub juos laiko 90 dienų. Sukūrus laidą (Release), abu ZIP prisegami prie jos automatiškai – tai pastovi atsisiuntimo nuoroda.
+- **Iš GitHub** – po kiekvieno pakeitimo `main` šakoje GitHub Actions („dist“) sukuria `caldrith-planet-<versija>.zip` (su `maps/4k`, ~17 MB) ir `-lite.zip` (be jų, ~3 MB). Abu yra *Actions → dist →* paskutinis paleidimas *→ Artifacts → caldrith-planet-server*. GitHub juos laiko 90 dienų. Sukūrus laidą (Release), ZIP prisegami prie jos automatiškai – tai pastovi atsisiuntimo nuoroda.
+- **Laida vienu paspaudimu:** *Actions → „Sukurti laidą“ → Run workflow*. Versija ir aprašas imami iš viršutinio `CHANGELOG.md` skyriaus; sukuriama žyma `vX.Y.Z` ant `main`, laida ir trys ZIP (serveris, lite, svetainė). Jei tokia versija jau yra, darbo eiga sustoja – pirma padidinkite versiją `CHANGELOG.md`.
 - **Vietoje:** `python3 tools/make_dist.py` (arba `--no-maps`) → `dist/`.
 
 **Paleisti:**
@@ -637,7 +639,7 @@ sudo sh deploy/install.sh
 
 **Atnaujinti į naują versiją:** išpakuokite naują paketą vietoj senojo; Docker – `docker build -t caldrith .`, tada `docker stop caldrith && docker rm caldrith` ir tas pats `docker run …` (bendras žemėlapis tome išlieka); systemd – dar kartą `sudo sh deploy/install.sh`. Kol neatnaujinsite, serveryje veiks senoji versija. Išsamiau – [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
 
-**Atsarginės kopijos ir atkūrimas.** `python3 tools/backup.py` padaro bendro žemėlapio kopiją į `backups/` (JSON) arba `--sqlite backups/caldrith.db` (SQLite); su `--git` – iškart į GitHub. `sudo sh deploy/install-backup.sh` įdiegia kasdienę kopiją (systemd laikmatis). Atkurti į serverio duomenų bazę – `tools/restore.py` (per API su raktu arba tiesiai į aplanką / Docker tomą). Viskas – [BACKUP.md](BACKUP.md).
+**Atsarginės kopijos ir atkūrimas.** `python3 tools/backup.py` padaro bendro žemėlapio kopiją į `backups/` (JSON) arba `--sqlite backups/caldrith.db` (SQLite); su `--git` – iškart į GitHub. `sudo sh deploy/install-backup.sh` įdiegia kasdienę kopiją (systemd laikmatis); jei serveris pasiekiamas iš interneto, kopijas į `backups/` gali daryti ir GitHub darbo eiga „Atsarginė kopija“ (nurodykite `CALDRITH_URL`). Atkurti į serverio duomenų bazę – `tools/restore.py` (per API su raktu arba tiesiai į aplanką / Docker tomą). Viskas – [BACKUP.md](BACKUP.md).
 
 **Docker:**
 
@@ -788,13 +790,13 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 
 ## Testai
 
-Įrankiai (Python):
+Įrankiai (Python; 11 testų, tarp jų – serverio API, atsarginė kopija ir atkūrimas):
 
 ```bash
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 113 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta, favicon, miestų vardų patikra, šešiakampių duomenys):
+Redaktorius naršyklėje (Playwright; 113 patikrinimų: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta, favicon, miestų vardų patikra, šešiakampių duomenys, kvietimas redaguoti miesto planą):
 
 ```bash
 python3 tools/serve.py

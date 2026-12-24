@@ -655,7 +655,11 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     const vis = await p.evaluate(() => !!$('cvHintGo') && $('cvHintGo').offsetParent !== null);
     if (vis) await p.click('#cvHintGo'); await p.waitForTimeout(300);
     const on = await p.evaluate(() => CED.on && !!document.querySelector('[data-ct="put"],[data-tool],#cedTools,button') );
-    ok('Miesto vaizde – kvietimas „Redaguoti planą“, atidaro redaktorių', vis && on && errs.length === 0, JSON.stringify({ vis, on }) + ' ' + errs.join('; '));
+    // ženklų mygtukų drobelės turi būti pačiuose mygtukuose (ne skydelio kampe) ir su piešiniu
+    const th = await p.evaluate(() => { CED.tool = 'put'; cedPanel(); const bs = [...document.querySelectorAll('[data-cs^="img_"]')]; let inside = 0, drawn = 0;
+      for (const bt of bs) { const c = bt.querySelector('canvas'), r = c.getBoundingClientRect(), q = bt.getBoundingClientRect(); if (r.left >= q.left - 1 && r.right <= q.right + 1 && r.top >= q.top - 1 && r.bottom <= q.bottom + 1) inside++;
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) { drawn++; break; } } return { n: bs.length, inside, drawn }; });
+    ok('Miesto vaizde – kvietimas „Redaguoti planą“, atidaro redaktorių; ženklų mygtukuose matyti ikonos', vis && on && th.n > 20 && th.inside === th.n && th.drawn === th.n && errs.length === 0, JSON.stringify({ vis, on, th }) + ' ' + errs.join('; '));
     await ctx.close(); }
 
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)

@@ -2,6 +2,33 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.28.2] – 2026-12-24
+
+### Pridėta
+- **Laida vienu paspaudimu** – darbo eiga „Sukurti laidą“ (`.github/workflows/release.yml`, paleidžiama ranka: *Actions → Sukurti laidą → Run workflow*):
+  - versija ir aprašas – iš viršutinio `CHANGELOG.md` skyriaus;
+  - sukuriama žyma `vX.Y.Z`, laida ir trys ZIP paketai;
+  - jei tokia laida jau yra, sustoja; galima pažymėti kaip bandomąją.
+- **Atsarginė kopija iš GitHub** – darbo eiga „Atsarginė kopija“ (`.github/workflows/backup.yml`) kas parą paima bendrą žemėlapį iš jūsų serverio (`CALDRITH_URL` saugyklos kintamuosiuose) ir įrašo į `backups/` (JSON ir SQLite); kol adresas nenurodytas – nieko nedaro. Aplankas `backups/` su paaiškinimu.
+- **GitHub saugyklos tvarka:**
+  - Dependabot kas savaitę siūlo GitHub Actions veiksmų atnaujinimus (pvz. Node 20 → 24);
+  - klaidų ir pasiūlymų formos („Issues“), saugumo spragoms – nuoroda į privatų pranešimą;
+  - PR šablonas su testų sąrašu.
+
+### Pataisyta
+- **Miesto plano redaktoriuje nesimatė ženklų ikonų** (mygtukai „Namai“, „Pastatai“, „Pilis ir gynyba“… buvo tušti):
+  - bendra žemėlapio drobės taisyklė (`canvas{position:absolute}`) iškeldavo ikonėlių drobeles iš mygtukų į skydelio kampą; dabar jos mygtukų viduje;
+  - jei ikonų paveikslėliai atkeliauja vėliau nei atveriamas redaktorius, mygtukai ir miesto vaizdas perpiešiami;
+  - testas tikrina, kad kiekvienas ženklo mygtukas turi matomą ikoną.
+
+### Pakeista
+- README ir README.en.md:
+  - įžangoje – atsarginės kopijos ([BACKUP.md](BACKUP.md));
+  - skyriuje „Miesto plano redagavimas“ – kur rasti „✎ Redaguoti planą“;
+  - testų aprašymai (113 naršyklės, 11 Python);
+  - kaip sukurti laidą.
+- SECURITY.md – pastaba apie atsargines kopijas viešoje saugykloje.
+
 ## [1.28.1] – 2026-12-24
 
 ### Pridėta

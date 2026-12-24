@@ -80,6 +80,15 @@ crontab -e
 
 SQLite vietoj JSON – pakeiskite `--history` į `--sqlite backups/caldrith.db`.
 
+### arba GitHub darbo eiga (serveris pasiekiamas iš interneto)
+
+Darbo eiga **„Atsarginė kopija“** (`.github/workflows/backup.yml`) kas parą 03:17 UTC paima žemėlapį per `/api/map` ir įrašo į saugyklos aplanką `backups/` (JSON ir `caldrith.db`). Serveryje nieko diegti nereikia:
+
+1. *Settings → Secrets and variables → Actions → Variables → New repository variable*: `CALDRITH_URL` = jūsų serverio adresas (pvz. `https://zemelapis.lt`).
+2. Patikrinti iškart: *Actions → Atsarginė kopija → Run workflow*.
+
+Kol `CALDRITH_URL` nenurodytas, darbo eiga nieko nedaro ir parašo pastabą. Raktas nereikalingas – žemėlapis skaitomas be jo.
+
 ### Docker
 
 Duomenys yra tome, todėl kopiją darykite per API iš pagrindinio kompiuterio:

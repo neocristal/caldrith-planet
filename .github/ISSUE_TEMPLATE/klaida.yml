@@ -1,0 +1,30 @@
+name: Klaida
+description: Kažkas neveikia redaktoriuje, serveryje ar paketuose
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Kas nutiko?
+      description: Ką darėte, ko tikėjotės ir kas nutiko iš tikrųjų.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versija
+      description: Rodoma redaktoriaus apačioje arba CHANGELOG.md (pvz. 1.28.1).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Kur?
+      options: [Naršyklėje (artefaktas / failas), Savas serveris (serve.py / Docker / systemd), Svetainė (web ZIP), Įrankiai (tools/)]
+  - type: input
+    id: browser
+    attributes:
+      label: Naršyklė ir sistema
+  - type: textarea
+    id: shots
+    attributes:
+      label: Ekrano vaizdai, klaidos tekstas
+      description: Naršyklės konsolės klaidos (F12) arba serverio žurnalas.
