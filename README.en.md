@@ -603,6 +603,8 @@ python3 tools/serve.py --host 0.0.0.0
 sudo sh deploy/install.sh
 ```
 
+**Updating to a new version:** unpack the new package over the old one; Docker – `docker build -t caldrith .`, then `docker stop caldrith && docker rm caldrith` and the same `docker run …` (the shared map in the volume is kept); systemd – run `sudo sh deploy/install.sh` again. Until you do, the server keeps running the old version. Details (in Lithuanian): [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
+
 **Docker:**
 
 ```bash

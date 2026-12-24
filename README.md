@@ -605,6 +605,8 @@ python3 tools/serve.py --host 0.0.0.0
 sudo sh deploy/install.sh
 ```
 
+**Atnaujinti į naują versiją:** išpakuokite naują paketą vietoj senojo; Docker – `docker build -t caldrith .`, tada `docker stop caldrith && docker rm caldrith` ir tas pats `docker run …` (bendras žemėlapis tome išlieka); systemd – dar kartą `sudo sh deploy/install.sh`. Kol neatnaujinsite, serveryje veiks senoji versija. Išsamiau – [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją).
+
 **Docker:**
 
 ```bash

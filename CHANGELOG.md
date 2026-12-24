@@ -10,6 +10,21 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 ### Patikrinta
 - 1.26.1 sujungta į `main` be GitHub CI (GitHub paskyra užblokuota dėl mokėjimo problemos); vietoje praėjo 108 naršyklės ir 10 Python patikrinimų.
 
+## [Neišleista]
+
+### Pakeista
+- **SERVER.md:**
+  - naujas skyrius „4. Atnaujinti į naują versiją“ (Docker – perkurti vaizdą, systemd – iš naujo `install.sh`, rankiniu būdu);
+  - Docker paleidimas su tomu `caldrith-data` ir `CALDRITH_TOKEN`;
+  - pataisytas pasenęs teiginys, kad serveris „nieko neįrašo“ (bendras žemėlapis yra nuo 1.18.0).
+- README ir README.en.md – trumpai, kaip atnaujinti serverį.
+
+### Pataisyta
+- Naršyklės testai WebKit (Safari) naršyklėje: išskleidus „Failai“ grupę, viršutinė juosta pakeičia aukštį, o WebKit drobę perskaičiuoja vėliau. Dėl to nepavykdavo patikrinimai „Po 4K piešimo ekrano vaizdas nepakitęs“ ir „Ctrl+ / Ctrl− / Ctrl+0“. Testas dabar palaukia perskaičiavimo; programos elgsena nepakito.
+
+### Patikrinta
+- GitHub Actions vėl veikia (mokėjimo problema išspręsta): „dist“ sukuria ZIP paketus; „Testai“ tikrina Chromium, Firefox ir WebKit.
+
 ## [1.26.1] – 2026-12-24
 
 ### Pridėta

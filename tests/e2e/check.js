@@ -19,7 +19,8 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S.feats, null, { timeout: 20000 }); await p.waitForTimeout(1500);
-  await p.evaluate(() => { const g = document.getElementById('fileGrp'); if (g && g.classList.contains('shut')) document.getElementById('bFold').click(); });   // „Failai“ grupė siauresniame ekrane suskleista
+  const opened = await p.evaluate(() => { const g = document.getElementById('fileGrp'); if (g && g.classList.contains('shut')) { document.getElementById('bFold').click(); return true; } return false; });   // „Failai“ grupė siauresniame ekrane suskleista
+  if (opened) { await p.waitForTimeout(400); await p.evaluate(() => { resize(); fit(); }); await p.waitForTimeout(200); }   // juosta pakeitė aukštį – WebKit perskaičiuoja drobę vėliau
   return { ctx, p, errs };
 }
 
