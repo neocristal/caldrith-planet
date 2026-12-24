@@ -148,3 +148,4 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 142 | [142_timeline.webp](142_timeline.webp) | Įvykiai ir laiko juosta: 1252 m. – maras, karo zona (vyksta mūšiai), įvykių sąrašas |
 | 143 | [143_favicon.webp](143_favicon.webp) | Favicon – viduramžių kompaso rožė (180, 64, 32 ir 16 px) |
 | 144 | [144_name_check.webp](144_name_check.webp) | Miestų vardų patikra: skeno iškarpa, vardas, „Teisingai“ |
+| 145 | [145_hexes.webp](145_hexes.webp) | Šešiakampių duomenys: spalvinimas pagal dangą, pažymėtas šešiakampis (kalnai, geležis, auksas), valstybės suvestinė |
