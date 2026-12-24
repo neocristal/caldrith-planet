@@ -195,6 +195,20 @@ footer b{color:var(--text);font-weight:500}
     <p class="small" id="fogMsg" style="margin:6px 0 0"></p>
   </section>
   <section>
+    <h2>Įvykiai ir laiko juosta</h2>
+    <div class="row"><label for="evType">Įvykis</label><select id="evType" style="flex:1"></select></div>
+    <div class="row"><label for="evYear">Metai</label><input type="number" id="evYear" step="1" style="width:84px"><input type="text" id="evName" placeholder="Pavadinimas" style="flex:1"></div>
+    <div class="row"><button id="evPut" title="Spustelėkite žemėlapyje, kur įvyko">+ Padėti žemėlapyje</button></div>
+    <div class="row" style="border-top:1px solid var(--line);padding-top:6px"><input type="checkbox" id="tlOn"><label for="tlOn" style="min-width:0;flex:1">Rodyti žemėlapį pagal datą</label></div>
+    <div class="row"><button id="tlPlay" title="Leisti laiką">▶</button><input type="range" id="tlY" step="1" style="flex:1"><input type="number" id="tlYN" step="1" style="width:76px"></div>
+    <details><summary class="small">Nustatymai</summary>
+      <div class="row"><label for="tlWin">Įvykis matomas, metų</label><input type="number" id="tlWin" min="0" max="1000" step="1" style="width:70px"></div>
+      <div class="row"><label for="tlEra">Metų žymė</label><input type="text" id="tlEra" maxlength="12" style="width:90px" placeholder="m."></div>
+    </details>
+    <div id="tlList" style="max-height:240px;overflow-y:auto;margin-top:6px"></div>
+    <p class="small" style="margin:6px 0 0">Bet kuriam objektui (miestui, valstybei, keliui) pažymėjus galima įrašyti, nuo kada iki kada jis buvo; karo zonai – būklių istoriją (užimta → mūšiai → atgauta).</p>
+  </section>
+  <section>
     <h2>Kelionė</h2>
     <div class="row"><label for="trFrom">Iš</label><select data-notr id="trFrom" style="flex:1"></select></div>
     <div class="row"><label for="trTo">Į</label><select data-notr id="trTo" style="flex:1"></select></div>
@@ -1498,7 +1512,7 @@ function bbox(f) {
   for (const p of f.p) { if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0]; if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1]; }
   return [a, b, c, d];
 }
-function byLayer() { const m = {}; for (const f of S.feats) (m[f.l] || (m[f.l] = [])).push(f); return m; }
+function byLayer() { const m = {}; if (tlOn()) { for (const f of S.feats) { const g = tlState(f); if (g) (m[g.l] || (m[g.l] = [])).push(g); } return m; } for (const f of S.feats) (m[f.l] || (m[f.l] = [])).push(f); return m; }
 
 function drawFlat() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1979,6 +1993,7 @@ function drawCarto() {
     lab(0, 0, '0°');
   }
   drawFog();                                  // rūkas virš žemėlapio, bet po kompasu ir legenda
+  drawYear();
   if (view !== 'globe') { if (c.rose) drawRose(cw - 92, 62, northAngle()); drawLegend(); }
 }
 function northAngle() {          // kryptis į šiaurės ašigalį nuo ekrano centro
@@ -2112,7 +2127,7 @@ function drawLegend() {
     if (L.id === 'currents' && kinds[L.id]) { const ts = new Set(S.feats.filter(f => f.l === 'currents' && f.t === 'line').map(f => f.temp || 'x')); for (const k in CUR) if (ts.has(k)) rows.push(['cur', k, CUR[k][0]]); if (ts.has('x')) rows.push(['line', L, L.name]); continue; }
     if (!kinds[L.id] || L.id === 'detail') continue;
     if (L.id === 'states') { S.feats.filter(f => f.l === 'states' && f.t === 'poly').slice(0, 8).forEach(f => rows.push(['state', f, f.n || 'Valstybė'])); rows.push(['border', L, 'Valstybės siena']); continue; }
-    if (L.id === 'war') { const st = new Set(S.feats.filter(f => f.l === 'war' && f.t === 'poly').map(f => f.st || 'occupied')); for (const k in WAR) if (st.has(k)) rows.push(['war', k, 'Karo zona: ' + WAR[k][0].toLowerCase()]); continue; }
+    if (L.id === 'war') { const st = new Set(S.feats.filter(f => f.l === 'war' && f.t === 'poly').map(f => tlOn() ? tlState(f) : f).filter(Boolean).map(f => f.st || 'occupied')); for (const k in WAR) if (st.has(k)) rows.push(['war', k, 'Karo zona: ' + WAR[k][0].toLowerCase()]); continue; }
     rows.push([kinds[L.id].poly ? 'area' : 'line', L, L.name]);
   }
   if (c.legMin) {                // susiskleidusi legenda – tik antraštė
@@ -2384,7 +2399,7 @@ function drawWorld() {
     for (const f of later) { const q = scr(f.p[0]); if (q[0] < -60 || q[1] < -60 || q[0] > cw + 60 || q[1] > ch + 60) continue; drawLabel(f, L, q[0], q[1], q[3]); }
   }
   drawFog(); drawSel(); drawDraft();
-  ctx.restore();
+  ctx.restore(); drawYear();
   ctx.strokeStyle = '#5d7888'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, ww, hh);
   if (C().grat) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = '#9db0be'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (let lo = -180; lo <= 180; lo += 30) ctx.fillText(lo === 0 ? '0°' : Math.abs(lo) + (lo > 0 ? '° R' : '° V'), X(lo), y0 + hh + 4);
@@ -2439,7 +2454,7 @@ function hitFeat(f, x, y) {
 function pick(x, y) {
   for (let i = S.layers.length - 1; i >= 0; i--) {
     const L = S.layers[i]; if (!L.vis || L.lock) continue;
-    for (let j = S.feats.length - 1; j >= 0; j--) { const f = S.feats[j]; if (f.l === L.id && hitFeat(f, x, y) && (!fogPlayer() || fogClear(f.p[0]))) return f; }
+    for (let j = S.feats.length - 1; j >= 0; j--) { const f = S.feats[j]; if (f.l === L.id && hitFeat(f, x, y) && (!fogPlayer() || fogClear(f.p[0])) && tlVisible(f)) return f; }
   }
   return null;
 }
@@ -3451,6 +3466,47 @@ function fogUi(msg) {
   $('fogRev').classList.toggle('on', tool === 'fog' && FOG.mode === 1); $('fogHide').classList.toggle('on', tool === 'fog' && FOG.mode === 0);
   const st = F.on ? fogStat() : null; $('fogMsg').textContent = (msg ? msg + ' ' : '') + (st == null ? tr('Išjungta: matomas visas žemėlapis.') : tr('Ištirta sausumos:') + ' ' + Math.round(st * 100) + ' %. ' + tr('Žaidėjams – nuoroda su ?player=1 arba peržiūros režimas (?embed=1).'));
 }
+/* ---------- įvykiai ir laiko juosta: objektai su datomis (f.d = { from, to }), karo zonų būklių istorija (f.hist = [{ y, st }]) ---------- */
+const EVT = { battle: ['⚔️', 'Mūšis'], uprising: ['✊', 'Sukilimas'], flood: ['🌊', 'Potvynis'], plague: ['☠️', 'Maras'], fire: ['🔥', 'Gaisras'], crown: ['👑', 'Karūnavimas'], treaty: ['📜', 'Sutartis'], found: ['🏰', 'Įkūrimas'], discovery: ['🧭', 'Atradimas'], monster: ['🐉', 'Pabaisa'], quake: ['🌋', 'Žemės drebėjimas'], other: ['⭐', 'Įvykis'] };
+const tlC = () => { const c = C(); return c.tl || (c.tl = { on: false, y: 0, win: 5, era: 'm.' }); };
+const tlOn = () => !!(S && S.carto && S.carto.tl && S.carto.tl.on);
+const yTxt = y => (y < 0 ? '−' + Math.abs(y) : String(y)) + ' ' + (tlC().era || '');
+function tlState(f) {                         // kaip objektas atrodo pasirinktais metais: null – dar nėra / jau nėra
+  const t = S.carto.tl, y = t.y;
+  if (f.d && f.d.to != null && y > f.d.to) return null;
+  if (f.hist && f.hist.length) { let st = null; for (const h of f.hist) if (h.y <= y) st = h.st; if (!st) return null; return st === f.st ? f : Object.assign({}, f, { st }); }
+  if (!f.d || f.d.from == null) return f;
+  if (y < f.d.from) return null;
+  if (f.d.to == null && isEvent(f) && y > f.d.from + (t.win || 0)) return null;   // akimirkos įvykis (mūšis, potvynis…) rodomas kelerius metus; miestas ar valstybė – nuo įkūrimo
+  return f;
+}
+const isEvent = f => f.t === 'pt' && (f.l === 'events' || !!f.ek || (!!f.ic && !f.ic.startsWith('sym:')));
+const tlVisible = f => !tlOn() || !!tlState(f);
+function tlRange() {                          // metų intervalas iš duomenų
+  const ys = []; for (const f of S.feats) { if (f.d) { if (f.d.from != null) ys.push(f.d.from); if (f.d.to != null) ys.push(f.d.to); } for (const h of f.hist || []) ys.push(h.y); }
+  if (!ys.length) return [0, 100]; const a = Math.min(...ys), b = Math.max(...ys); return [a - Math.max(5, Math.round((b - a) * 0.05)), b + Math.max(5, Math.round((b - a) * 0.05))];
+}
+function tlEvents() { return S.feats.filter(f => (f.d && f.d.from != null) || (f.hist && f.hist.length)).map(f => [f.d && f.d.from != null ? f.d.from : f.hist[0].y, f]).sort((a, b) => a[0] - b[0]); }
+function drawYear() {                         // dabartiniai metai žemėlapyje
+  if (!tlOn()) return; const t = yTxt(S.carto.tl.y); ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = '600 20px Georgia,serif'; const w = ctx.measureText(t).width + 30, x = cw / 2 - w / 2, y = 116;
+  ctx.fillStyle = 'rgba(245,236,212,.95)'; ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, 30, 6) : ctx.rect(x, y, w, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2b2015'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, cw / 2, y + 16); ctx.restore();
+}
+function centerOn(p) { if (view === 'globe') setView('flat'); const q = scr(p); if (view === 'flat') { fox += cw / 2 - q[0]; foy += ch / 2 - q[1]; } else { wcx += cw / 2 - q[0]; wcy += ch / 2 - q[1]; } draw(); }
+function tlUi() {
+  const t = tlC(), [a, b] = tlRange(), lo = Math.min(a, t.y || a), hi = Math.max(b, t.y || b);
+  $('tlOn').checked = !!t.on; $('tlY').min = lo; $('tlY').max = hi; if (!t.y && !t.on) t.y = b; $('tlY').value = t.y; $('tlYN').value = t.y; $('tlWin').value = t.win; $('tlEra').value = t.era || '';
+  for (const id of ['tlY', 'tlYN', 'tlPlay']) $(id).disabled = !t.on;
+  const L = tlEvents(), box = $('tlList'); box.innerHTML = '';
+  if (!L.length) { box.innerHTML = '<p class="small" style="margin:4px 0">' + esc(tr('Įvykių su datomis dar nėra. Pridėkite naują įvykį arba pažymėkite objektą ir įrašykite jo metus.')) + '</p>'; return; }
+  for (const [y, f] of L) { const b = document.createElement('button'), now = t.on && tlState(f); b.className = 'tlRow' + (now ? ' now' : ''); b.style.cssText = 'display:block;width:100%;text-align:left;margin:2px 0;padding:3px 6px;font-size:12px' + (t.on && !now ? ';opacity:.5' : '');
+    b.textContent = yTxt(y) + (f.d && f.d.to != null ? '–' + f.d.to : '') + '  ' + (f.t === 'pt' && f.ic && !f.ic.startsWith('sym:') ? f.ic + ' ' : '') + (nameOf(f) || tr('Be pavadinimo')); b.onclick = () => { sel = f.id; selV = -1; SELS.clear(); uiProps(); centerOn(f.t === 'pt' ? f.p[0] : f.p[Math.floor(f.p.length / 2)]); };
+    box.appendChild(b); }
+}
+function tlSet(y) { const t = tlC(); t.y = Math.round(+y || 0); $('tlY').value = t.y; $('tlYN').value = t.y; save(); draw(); tlUi(); }
+let TL_PLAY = 0;
+function tlPlay() { if (TL_PLAY) { clearInterval(TL_PLAY); TL_PLAY = 0; $('tlPlay').textContent = '▶'; return; } const [, b] = tlRange(); $('tlPlay').textContent = '⏸';
+  TL_PLAY = setInterval(() => { const t = tlC(); if (t.y >= Math.max(b, +$('tlY').max)) { tlPlay(); return; } tlSet(t.y + Math.max(1, Math.round((b - tlRange()[0]) / 120))); }, 350); }
 function finishDraft() {
   const d = draft; draft = null;
   if (d && d.t === 'meas') { measured = d.p.length > 1 ? measLen(d.p) : 0; measInfo = measured ? terrainTravel(d.p) : ''; hint(); if (measured) flashHint(9000); draw(); return; }
@@ -3486,7 +3542,7 @@ window.addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); undo(redoSt, undoSt); }
   else if (k === 'enter') finishDraft();
   else if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && sel && feat(sel) && feat(sel).t === 'pt') { e.preventDefault(); snap(); const f = feat(sel); f.a = normA((f.a || 0) + (e.code === 'BracketRight' ? 1 : -1) * (e.shiftKey ? 5 : 15)); uiProps(); changed(); }
-  else if (k === 'escape') { if (tool === 'stfill') setTool('sel'); if (tool === 'fog') { setTool('sel'); fogUi(); } if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
+  else if (k === 'escape') { if (tool === 'stfill' || tool === 'event') setTool('sel'); if (tool === 'fog') { setTool('sel'); fogUi(); } if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
   else if (k === 'backspace' && draft) { e.preventDefault(); draft.p.pop(); draw(); }
   else if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel(); }
   else if ({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k] && !e.ctrlKey && !e.metaKey) setTool({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k]);
@@ -3494,7 +3550,7 @@ window.addEventListener('keydown', e => {
 
 /* ---------- sąsaja ---------- */
 function setTool(t) {
-  tool = t; draft = null; measured = 0; if ($('rFill')) $('rFill').classList.toggle('on', t === 'stfill');
+  tool = t; draft = null; measured = 0; if ($('rFill')) $('rFill').classList.toggle('on', t === 'stfill'); if ($('evPut')) $('evPut').classList.toggle('on', t === 'event');
   document.querySelectorAll('#tools button[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'brush' && (!curSym || CATS[0][1].split(' ').includes(curSym))) curSym = 'forest';
   if (t === 'pt' && !curSym) curSym = 'town';
@@ -3572,6 +3628,9 @@ function uiProps() {
   if (isCity(f)) { const G = cityGeoText(f);
     h += `<div class="small" style="margin-top:6px">Geografija: ${esc(G.text)}</div>` + G.issues.map(i => `<div class="small" style="color:#e0a040">⚠ ${esc(i[0])}</div>`).join('') + (G.issues.some(i => i[1]) ? '<div class="row"><button id="pGeo">Pritraukti prie vandens</button></div>' : ''); }
   const grp = f.g ? S.feats.filter(x => x.g === f.g).length : 0;
+  h += `<div class="row"><label for="pFrom">${tr('Laikas')}</label><input type="number" id="pFrom" step="1" placeholder="${tr('nuo')}" value="${f.d && f.d.from != null ? f.d.from : ''}" style="width:72px">–<input type="number" id="pTo" step="1" placeholder="${tr('iki')}" value="${f.d && f.d.to != null ? f.d.to : ''}" style="width:72px"></div>`;
+  if (f.t === 'poly' && f.l === 'war') { h += `<div class="small" style="margin-top:6px">${tr('Būklių istorija')}</div>`; (f.hist || []).forEach((q, i) => { h += `<div class="row" style="margin-top:3px"><input type="number" data-hy="${i}" value="${q.y}" step="1" style="width:72px"><select data-hs="${i}">${Object.keys(WAR).map(k => `<option value="${k}" ${q.st === k ? 'selected' : ''}>${tr(WAR[k][0])}</option>`).join('')}</select><button data-hd="${i}" title="${tr('Šalinti')}">✕</button></div>`; });
+    h += `<div class="row"><button id="pHAdd">+ ${tr('Būklė nuo metų')}</button></div>`; }
   h += `<div class="row"><button id="pDel">${selV >= 0 ? 'Šalinti tašką' : 'Šalinti objektą'}</button>${grp > 1 ? `<button id="pDelG">Šalinti visą brūkšnį (${grp})</button>` : ''}</div>`;
   box.innerHTML = h;
   let typing = false; const once = () => { if (!typing) { snap(); typing = true; } };
@@ -3586,10 +3645,17 @@ function uiProps() {
   if ($('pCol')) $('pCol').oninput = e => { once(); f.c = e.target.value; changed(); };
   if ($('pTemp')) $('pTemp').onchange = e => { snap(); f.temp = e.target.value; f.n = f.n.replace(/^Šiltoji|^Šaltoji/, f.temp === 'warm' ? 'Šiltoji' : 'Šaltoji'); uiProps(); changed(); };
   if ($('pSt')) $('pSt').onchange = e => { snap(); f.st = e.target.value; changed(); };
+  const dSet = () => { const a = $('pFrom').value.trim(), b = $('pTo').value.trim(); if (a === '' && b === '') delete f.d; else f.d = { from: a === '' ? null : Math.round(+a), to: b === '' ? null : Math.round(+b) }; changed(); tlUi(); };
+  $('pFrom').onchange = $('pTo').onchange = () => { snap(); dSet(); };
+  if ($('pHAdd')) { $('pHAdd').onclick = () => { snap(); f.hist = f.hist || []; const last = f.hist[f.hist.length - 1]; f.hist.push({ y: last ? last.y + 1 : (tlOn() ? S.carto.tl.y : (f.d && f.d.from) || 0), st: last ? (last.st === 'occupied' ? 'battle' : last.st === 'battle' ? 'retaken' : 'occupied') : (f.st || 'occupied') }); uiProps(); changed(); tlUi(); };
+    box.querySelectorAll('[data-hy]').forEach(el => el.onchange = () => { snap(); f.hist[+el.dataset.hy].y = Math.round(+el.value || 0); f.hist.sort((a, b) => a.y - b.y); uiProps(); changed(); tlUi(); });
+    box.querySelectorAll('[data-hs]').forEach(el => el.onchange = () => { snap(); f.hist[+el.dataset.hs].st = el.value; changed(); });
+    box.querySelectorAll('[data-hd]').forEach(el => el.onclick = () => { snap(); f.hist.splice(+el.dataset.hd, 1); if (!f.hist.length) delete f.hist; uiProps(); changed(); tlUi(); }); }
   if ($('pDelG')) $('pDelG').onclick = () => { snap(); S.feats = S.feats.filter(x => x.g !== f.g); sel = null; selV = -1; uiProps(); changed(); };
 }
 function uiPlanet() {
   if ($('fogOn')) setTimeout(() => fogUi(), 0);          // nauja būsena (įkelta, atkurta) – rūko skiltis
+  if ($('tlOn')) setTimeout(() => tlUi(), 0);
   const c = S.ctr || [0, 0]; $('ctrLat').value = c[0]; $('ctrLon').value = c[1]; $('ctrLatV').textContent = Math.abs(c[0]) + '° ' + (c[0] >= 0 ? 'Š' : 'P'); $('ctrLonV').textContent = Math.abs(c[1]) + '° ' + (c[1] >= 0 ? 'R' : 'V');
   $('ext').value = S.ext; $('extv').textContent = S.ext + '°';
   const hk = S.ext / 360 * CIRC;
@@ -4574,6 +4640,21 @@ $('fogAll').onclick = () => { snap(); const F = fogEnsure(); F.ops = [[1, Math.r
 $('fogNone').onclick = () => { snap(); fogEnsure().ops = []; changed(); fogUi(); };
 $('fogPl').onchange = e => { FOG_PL = e.target.checked; sel = null; uiProps(); tripUi(); draw(); fogUi(); };
 fogUi();
+for (const k in EVT) { const o = document.createElement('option'); o.value = k; o.textContent = EVT[k][0] + ' ' + tr(EVT[k][1]); $('evType').appendChild(o); }
+$('evYear').value = tlC().y || tlRange()[1];
+$('evPut').onclick = () => { if (tool === 'event') { setTool('sel'); return; } setTool('event'); $('evPut').classList.add('on'); $('hint').textContent = tr('Spustelėkite žemėlapyje, kur įvyko įvykis. Esc – atšaukti.'); flashHint(6000); };
+cv.addEventListener('pointerdown', e => {           // naujas įvykis žemėlapyje
+  if (tool !== 'event' || e.button !== 0) return; const r = cv.getBoundingClientRect(), m = toMap(e.clientX - r.left, e.clientY - r.top); if (!m) return;
+  e.stopImmediatePropagation(); e.preventDefault(); const k = $('evType').value, y = Math.round(+$('evYear').value || tlC().y || 0);
+  snap(); ensureLayer('events', { name: 'Įvykiai', stroke: '#6b2d1a', fill: '#a8442a', fo: 0, w: 1 });
+  const f = { id: S.nid++, l: 'events', t: 'pt', p: [[Math.round(m[0]), Math.round(m[1])]], n: $('evName').value.trim() || tr(EVT[k][1]), ic: EVT[k][0], ek: k, d: { from: y } };
+  S.feats.push(f); sel = f.id; selV = -1; setTool('sel'); $('evName').value = ''; uiLayers(); uiProps(); changed(); tlUi();
+}, true);
+$('tlOn').onchange = e => { const t = tlC(); t.on = e.target.checked; if (t.on && !t.y) t.y = tlRange()[1]; sel = null; uiProps(); changed(); tlUi(); };
+$('tlY').oninput = e => tlSet(e.target.value); $('tlYN').onchange = e => tlSet(e.target.value); $('tlPlay').onclick = tlPlay;
+$('tlWin').onchange = e => { tlC().win = Math.max(0, Math.round(+e.target.value || 0)); changed(); tlUi(); };
+$('tlEra').oninput = e => { tlC().era = e.target.value; save(); draw(); tlUi(); };
+tlUi();
 tripUi(); $('trFrom').onfocus = $('trTo').onfocus = () => tripUi(); $('trTo').onchange = () => { $('trTo').dataset.set = 1; };
 $('trGo').onclick = tripRun; $('trSwap').onclick = () => { const v = $('trFrom').value; $('trFrom').value = $('trTo').value; $('trTo').value = v; if (TRIP) tripRun(); };
 $('trClr').onclick = () => { TRIP = null; $('trOut').textContent = ''; draw(); };

@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.25.0**:
+Dabartinė versija – **1.26.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -18,7 +18,8 @@ Dabartinė versija – **1.25.0**:
 - **kelionės planavimas** – greičiausias maršrutas pėsčiomis, raitu, vežimu ar laivu, dienos ir nakvynės;
 - **terra incognita** – žaidėjai mato tik ištirtas vietas, žaidimo vedėjas jas atidengia;
 - **miesto plano redagavimas** – pastatai, pilis, medžiai, gatvės, upės, ežerai, užrašai, numeruotos svarbios vietos;
-- **valstybė visai salai vienu spustelėjimu** ir bendros sienos, redaguojamos abiem valstybėms kartu.
+- **valstybė visai salai vienu spustelėjimu** ir bendros sienos, redaguojamos abiem valstybėms kartu;
+- **įvykiai ir laiko juosta** – mūšiai, sukilimai, potvyniai su datomis, karo zonų būklių istorija, žemėlapis pagal pasirinktus metus.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -57,7 +58,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (141) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (142) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -76,6 +77,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (141) – [docs/screenshots](docs/scre
 - [Valstybės ir karo zonos](#valstybės-ir-karo-zonos)
 - [Fizinis žemėlapis (sluoksnis)](#fizinis-žemėlapis-sluoksnis)
 - [Vandenynų srovės](#vandenynų-srovės)
+- [Įvykiai ir laiko juosta](#įvykiai-ir-laiko-juosta)
 - [Kelionės planavimas](#kelionės-planavimas)
 - [Terra incognita (žaidėjams)](#terra-incognita-žaidėjams)
 - [Miestai: planas ir aprašymas](#miestai-planas-ir-aprašymas)
@@ -306,6 +308,27 @@ Sluoksnis įjungiamas ir išjungiamas akute, ryškumas – „Užpildas“. Kai 
 - Kiekviena srovė gauna pavadinimą pagal artimiausią kraštą ar valstybę (pvz. „Šiltoji Aradijos srovė“); jei arti nieko nėra – sugalvotą.
 - Rodyklės rodo tekėjimo kryptį; pavadinimas rašomas palei srovę.
 - **„+ Šilta srovė“ / „+ Šalta srovė“** – nubrėžti ranka (tempiama ta kryptimi, kuria teka). Pažymėjus srovę galima pakeisti šiltą ir šaltą, pavadinimą.
+
+## Įvykiai ir laiko juosta
+
+Skiltyje **„Įvykiai ir laiko juosta“**:
+
+- **Naujas įvykis:**
+  - pasirinkite tipą (⚔️ mūšis, ✊ sukilimas, 🌊 potvynis, ☠️ maras, 🔥 gaisras, 👑 karūnavimas, 📜 sutartis, 🏰 įkūrimas, 🧭 atradimas, 🐉 pabaisa, 🌋 žemės drebėjimas, ⭐ kita);
+  - įrašykite metus ir pavadinimą, paspauskite **„+ Padėti žemėlapyje“** ir spustelėkite vietą;
+  - įvykis atsiranda sluoksnyje „Įvykiai“.
+- **Laikas bet kuriam objektui:**
+  - pažymėję miestą, valstybę, kelią ar seną ženklą (pvz. „Mūšis prie Britalijos“), skiltyje „Pažymėtas objektas“ įrašykite **nuo** ir **iki** kokių metų jis buvo;
+  - **karo zonai** – **būklių istorija**: „+ Būklė nuo metų“ prideda eilutę (užimta → vyksta mūšiai → atgauta).
+- **„Rodyti žemėlapį pagal datą“:**
+  - slankiklis ir metų laukelis; ▶ leidžia laiką;
+  - žemėlapyje rodoma tik tai, kas tais metais buvo: miestai ir valstybės – nuo įkūrimo iki žlugimo, karo zonos – su tų metų būkle (ir legendoje);
+  - įvykiai (mūšiai, potvyniai…) rodomi kelerius metus po jų (nustatymuose, numatyta 5);
+  - dabartiniai metai rodomi žemėlapyje po kartušu; **metų žymė** (pvz. „m.“, „IC“, „po Užtvindymo“) keičiama.
+- **Įvykių sąrašas** – visi objektai su datomis pagal metus; pasirinktais metais vykstantys paryškinti; spustelėjus – žemėlapis parodo vietą ir objektą pažymi.
+- Veikia visuose vaizduose; datos saugomos su projektu (ir bendrame serverio žemėlapyje).
+
+![Laiko juosta](docs/screenshots/142_timeline.webp)
 
 ## Kelionės planavimas
 
@@ -623,7 +646,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (791), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (822), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -734,7 +757,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 104 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą):
+Redaktorius naršyklėje (Playwright; 107 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita, miesto plano redagavimas, valstybių sienos pagal krantą, įvykiai ir laiko juosta):
 
 ```bash
 python3 tools/serve.py

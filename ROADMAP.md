@@ -24,7 +24,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [x] **Tapyta kartografija** su detalumo lygiais (1.12.0). Lieka: greitesnis piešimas silpnuose įrenginiuose, daugiau ženklų variantų.
 - [x] **Keliai aplenkia kliūtis** (1.19.0) – A* paieška pagal dangos kainą: aplink ežerus ir jūrą, vengiant kalnų, per perėjas, tiltai upėse; ir nubrėžtiems, ir sugeneruotiems keliams. Apylinkių žemėlapyje – taip pat (1.20.0).
 - [x] **Valstybių sienos pagal kranto liniją automatiškai** (1.25.0) – „🪣 Visa sala“: visa sala ar likusi laisva jos dalis vienu spustelėjimu; bendros sienos taškai tempiami, įterpiami ir trinami abiem valstybėms kartu.
-- [ ] **Karo zonų laiko juosta** – datos, būklių istorija (užimta → mūšiai → atgauta), peržiūra pagal datą.
+- [x] **Karo zonų laiko juosta** (1.26.0) – būklių istorija (užimta → mūšiai → atgauta), peržiūra pagal datą.
 - [ ] **Regioniniai metų laikai** – žiema tik šiaurėje, ruduo tik tam tikrame regione.
 - [ ] **Užrašų išdėstymas be persidengimų** – automatinis pavadinimų perkėlimas, lenkti pavadinimai palei upes ir kalnų grandines.
 - [x] **SVG eksportas su piešiniais** (1.8.0).
@@ -43,7 +43,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 
 - [x] **Kelionės planavimas** (1.22.0) – greičiausias maršrutas per kelių tinklą ir vietovę pėsčiomis, raitu, vežimu ar laivu; dienos, nakvynės; savi greičiai saugomi su projektu.
 - [ ] **Šešiakampių duomenys** – dangos tipas, ištekliai, valdytojas kiekvienam šešiakampiui; šešiakampiai ir pasaulio bei gaublio vaizduose.
-- [ ] **Įvykių sluoksnis** su datomis (mūšiai, sukilimai, potvyniai) ir filtravimu pagal laiką.
+- [x] **Įvykių sluoksnis** (1.26.0) – įvykiai su tipais ir datomis, bet kurio objekto laikas (nuo–iki), laiko juosta su paleidimu, įvykių sąrašas.
 - [x] **„Terra incognita“ atidengimas** (1.23.0) – žaidėjų vaizdas (?player=1, ?embed=1), atidengimas teptuku, aplink objektą ir palei kelionę, uždengimas, ištirtos sausumos procentas.
 
 ## 5. Patogumas ir našumas
