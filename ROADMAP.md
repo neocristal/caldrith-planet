@@ -7,7 +7,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [x] **Bendras išsaugojimas serveryje** (1.18.0): bendras žemėlapis `tools/serve.py` serveryje – raktas įrašymui, versijos ir konfliktų aptikimas, 30 atsarginių kopijų, automatinė sinchronizacija. *Dar liko:* naudotojų paskyros ir teisės, pakeitimų sujungimas vienu metu redaguojant.
 - [ ] **Automatinis eksportas į repozitoriją** – projekto JSON ir GeoJSON įrašymas į `data/` vienu mygtuku arba pagal grafiką.
 - [x] **Skeno turinys iš didesnės raiškos skeno** (1.12.0): upės, ežerai, kalnynai, sienos, 70 miestų. Lieka: likusi lapo dalis (už centrinio skeno) – ten ranka pieštų detalių nėra.
-- [ ] **Miestų vardų patikra** – vardai perskaityti iš skeno rankiniu būdu (`tools/scan_features.py`, `CITIES`); dalis gali būti netikslūs.
+- [x] **Miestų vardų patikra** (1.27.0) – langas „Tikrinti vardus pagal skeną“: skeno iškarpa, taisymas, patvirtinimas, perėjimas prie miesto. *Dar liko:* kraštų ir jūrų pavadinimų patikra.
 - [ ] **Pavadinimų patikra.** Dalis iš skeno perskaitytų pavadinimų gali būti netikslūs (pvz. „Azadikan“, „Neprasiovicų jūra“); vietos apytikslės.
 - [x] **Caldrith klimato platuma** – lapo centrą galima perkelti (1.8.0). Lieka nuspręsti, kur Caldrith iš tikrųjų yra.
 - [x] **Testai** – pytest ir Playwright (1.8.0).

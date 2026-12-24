@@ -821,5 +821,19 @@
  "Atradimas": "Odkrycie",
  "Pabaisa": "Potwór",
  "Žemės drebėjimas": "Trzęsienie ziemi",
- "Įvykiai": "Wydarzenia"
+ "Įvykiai": "Wydarzenia",
+ "Miestų vardų patikra": "Sprawdzanie nazw miast",
+ "Vardai perskaityti iš ranka rašyto skeno. Palyginkite su iškarpa, pataisykite ir pažymėkite „Teisingai“. Enter – patvirtinti ir pereiti prie kito.": "Nazwy odczytano z ręcznie pisanego skanu. Porównaj z wycinkiem, popraw i zaznacz „Poprawnie”. Enter – zatwierdź i przejdź do następnego.",
+ "Ieškoti": "Szukaj",
+ "Tik nepatikrinti": "Tylko niesprawdzone",
+ "Tikrinti vardus pagal skeną": "Sprawdź nazwy według skanu",
+ "Palyginti miestų vardus su ranka rašytu skenu ir pataisyti": "Porównaj nazwy miast z ręcznie pisanym skanem i popraw",
+ "Iškarpa iš skeno": "Wycinek ze skanu",
+ "Vardas": "Nazwa",
+ "Skene perskaityta:": "Odczytano ze skanu:",
+ "pakeista": "zmieniono",
+ "Teisingai": "Poprawnie",
+ "Rodyti žemėlapyje": "Pokaż na mapie",
+ "Visi vardai patikrinti.": "Wszystkie nazwy sprawdzone.",
+ "Patikrinta:": "Sprawdzono:"
 }

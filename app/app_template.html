@@ -87,6 +87,13 @@ footer b{color:var(--text);font-weight:500}
 #cityInfo{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
 #cityInfo dt{color:var(--muted);font-size:12px;margin-top:6px}
 #cityInfo dd{margin:0;white-space:pre-wrap}
+#ncDlg{position:fixed;inset:0;background:rgba(10,15,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:14}
+#ncDlg.open{display:flex}
+#ncDlg .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;width:min(760px,100%);height:min(86vh,900px);display:flex;flex-direction:column}
+.ncRow{display:flex;gap:10px;align-items:center;padding:5px;border:1px solid var(--line);border-radius:6px;margin:4px 0;background:var(--panel2)}
+.ncRow.ok{border-color:#2e8b57}
+.ncImg{flex:0 0 auto;border-radius:4px;border:1px solid #b9ab86;background-color:#fff}
+@media (max-width:760px){.ncRow{flex-wrap:wrap}}
 #cityDlg{position:fixed;inset:0;background:rgba(10,15,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:14}
 #cityDlg.open{display:flex}
 #cityDlg .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;width:min(620px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
@@ -230,6 +237,7 @@ footer b{color:var(--text);font-weight:500}
     <h2>Miestai ir geografija</h2>
     <div class="row"><input type="checkbox" id="caSnap"><label for="caSnap" style="min-width:0;flex:1">Pritraukti miestus prie kranto ir ant upių</label></div>
     <div class="row"><button id="caGo">Patikrinti miestus</button><button id="caFix">Pataisyti visus</button></div>
+    <div class="row"><button id="ncGo" title="Palyginti miestų vardus su ranka rašytu skenu ir pataisyti">Tikrinti vardus pagal skeną</button></div>
     <p class="small" id="caMsg" style="margin:6px 0 0">Pakrantės miestas turi liesti vandenį, uostas – stovėti ant kranto, o upės miestas dažniausiai stovi ant pačios upės, kuri dalija jį pusiau. Tikrinama pagal sausumos, ežerų ir upių sluoksnius.</p>
     <div id="caList" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div>
   </section>
@@ -357,6 +365,13 @@ footer b{color:var(--text);font-weight:500}
   <div id="cityWrap"><canvas id="cityCv"></canvas></div>
   <aside id="cityInfo"></aside>
 </div>
+<div id="ncDlg" role="dialog" aria-label="Miestų vardų patikra"><div class="box">
+  <h3 style="margin:0;font:600 15px var(--map);color:var(--accent)">Miestų vardų patikra</h3>
+  <p class="small" style="margin:2px 0 6px">Vardai perskaityti iš ranka rašyto skeno. Palyginkite su iškarpa, pataisykite ir pažymėkite „Teisingai“. Enter – patvirtinti ir pereiti prie kito.</p>
+  <div class="row" style="margin:0"><input type="text" id="ncFind" placeholder="Ieškoti" style="flex:1"><input type="checkbox" id="ncOnly" checked><label for="ncOnly" style="min-width:0">Tik nepatikrinti</label><span class="small num" id="ncCnt"></span></div>
+  <div id="ncList" style="overflow-y:auto;flex:1;min-height:0;margin-top:6px"></div>
+  <div class="row"><button id="ncClose" class="on">Uždaryti</button></div>
+</div></div>
 <div id="cityDlg"><div class="box">
   <h3 style="margin:0;font:600 15px var(--map);color:var(--accent)">Miesto aprašymas</h3>
   <div class="row"><label for="ciName">Pavadinimas</label><input type="text" id="ciName"></div>
@@ -3510,6 +3525,39 @@ function tlSet(y) { const t = tlC(); t.y = Math.round(+y || 0); $('tlY').value =
 let TL_PLAY = 0;
 function tlPlay() { if (TL_PLAY) { clearInterval(TL_PLAY); TL_PLAY = 0; $('tlPlay').textContent = '▶'; return; } const [, b] = tlRange(); $('tlPlay').textContent = '⏸';
   TL_PLAY = setInterval(() => { const t = tlC(); if (t.y >= Math.max(b, +$('tlY').max)) { tlPlay(); return; } tlSet(t.y + Math.max(1, Math.round((b - tlRange()[0]) / 120))); }, 350); }
+/* ---------- miestų vardų patikra: skeno iškarpa, vardas, „✓ teisingai“ ---------- */
+const SCAN_NAMES = /*SCANNAMES*/null;
+function ncFeat(i) {                          // skeno miestas -> žemėlapio objektas (pagal numerį; seniems projektams – pagal vietą)
+  let f = S.feats.find(g => g.sn === i); if (f) return f;
+  const q = SCAN_NAMES.p[i]; if (!q) return null; let best = null, bd = 1e9;
+  for (const g of S.feats) { if (g.t !== 'pt' || !isCity(g) || g.sn != null) continue; const d = Math.hypot(g.p[0][0] - q[0], g.p[0][1] - q[1]); if (d < bd) { bd = d; best = g; } }
+  if (best && (bd < 6 || (bd < 80 && (best.n || '') === SCAN_NAMES.names[i]))) { best.sn = i; return best; }
+  return null;
+}
+function ncOpen() { if (!SCAN_NAMES) return; $('ncDlg').classList.add('open'); ncRender(); }
+function ncRender() {
+  const box = $('ncList'), only = $('ncOnly').checked, q = ($('ncFind').value || '').trim().toLowerCase(), [tw, th] = SCAN_NAMES.tile, cols = SCAN_NAMES.cols;
+  let ok = 0, tot = 0; box.innerHTML = '';
+  SCAN_NAMES.names.forEach((orig, i) => {
+    const f = ncFeat(i); tot++; if (f && f.nok) ok++;
+    if (!f) return; if (only && f.nok) return; const nm = nameOf(f) || '';
+    if (q && !nm.toLowerCase().includes(q) && !orig.toLowerCase().includes(q)) return;
+    const row = document.createElement('div'); row.className = 'ncRow' + (f.nok ? ' ok' : ''); row.dataset.i = i;
+    const sc = 0.75, bx = -(i % cols) * tw * sc, by = -Math.floor(i / cols) * th * sc, rows = Math.ceil(SCAN_NAMES.names.length / cols);
+    row.innerHTML = `<div class="ncImg" style="width:${tw * sc}px;height:${th * sc}px;background:url(${SCAN_NAMES.img}) ${bx}px ${by}px / ${cols * tw * sc}px ${rows * th * sc}px no-repeat" title="${esc(tr('Iškarpa iš skeno'))}"></div>
+      <div style="flex:1;min-width:0"><input type="text" value="${esc(nm)}" aria-label="${esc(tr('Vardas'))}" style="width:100%"><div class="small">${esc(tr('Skene perskaityta:'))} ${esc(orig)}${(f.n || '') !== orig ? ' · ' + esc(tr('pakeista')) : ''}</div></div>
+      <label class="small" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" ${f.nok ? 'checked' : ''}> ${esc(tr('Teisingai'))}</label><button title="${esc(tr('Rodyti žemėlapyje'))}">⌖</button>`;
+    const [inp, chk] = row.querySelectorAll('input'), go = row.querySelector('button');
+    let snapped = false; inp.oninput = () => { if (!snapped) { snap(); snapped = true; } setName(f, inp.value); changed(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!f.nok) { snap(); f.nok = 1; changed(); } const nx = row.nextElementSibling; ncRender(); const el = nx && box.querySelector(`.ncRow[data-i="${nx.dataset.i}"] input[type=text]`); if (el) { el.focus(); el.select(); } } };
+    chk.onchange = () => { snap(); if (chk.checked) f.nok = 1; else delete f.nok; changed(); row.classList.toggle('ok', chk.checked); ncCount(); };
+    go.onclick = () => { $('ncDlg').classList.remove('open'); sel = f.id; selV = -1; SELS.clear(); uiProps(); centerOn(f.p[0]); };
+    box.appendChild(row);
+  });
+  ncCount();
+  if (!box.children.length) box.innerHTML = '<p class="small">' + esc(tr(only ? 'Visi vardai patikrinti.' : 'Nieko nerasta.')) + '</p>';
+}
+function ncCount() { let ok = 0, tot = 0; SCAN_NAMES.names.forEach((_, i) => { const f = ncFeat(i); if (f) { tot++; if (f.nok) ok++; } }); $('ncCnt').textContent = tr('Patikrinta:') + ' ' + ok + ' / ' + tot; }
 function finishDraft() {
   const d = draft; draft = null;
   if (d && d.t === 'meas') { measured = d.p.length > 1 ? measLen(d.p) : 0; measInfo = measured ? terrainTravel(d.p) : ''; hint(); if (measured) flashHint(9000); draw(); return; }
@@ -4663,6 +4711,8 @@ $('tlY').oninput = e => tlSet(e.target.value); $('tlYN').onchange = e => tlSet(e
 $('tlWin').onchange = e => { tlC().win = Math.max(0, Math.round(+e.target.value || 0)); changed(); tlUi(); };
 $('tlEra').oninput = e => { tlC().era = e.target.value; save(); draw(); tlUi(); };
 tlUi();
+if (SCAN_NAMES) { $('ncGo').onclick = ncOpen; $('ncClose').onclick = () => $('ncDlg').classList.remove('open'); $('ncOnly').onchange = ncRender; $('ncFind').oninput = ncRender;
+  $('ncDlg').addEventListener('keydown', e => { if (e.key === 'Escape') $('ncDlg').classList.remove('open'); }); } else $('ncGo').style.display = 'none';
 tripUi(); $('trFrom').onfocus = $('trTo').onfocus = () => tripUi(); $('trTo').onchange = () => { $('trTo').dataset.set = 1; };
 $('trGo').onclick = tripRun; $('trSwap').onclick = () => { const v = $('trFrom').value; $('trFrom').value = $('trTo').value; $('trTo').value = v; if (TRIP) tripRun(); };
 $('trClr').onclick = () => { TRIP = null; $('trOut').textContent = ''; draw(); };

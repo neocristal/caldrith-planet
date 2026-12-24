@@ -624,6 +624,16 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Favicon (kompaso rožė) ir telefono piktograma įsikrauna', fv[0] > 0 && fv[1] === 180 && errs.length === 0, JSON.stringify(fv));
     await ctx.close(); }
 
+  // 27. Miestų vardų patikra: skeno iškarpos, vardo taisymas, „Teisingai“, filtras, perėjimas prie miesto
+  { const { ctx, p, errs } = await fresh(b);
+    await p.click('#ncGo'); await p.waitForTimeout(400);
+    const r0 = await p.evaluate(() => [document.querySelectorAll('.ncRow').length, SCAN_NAMES && SCAN_NAMES.names.length, getComputedStyle(document.querySelector('.ncImg')).backgroundImage.startsWith('url("data:image/webp')]);
+    await p.fill('#ncFind', 'Vuetr'); const inp = p.locator('.ncRow input[type=text]').first(); await inp.fill('Vuetruks'); await inp.press('Enter'); await p.fill('#ncFind', '');
+    const r1 = await p.evaluate(() => { const f = ncFeat(SCAN_NAMES.names.indexOf('Vuetrauks')); return [f.n, f.nok, document.querySelectorAll('.ncRow').length, $('ncCnt').textContent]; });
+    await p.click('.ncRow button'); const r2 = await p.evaluate(() => [$('ncDlg').classList.contains('open'), !!sel && isCity(feat(sel))]);
+    ok('Miestų vardų patikra: 70 iškarpų, taisymas, patvirtinimas, perėjimas prie miesto', r0[0] === 70 && r0[1] === 70 && r0[2] && r1[0] === 'Vuetruks' && r1[1] === 1 && r1[2] === 69 && /1 \/ 70/.test(r1[3]) && !r2[0] && r2[1] && errs.length === 0, JSON.stringify([r0, r1, r2]) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

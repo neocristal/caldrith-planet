@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.26.2**:
+Current version – **1.27.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -19,7 +19,8 @@ Current version – **1.26.2**:
 - **terra incognita** – players see only explored places, which the game master reveals;
 - **town plan editing** – buildings, castle, trees, streets, rivers, lakes, labels, numbered notable places;
 - **a state for a whole island in one click** and shared borders edited for both states at once;
-- **events and timeline** – battles, uprisings, floods with dates, war zone status history, the map at a chosen year.
+- **events and timeline** – battles, uprisings, floods with dates, war zone status history, the map at a chosen year;
+- **city name check** – each city's name next to a clipping from the scan, to correct and confirm.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -56,7 +57,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (143) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (144) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -475,6 +476,13 @@ Every city is checked against the actual map layers (land, lakes, rivers):
 - A **river city** (river within 20 km) is moved onto the river, so the river divides the city in two – in the plan it flows through the city in the same direction as on the map, and roads cross it on bridges. A river that is not on the map is no longer drawn in the plan.
 - This check runs when a city is placed, when it is dragged, and when villages are generated. It is switched off with the **“Snap cities to coasts and onto rivers”** („Pritraukti miestus prie kranto ir ant upių“) checkbox (in the **“Cities and geography”** („Miestai ir geografija“) section).
 - **“Check cities”** („Patikrinti miestus“) lists the cities that do not match the map (click to show); **“Fix all”** („Pataisyti visus“) moves them (Ctrl+Z – undo). The selected city's section shows its geography and a **“Snap to water”** („Pritraukti prie vandens“) button.
+- **“Check names against the scan”** („Tikrinti vardus pagal skeną“) – the 70 city names were read from the hand-written scan, so some may be inaccurate (e.g. the scan says “VUETRUKS”, the map “Vuetrauks”). For each city the window shows a **clipping from the scan** (the circle and its label), an editable name and **“Correct”**:
+  - Enter confirms and moves to the next;
+  - “Unchecked only” hides the confirmed ones, and the search finds a city;
+  - ⌖ shows the city on the map;
+  - the top shows how many have been checked (e.g. “12 / 70”); confirmations are saved with the project.
+
+  ![City name check](docs/screenshots/144_name_check.webp)
 - Rivers are taken from the “Rivers” layer (drawn with the brush or a line); in the scan layer “Borders, rivers, mountains” the rivers are not separated from the borders, so they are not checked.
 
 ## Scale and thinning
@@ -646,7 +654,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (822), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (836), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -677,6 +685,7 @@ tools/
   cities_to_sqlite.py   city descriptions from project JSON -> SQLite database
   render_4k.js          4K WebP frames of the world and zoom levels (Playwright)
   scan_features.py      scan -> rivers, lakes, mountains, borders, cities (data/scan_features.json)
+  name_crops.py         clippings of the scan's cities for the name check (app/icons/scan_names.webp, data/scan_names.json)
   serve.py              server: editor, /maps/ and the shared map API (/api/map), port 31101
   make_dist.py          ZIP packages: Linux server (dist/), --web for a website
 data/
@@ -759,7 +768,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 108 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon):
+Editor in the browser (Playwright; 109 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check):
 
 ```bash
 python3 tools/serve.py

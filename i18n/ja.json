@@ -821,5 +821,19 @@
  "Atradimas": "発見",
  "Pabaisa": "怪物",
  "Žemės drebėjimas": "地震",
- "Įvykiai": "出来事"
+ "Įvykiai": "出来事",
+ "Miestų vardų patikra": "都市名の確認",
+ "Vardai perskaityti iš ranka rašyto skeno. Palyginkite su iškarpa, pataisykite ir pažymėkite „Teisingai“. Enter – patvirtinti ir pereiti prie kito.": "名前は手書きのスキャンから読み取りました。切り抜きと比べて直し、「正しい」に印を付けてください。Enter – 確定して次へ。",
+ "Ieškoti": "検索",
+ "Tik nepatikrinti": "未確認のみ",
+ "Tikrinti vardus pagal skeną": "スキャンで名前を確認",
+ "Palyginti miestų vardus su ranka rašytu skenu ir pataisyti": "都市名を手書きスキャンと比べて直す",
+ "Iškarpa iš skeno": "スキャンの切り抜き",
+ "Vardas": "名前",
+ "Skene perskaityta:": "スキャンからの読み：",
+ "pakeista": "変更済み",
+ "Teisingai": "正しい",
+ "Rodyti žemėlapyje": "地図で表示",
+ "Visi vardai patikrinti.": "すべての名前を確認しました。",
+ "Patikrinta:": "確認済み："
 }
