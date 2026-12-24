@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.22.0**:
+Dabartinė versija – **1.23.0**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -15,7 +15,8 @@ Dabartinė versija – **1.22.0**:
 - **bendras žemėlapis serveryje** – visi mato ir redaguoja tą patį (su raktu, versijomis ir automatine sinchronizacija);
 - **keliai aplenkia kliūtis** – ežerus, jūrą ir kalnus, eina per perėjas, per upes – tiltai; ir pasaulyje, ir apylinkių žemėlapyje;
 - **PDF spausdinimui** – žemėlapis, miesto planas ir apylinkės A4–A0 lape spaudos raiška;
-- **kelionės planavimas** – greičiausias maršrutas pėsčiomis, raitu, vežimu ar laivu, dienos ir nakvynės.
+- **kelionės planavimas** – greičiausias maršrutas pėsčiomis, raitu, vežimu ar laivu, dienos ir nakvynės;
+- **terra incognita** – žaidėjai mato tik ištirtas vietas, žaidimo vedėjas jas atidengia.
 
 Viskas veikia naršyklėje, viename HTML faile (`app/index.html`) be jokių priklausomybių. Ikonos įkeliamos iš `app/icons/`.
 
@@ -54,7 +55,7 @@ Daugiau – [docs/screenshots](docs/screenshots/README.md) ir [maps/4k](maps/4k/
 | ![Sugeneruotas miesto planas](docs/screenshots/074_cv1.webp) | ![Vektorizuotas skenas](docs/screenshots/009_wd_crop.webp) |
 | Miesto planas („Eiti į miestą“) | Skeno vektorizavimas |
 
-Visi kūrimo metu padaryti ekrano vaizdai (136) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
+Visi kūrimo metu padaryti ekrano vaizdai (138) – [docs/screenshots](docs/screenshots/README.md). Naujausi – skyriuje [Kaip atrodo naujas žemėlapis](#kaip-atrodo-naujas-žemėlapis).
 
 ## Turinys
 
@@ -74,6 +75,7 @@ Visi kūrimo metu padaryti ekrano vaizdai (136) – [docs/screenshots](docs/scre
 - [Fizinis žemėlapis (sluoksnis)](#fizinis-žemėlapis-sluoksnis)
 - [Vandenynų srovės](#vandenynų-srovės)
 - [Kelionės planavimas](#kelionės-planavimas)
+- [Terra incognita (žaidėjams)](#terra-incognita-žaidėjams)
 - [Miestai: planas ir aprašymas](#miestai-planas-ir-aprašymas)
 - [Kartografija](#kartografija)
 - [Vietos patikra (niekas neužlipa ant kito)](#vietos-patikra-niekas-neužlipa-ant-kito)
@@ -306,6 +308,31 @@ Skiltyje **„Kelionė“** pasirinkite, **iš** kur ir **į** kur keliauti (pav
 
 ![Kelionės maršrutas](docs/screenshots/136_trip.webp)
 
+## Terra incognita (žaidėjams)
+
+Skiltyje **„Terra incognita (žaidėjams)“** įjungiamos **nežinomos žemės**: žaidėjai mato tik ištirtas vietas, o neištirtas dengia pergamentas su štrichais. Po juo nematyti nei miestų, nei užrašų.
+
+- **Žaidimo vedėjas** mato visą žemėlapį, tik neištirtos vietos pritemdytos. Langelis **„Rodyti kaip žaidėjams“** parodo tikrą žaidėjų vaizdą.
+- **Atidengti:**
+  - **teptuku** – tempiant per žemėlapį;
+  - **aplink pažymėtą** objektą – miestą, liniją ar plotą;
+  - **palei kelionę** – palei suplanuotą maršrutą (žr. [Kelionės planavimas](#kelionės-planavimas)).
+  
+  Spindulys – 20–2000 km. **„Uždengti teptuku“** vietą vėl paslepia; **„Atidengti viską“** / **„Uždengti viską“**. Esc baigia teptuką, Ctrl+Z atšaukia.
+- **Žaidėjų vaizde:**
+  - neištirti objektai nespaudžiami;
+  - kelionės sąrašuose – tik ištirtos gyvenvietės;
+  - apžvalgos langelis paslėptas.
+  
+  Kompasas, legenda ir rėmas lieka.
+- Skiltis rodo, kiek sausumos ištirta (procentais).
+- **Žaidėjams duokite nuorodą** su `?player=1` arba peržiūros režimą `?embed=1` (žr. [Svetainė](#svetainė-perkelti-į-savo-svetainę)). Atidengimas saugomas su projektu. Su [bendru žemėlapiu](#bendras-žemėlapis) žaidėjai pamato naujai atidengtas vietas per ~15 s.
+- Veikia visuose vaizduose: žemėlapyje, pasaulyje ir gaublyje.
+
+| Žaidėjų vaizdas | Žaidimo vedėjo vaizdas |
+|---|---|
+| ![Žaidėjų vaizdas](docs/screenshots/137_fog_players.webp) | ![Žaidimo vedėjo vaizdas](docs/screenshots/138_fog_gm.webp) |
+
 ## Miestai: planas ir aprašymas
 
 Pažymėjus miestą (sostinę, miestą, miestelį, kaimą, uostą, tvirtovę ar kvartalo ikoną), po juo atsiranda du piliulės formos mygtukai:
@@ -348,7 +375,7 @@ Pažymėjus bet kurią gyvenvietę ar pilį (sostinę, miestą, miestelį, kaim�
 - Automatinė legenda iš panaudotų ženklų ir matomų sluoksnių; paspaudus jos antraštę, legenda susiskleidžia ir išsiskleidžia.
 - Metų laikas (vasara, ruduo, žiema) – keičiasi sausumos ir medžių atspalviai bei miestų ikonos.
 - Pergamento paletė; jūros spalva keičiama.
-- „Terra incognita“ – štrichuotas neištirtų plotų sluoksnis.
+- „Terra incognita“ – štrichuotas neištirtų plotų sluoksnis (rankomis piešiami plotai); žaidėjams skirtas rūkas – žr. [Terra incognita (žaidėjams)](#terra-incognita-žaidėjams).
 - **Kelionės trukmė**: matuojant maršrutas skaidomas kas ~20 km ir kiekvienoje vietoje nustatoma danga (kelias, lyguma, kalvos, miškas, dykuma, kalnai, ledynai, pelkė, jūra). Greičiai km per dieną (pėsčiomis / raitomis): keliu 30/50, lygumomis 25/40, kalvomis 20/30, mišku 18/24, dykuma 15/22, kalnais 12/14, ledynais 10/10, pelkėmis 8/8, jūra laivu 120.
 
 **Viduramžių pergamentas** (Kartografija → Stilius, numatytasis): pergamento tekstūra su dėmėmis ir patamsėjusiais kraštais, languota senųjų žemėlapių kraštinė, užsirietę pergamento kampai ir pavadinimas ant juostos su susuktais galais. „Paprastas rėmelis“ – ankstesnis vaizdas.
@@ -557,7 +584,7 @@ Skiltyje **„Kalbos ir tekstai“** galima:
 
 Pakeitimai saugomi šioje naršyklėje (`localStorage`, raktas `engarde_i18n`), atskirai nuo žemėlapio, todėl atnaujinus redaktorių jie išlieka.
 
-Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (725), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
+Vertimai saugykloje – `i18n/<kalba>.json`. Raktas yra lietuviškas tekstas, `i18n/keys.json` – visų tekstų sąrašas (746), `i18n/names.json` – žemėlapio pavadinimai. `build.py` vertimus įdeda į `app/index.html`. Verčiama ir tai, kas piešiama ant žemėlapio: legenda, projekcijos aprašas, koordinačių raidės (Š/P/R/V → N/S/E/W ir kt.).
 
 | Anglų | Japonų |
 |---|---|
@@ -668,7 +695,7 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 python3 -m pytest tests
 ```
 
-Redaktorius naršyklėje (Playwright; 93 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas):
+Redaktorius naršyklėje (Playwright; 96 patikrinimai: trys vaizdai, telefonas ir dviejų pirštų artinimas, importas ir eksportas, seni išsaugojimai, versijos, 20 000 ženklų, saugojimas kai `localStorage` pilnas, valstybės per 180° dienovidinį ir ašigalį, SVG su piešiniais, lapo centro perkėlimas, įrašymas į failą ir atidarymas iš jo, miestai prie kranto ir ant upės, 4K WebP pasaulis, 2×2 artinimas ir ZIP, „Perkurti viską“ ir „Išvalyti“, upės pagal reljefą, viduramžių pergamentas, skeno upės, miestai ir kalnai, tapyta kartografija ir detalumo lygiai, ženklų dydžiai, proporcijos ir užrašų susidūrimai visuose masteliuose, kalbos, tekstų perrašymas ir nauja kalba, serverio paketas (ZIP), žemėlapio užrašai kitomis kalbomis, suskleidžiamos skiltys, išsaugojimas rašant ir pavadinimo keitimas žemėlapyje, apylinkių žemėlapis, svetainės paketas ir nuorodos parametrai, bendras žemėlapis serveryje, kelių paieška aplink kliūtis, PDF spausdinimui, kelionės planavimas, Ctrl+ mastelis, šoninė juosta ir visas ekranas, terra incognita):
 
 ```bash
 python3 tools/serve.py

@@ -44,7 +44,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [x] **Kelionės planavimas** (1.22.0) – greičiausias maršrutas per kelių tinklą ir vietovę pėsčiomis, raitu, vežimu ar laivu; dienos, nakvynės; savi greičiai saugomi su projektu.
 - [ ] **Šešiakampių duomenys** – dangos tipas, ištekliai, valdytojas kiekvienam šešiakampiui; šešiakampiai ir pasaulio bei gaublio vaizduose.
 - [ ] **Įvykių sluoksnis** su datomis (mūšiai, sukilimai, potvyniai) ir filtravimu pagal laiką.
-- [ ] **„Terra incognita“ atidengimas** – žaidėjams rodomas tik ištirtas plotas.
+- [x] **„Terra incognita“ atidengimas** (1.23.0) – žaidėjų vaizdas (?player=1, ?embed=1), atidengimas teptuku, aplink objektą ir palei kelionę, uždengimas, ištirtos sausumos procentas.
 
 ## 5. Patogumas ir našumas
 

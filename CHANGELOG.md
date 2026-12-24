@@ -2,6 +2,24 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.23.0] – 2026-12-24
+
+### Pridėta
+- **Terra incognita žaidėjams** – skiltis „Terra incognita (žaidėjams)“:
+  - **nežinomos žemės:** žaidėjų vaizde neištirtos vietos uždengtos pergamentu su štrichais, po juo nematyti nei miestų, nei užrašų; žaidimo vedėjas mato viską, neištirta tik pritemdyta;
+  - **atidengimas:** teptuku (tempiant), aplink pažymėtą objektą, palei suplanuotą kelionę; uždengimas teptuku, „Atidengti viską“, „Uždengti viską“; spindulys 20–2000 km; švelnūs kraštai;
+  - **žaidėjų vaizdas** („Rodyti kaip žaidėjams“, `?player=1`, peržiūros režimas `?embed=1`):
+    - neištirti objektai nespaudžiami;
+    - kelionės sąrašuose – tik ištirtos gyvenvietės;
+    - apžvalgos langelis paslėptas;
+    - kompasas, legenda ir rėmas – virš rūko;
+  - ištirtos sausumos procentas; atidengimas saugomas su projektu (ir bendrame serverio žemėlapyje);
+  - veikia žemėlapio, pasaulio ir gaublio vaizduose.
+- 3 nauji naršyklės patikrinimai (iš viso 96). Ekrano vaizdai 137–138.
+
+### Pakeista
+- Platesniame nei telefono, bet siauresniame nei 1800 px ekrane grupė „Failai“ iš pradžių suskleista, kad viršutinė juosta tilptų į vieną eilutę.
+
 ## [1.22.0] – 2026-12-24
 
 ### Pridėta

@@ -153,7 +153,7 @@ footer b{color:var(--text);font-weight:500}
     <button id="bPng" title="Išsaugoti dabartinį vaizdą kaip paveikslą">PNG</button><button id="bPdf" title="PDF spausdinimui: dabartinis vaizdas spaudos raiška, su legenda ir mastelio juosta" aria-haspopup="true">PDF ▾</button><select id="pdfPaper" hidden aria-hidden="true"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option>A0</option></select><button id="bExp">Eksportuoti</button><button id="bImp">Importuoti</button><button id="bReset" title="Grąžinti pradinį žemėlapį">Iš naujo</button>
   </div>
   <script>for (const [g, b, key] of [['tools', 'bFoldT', 'egToolsGrpShut'], ['fileGrp', 'bFold', 'egFileGrpShut']]) { const G = document.getElementById(g), B = document.getElementById(b);   // grupės suskleidžiamos, būsena įsimenama
-    try { const v = localStorage.getItem(key); if (v === '1' || (v === null && matchMedia('(max-width:760px)').matches)) { G.classList.add('shut'); B.setAttribute('aria-expanded', 'false'); } } catch (e) {}   // telefone – iš pradžių suskleista
+    try { const v = localStorage.getItem(key); if (v === '1' || (v === null && (matchMedia('(max-width:760px)').matches || (g === 'fileGrp' && innerWidth < 1800)))) { G.classList.add('shut'); B.setAttribute('aria-expanded', 'false'); } } catch (e) {}   // telefone – iš pradžių suskleista; siauresniame ekrane – „Failai“, kad juosta tilptų į vieną eilutę
     B.addEventListener('click', () => { const sh = G.classList.toggle('shut'); B.setAttribute('aria-expanded', String(!sh)); try { localStorage.setItem(key, sh ? '1' : '0'); } catch (e) {} }); }</script>
 </header>
 <div id="stage">
@@ -183,6 +183,16 @@ footer b{color:var(--text);font-weight:500}
   <section>
     <h2>Pažymėtas objektas</h2>
     <div id="props"><p class="small" style="margin:0">Nieko nepažymėta. Spustelėkite objektą žemėlapyje.</p></div>
+  </section>
+  <section>
+    <h2>Terra incognita (žaidėjams)</h2>
+    <div class="row"><input type="checkbox" id="fogOn"><label for="fogOn" style="min-width:0;flex:1">Nežinomos žemės: žaidėjai mato tik ištirtas vietas</label></div>
+    <div class="row"><label for="fogR">Spindulys, km</label><input type="range" id="fogR" min="20" max="2000" step="10" value="400"><span class="small num" id="fogRV">400</span></div>
+    <div class="row"><button id="fogRev" title="Tempkite per žemėlapį – atidengiama">Atidengti teptuku</button><button id="fogHide" title="Tempkite per žemėlapį – vėl uždengiama">Uždengti teptuku</button></div>
+    <div class="row"><button id="fogSel" title="Atidengti aplink pažymėtą objektą">Aplink pažymėtą</button><button id="fogTrip" title="Atidengti palei suplanuotą kelionę">Palei kelionę</button></div>
+    <div class="row"><button id="fogAll">Atidengti viską</button><button id="fogNone">Uždengti viską</button></div>
+    <div class="row"><input type="checkbox" id="fogPl"><label for="fogPl" style="min-width:0;flex:1">Rodyti kaip žaidėjams (uždengta visiškai)</label></div>
+    <p class="small" id="fogMsg" style="margin:6px 0 0"></p>
   </section>
   <section>
     <h2>Kelionė</h2>
@@ -585,6 +595,7 @@ function changed() { TER.ver = (TER.ver || 0) + 1; save(); draw(); if (typeof sh
 function undo(a, b) {
   if (!a.length) return;
   b.push(JSON.stringify(S)); S = JSON.parse(a.pop()); sel = null; selV = -1;
+  if ($('fogOn')) setTimeout(() => fogUi(), 0);
   if (!S.layers.some(l => l.id === actLay)) actLay = S.layers[S.layers.length - 1].id;
   updBtns(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); changed();
 }
@@ -1738,6 +1749,7 @@ function drawDraft() {
     if (drag && drag.mode === 'brush') { ctx.strokeStyle = line ? 'rgba(63,127,168,.55)' : 'rgba(214,51,108,.16)'; ctx.lineWidth = 2 * R; ctx.beginPath(); drag.path.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.lineTo(mouse[0], mouse[1]); ctx.stroke(); }
     ctx.lineCap = 'butt'; ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(mouse[0], mouse[1], Math.max(R, 4), 0, 7); ctx.stroke();
   }
+  if (tool === 'fog' && mouse) { const m = toMap(mouse[0], mouse[1]); const q = m && fogScr([1, m[0], m[1], fogR()]); if (q) { ctx.setLineDash([5, 4]); ctx.strokeStyle = FOG.mode ? '#2f7a3f' : '#7a4a1f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, 7); ctx.stroke(); ctx.setLineDash([]); } }
   if (!draft) return;
   ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
   strokeScr(draft.p, false);
@@ -1774,6 +1786,7 @@ function drawCarto() {
     for (let d = 15; d <= 165; d += 15) { lab(d, 0, d + '° R'); lab(-d, 0, d + '° V'); if (d < 90) { lab(0, d, d + '° Š'); lab(0, -d, d + '° P'); } }
     lab(0, 0, '0°');
   }
+  drawFog();                                  // rūkas virš žemėlapio, bet po kompasu ir legenda
   if (view !== 'globe') { if (c.rose) drawRose(cw - 92, 62, northAngle()); drawLegend(); }
 }
 function northAngle() {          // kryptis į šiaurės ašigalį nuo ekrano centro
@@ -1862,6 +1875,7 @@ function drawRegions(L, feats) {
 }
 let insetCache = null, insetKey = '', insetRect = null;
 function drawInset() {
+  if (fogPlayer()) { insetRect = null; return; }          // žaidėjams apžvalga neišduoda neištirtų žemių
   insetRect = null; if (C().inset === false || cw < 640) return;
   const w = 200, h = 100, x = 22, y = ch - 30 - 44 - h - 14;
   const key = S.feats.length + ':' + S.ext + ':' + seaCol() + ':' + S.layers.map(l => l.vis ? 1 : 0).join('');
@@ -2177,7 +2191,7 @@ function drawWorld() {
     if (L.arrows) arrowsFor(m[L.id], L);
     for (const f of later) { const q = scr(f.p[0]); if (q[0] < -60 || q[1] < -60 || q[0] > cw + 60 || q[1] > ch + 60) continue; drawLabel(f, L, q[0], q[1], q[3]); }
   }
-  drawSel(); drawDraft();
+  drawFog(); drawSel(); drawDraft();
   ctx.restore();
   ctx.strokeStyle = '#5d7888'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, ww, hh);
   if (C().grat) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = '#9db0be'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -2233,7 +2247,7 @@ function hitFeat(f, x, y) {
 function pick(x, y) {
   for (let i = S.layers.length - 1; i >= 0; i--) {
     const L = S.layers[i]; if (!L.vis || L.lock) continue;
-    for (let j = S.feats.length - 1; j >= 0; j--) { const f = S.feats[j]; if (f.l === L.id && hitFeat(f, x, y)) return f; }
+    for (let j = S.feats.length - 1; j >= 0; j--) { const f = S.feats[j]; if (f.l === L.id && hitFeat(f, x, y) && (!fogPlayer() || fogClear(f.p[0]))) return f; }
   }
   return null;
 }
@@ -2262,6 +2276,19 @@ function spinStart(vx, vy) {
 /* Jutiklinis ekranas: du pirštai – artinti ir stumti (gaublyje – sukti), ilgas paspaudimas – pridėti prie pažymėtų. */
 const TOUCH = new Map(); let pinch = null, lpT = 0;
 function touchMid() { const a = [...TOUCH.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])]; }
+// Terra incognita teptukas: tempiant atidengiama arba uždengiama (prieš kitus įrankius)
+cv.addEventListener('pointerdown', e => {
+  if (tool !== 'fog' || e.button !== 0 || !fogOn() || (e.pointerType === 'touch' && TOUCH.size > 0)) return;
+  const r = cv.getBoundingClientRect(), m = toMap(e.clientX - r.left, e.clientY - r.top); if (!m) return;
+  e.stopImmediatePropagation(); e.preventDefault(); snap(); FOG.drag = { last: m, id: e.pointerId }; fogAdd(FOG.mode, m, fogR()); cv.setPointerCapture(e.pointerId); draw();
+}, true);
+cv.addEventListener('pointermove', e => {
+  if (tool === 'fog') { const r = cv.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; }
+  if (!FOG.drag || e.pointerId !== FOG.drag.id) { if (tool === 'fog') draw(); return; }
+  e.stopImmediatePropagation(); const r = cv.getBoundingClientRect(), m = toMap(e.clientX - r.left, e.clientY - r.top); if (!m) return;
+  const R = fogR(); if (Math.hypot(m[0] - FOG.drag.last[0], m[1] - FOG.drag.last[1]) >= R * 0.35) { fogLine([FOG.drag.last, m], R, FOG.mode); FOG.drag.last = m; draw(); }
+}, true);
+cv.addEventListener('pointerup', e => { if (!FOG.drag || e.pointerId !== FOG.drag.id) return; e.stopImmediatePropagation(); FOG.drag = null; changed(); fogUi(); }, true);
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') {
     const r0 = cv.getBoundingClientRect(); TOUCH.set(e.pointerId, [e.clientX - r0.left, e.clientY - r0.top]);
@@ -3081,7 +3108,7 @@ function tripPlan(a, b, mode) {              // a, b – žemėlapio taškai; gr
   return { mode, pts: rdp(P, C * 0.45), km: kk, days: nDays, stops: days, by };
 }
 function tripTowns() {                       // pavadintos gyvenvietės sąrašams
-  return S.feats.filter(f => f.t === 'pt' && f.ic && (isCity(f) || /^sym:(capital|city|town|village|fortress|port)$/.test(f.ic)) && nameOf(f)).sort((p, q) => nameOf(p).localeCompare(nameOf(q), 'lt'));
+  return S.feats.filter(f => f.t === 'pt' && f.ic && (isCity(f) || /^sym:(capital|city|town|village|fortress|port)$/.test(f.ic)) && nameOf(f) && (!fogPlayer() || fogClear(f.p[0]))).sort((p, q) => nameOf(p).localeCompare(nameOf(q), 'lt'));
 }
 function tripUi() {
   const L = tripTowns(), fill = (sel) => { const v = sel.value; sel.innerHTML = ''; for (const f of L) { const o = document.createElement('option'); o.value = f.id; o.textContent = nameOf(f); sel.appendChild(o); } if (L.some(f => String(f.id) === v)) sel.value = v; };
@@ -3112,6 +3139,57 @@ function drawTrip() {
   for (const s of TRIP.stops) { if (!vis.has(s)) continue; const p = scr(s.p); ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 7); ctx.fillStyle = s.stay || s.kind || TRIP.mode === 'ship' ? '#9c1c2b' : '#5a4632'; ctx.fill(); ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(String(s.n), p[0], p[1] + 0.5); }
   for (const [p0, t] of [[q[0], 'A'], [q[q.length - 1], 'B']]) { if (!p0[2]) continue; ctx.beginPath(); ctx.arc(p0[0], p0[1], 9, 0, 7); ctx.fillStyle = '#17212b'; ctx.fill(); ctx.strokeStyle = '#fff8e6'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = '700 11px system-ui,sans-serif'; ctx.fillText(t, p0[0], p0[1] + 0.5); }
   ctx.restore();
+}
+/* ---------- Terra incognita: žaidėjams rodomas tik ištirtas plotas ---------- */
+// S.fog = { on, ops: [[1 – atidengti / 0 – uždengti, x, y, r], …] } – žemėlapio koordinatėmis, todėl tinka visiems vaizdams
+const FOG = { cv: null, pat: null, patFor: null, drag: null };
+let FOG_PL = false;                           // žaidėjų vaizdas šiame lange
+const fogOn = () => !!(S && S.fog && S.fog.on);
+const fogPlayer = () => fogOn() && (FOG_PL || EMBED || URLP.get('player') === '1');
+const fogR = () => Math.max(5, +($('fogR') ? $('fogR').value : 400)) / kmPerUnit();
+function fogPat(x) {
+  if (FOG.pat && FOG.patFor === x) return FOG.pat;
+  const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = '#d9c8a0'; g.fillRect(0, 0, 96, 96); const R = rng(77);
+  for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(' + (120 + R() * 40 | 0) + ',' + (95 + R() * 30 | 0) + ',60,' + (0.05 + R() * 0.08).toFixed(3) + ')'; g.fillRect(R() * 96, R() * 96, 1 + R() * 3, 1 + R() * 3); }
+  g.strokeStyle = 'rgba(105,80,48,.32)'; g.lineWidth = 1.1; for (let i = -96; i < 192; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 96, 96); g.stroke(); }
+  FOG.patFor = x; return FOG.pat = x.createPattern(c, 'repeat');
+}
+function fogScr(o) {                          // atidengimo apskritimas ekrane: centras ir spindulys px
+  const c = scr([o[1], o[2]]); if (!c[2]) return null; const e = scr([o[1] + o[3], o[2]]);
+  const r = e[2] ? Math.hypot(e[0] - c[0], e[1] - c[1]) : o[3] * (c[3] || 1); return [c[0], c[1], r];
+}
+function drawFog() {
+  if (!fogOn()) return;
+  const W2 = cv.width, H2 = cv.height; if (!FOG.cv) FOG.cv = document.createElement('canvas'); if (FOG.cv.width !== W2 || FOG.cv.height !== H2) { FOG.cv.width = W2; FOG.cv.height = H2; FOG.pat = null; }
+  const x = FOG.cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W2, H2); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pat = fogPat(x); x.fillStyle = pat; x.fillRect(0, 0, cw, ch);
+  for (const o of S.fog.ops) { const q = fogScr(o); if (!q || q[2] < 0.6 || q[0] + q[2] < 0 || q[1] + q[2] < 0 || q[0] - q[2] > cw || q[1] - q[2] > ch) continue;
+    if (o[0]) { x.globalCompositeOperation = 'destination-out'; const g = x.createRadialGradient(q[0], q[1], q[2] * 0.6, q[0], q[1], q[2]); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; }
+    else { x.globalCompositeOperation = 'source-over'; x.fillStyle = pat; }
+    x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = fogPlayer() ? 1 : 0.5; ctx.drawImage(FOG.cv, 0, 0); ctx.restore();
+}
+function fogClear(p) {                        // ar žemėlapio taškas atidengtas (paskutinė jį liečianti operacija)
+  if (!fogOn()) return true; const O = S.fog.ops; for (let i = O.length - 1; i >= 0; i--) { const o = O[i]; if ((o[1] - p[0]) ** 2 + (o[2] - p[1]) ** 2 < (o[3] * (o[0] ? 0.8 : 1)) ** 2) return !!o[0]; } return false;
+}
+function fogEnsure() { if (!S.fog) S.fog = { on: false, ops: [] }; return S.fog; }
+function fogAdd(mode, p, r) { fogEnsure().ops.push([mode, Math.round(p[0]), Math.round(p[1]), Math.round(r)]); }
+function fogLine(pts, r, mode) {              // atidengti palei liniją (kelionę)
+  let last = null; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[i + 1] || a, n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (r * 0.45)));
+    for (let k = 0; k < n; k++) { const q = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= r * 0.45) { fogAdd(mode, q, r); last = q; } } }
+}
+function fogStat() {                          // kiek sausumos ištirta (procentais)
+  if (!fogOn()) return null; const G = routeGrid(); let L = 0, V = 0;
+  for (let j = 0; j < G.gh; j += 3) for (let i = 0; i < G.gw; i += 3) { const k = j * G.gw + i; if (!G.land[k]) continue; L++; if (fogClear([(i + 0.5) * G.C, (j + 0.5) * G.C])) V++; }
+  return L ? V / L : 0;
+}
+function fogUi(msg) {
+  const F = fogEnsure(); $('fogOn').checked = F.on; $('fogPl').checked = FOG_PL;
+  for (const id of ['fogRev', 'fogHide', 'fogSel', 'fogTrip', 'fogAll', 'fogNone', 'fogPl', 'fogR']) $(id).disabled = !F.on;
+  $('fogRev').classList.toggle('on', tool === 'fog' && FOG.mode === 1); $('fogHide').classList.toggle('on', tool === 'fog' && FOG.mode === 0);
+  const st = F.on ? fogStat() : null; $('fogMsg').textContent = (msg ? msg + ' ' : '') + (st == null ? tr('Išjungta: matomas visas žemėlapis.') : tr('Ištirta sausumos:') + ' ' + Math.round(st * 100) + ' %. ' + tr('Žaidėjams – nuoroda su ?player=1 arba peržiūros režimas (?embed=1).'));
 }
 function finishDraft() {
   const d = draft; draft = null;
@@ -3148,7 +3226,7 @@ window.addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); undo(redoSt, undoSt); }
   else if (k === 'enter') finishDraft();
   else if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && sel && feat(sel) && feat(sel).t === 'pt') { e.preventDefault(); snap(); const f = feat(sel); f.a = normA((f.a || 0) + (e.code === 'BracketRight' ? 1 : -1) * (e.shiftKey ? 5 : 15)); uiProps(); changed(); }
-  else if (k === 'escape') { if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
+  else if (k === 'escape') { if (tool === 'fog') { setTool('sel'); fogUi(); } if (tool === 'pt' || tool === 'brush') { curSym = ''; setTool('sel'); } draft = null; sel = null; SELS.clear(); boxR = null; selV = -1; rotSel = null; uiProps(); hint(); draw(); }
   else if (k === 'backspace' && draft) { e.preventDefault(); draft.p.pop(); draw(); }
   else if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel(); }
   else if ({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k] && !e.ctrlKey && !e.metaKey) setTool({ v: 'sel', p: 'poly', l: 'line', t: 'text', m: 'pt', r: 'meas', b: 'brush' }[k]);
@@ -3166,6 +3244,7 @@ function setTool(t) {
 function hint() {
   const L = lay(actLay), ln = L ? '„' + L.name + '“' : '';
   const g = view === 'globe';
+  if (tool === 'fog') { $('hint').textContent = tr(FOG.mode ? 'Tempkite per žemėlapį – atidengiama ištirta vieta. Spindulys keičiamas skiltyje „Terra incognita“. Esc – baigti.' : 'Tempkite per žemėlapį – vieta vėl uždengiama. Esc – baigti.'); return; }
   $('hint').textContent = tool === 'sel' && g ? 'Gaublys: tempkite ir paleiskite – sukasi toliau ir lėtėja; spustelėkite – sustoja. Spustelėkite objektą ir tampykite jo taškus; dukart spustelėkite kraštinę – naujas taškas. Naujas žemes pieškite įrankiu „Teritorija“.'
     : tool === 'sel' ? 'Spustelėkite ikoną ir spauskite „🗑 Ištrinti“ arba Delete. Shift + spustelėjimas – pažymėti kelias, Ctrl (⌘) + tempimas – pažymėti plotą. Tempkite baltus taškus; dukart spustelėkite kraštinę – naujas taškas; Delete – šalinti. Shift + tempimas perkelia visą objektą. Brūkšninis rėmas – originalus lapas; piešti galima ir už jo, visame planetos apskritime.'
     : tool === 'brush' ? (curSym === 'river' ? 'Upė: tempkite nuo ištakų iki žiočių – vaga išsivingiuos pati, o nuo šalia esančių kalnų, kalvų, miškų ir pelkių atsiras intakai.' : curSym === 'road' || curSym === 'trail' ? SYM[curSym][0] + ': tempkite nuo vienos vietos iki kitos. Galai prilimpa prie gyvenviečių ir prie jau nutiestų kelių (susidaro sankryža), o kertant upę atsiranda ' + (curSym === 'road' ? 'tiltas.' : 'brasta.') : LINEK[curSym] ? SYM[curSym][0] + ': tempkite liniją' + (curSym === 'searoute' ? ' – galai prilimpa prie uostų ir švyturių.' : '.') : 'Teptukas (' + SYM[curSym][0] + '): tempkite per žemėlapį – ženklai išsibarstys, kur tankiau, kur rečiau. Plotį ir tankį keiskite dešinėje.') + ' Žemėlapį stumkite dešiniu pelės klavišu.'
@@ -3250,6 +3329,7 @@ function uiProps() {
   if ($('pDelG')) $('pDelG').onclick = () => { snap(); S.feats = S.feats.filter(x => x.g !== f.g); sel = null; selV = -1; uiProps(); changed(); };
 }
 function uiPlanet() {
+  if ($('fogOn')) setTimeout(() => fogUi(), 0);          // nauja būsena (įkelta, atkurta) – rūko skiltis
   const c = S.ctr || [0, 0]; $('ctrLat').value = c[0]; $('ctrLon').value = c[1]; $('ctrLatV').textContent = Math.abs(c[0]) + '° ' + (c[0] >= 0 ? 'Š' : 'P'); $('ctrLonV').textContent = Math.abs(c[1]) + '° ' + (c[1] >= 0 ? 'R' : 'V');
   $('ext').value = S.ext; $('extv').textContent = S.ext + '°';
   const hk = S.ext / 360 * CIRC;
@@ -4211,6 +4291,16 @@ $('shLoad').onclick = () => shLoad(false); $('shSave').onclick = () => shSave(fa
 $('shTake').onclick = () => shLoad(false); $('shForce').onclick = () => shSave(true);
 $('shAuto').onchange = e => { SH.auto = e.target.checked; try { localStorage.setItem('engarde_shauto', SH.auto ? '1' : '0'); } catch (er) {} shPoll(); if (SH.auto && SH.info && SH.info.version > SH.ver) shLoad(true); };
 load(); uiLayers(); uiProps(); uiPlanet(); uiCarto(); updBtns(); hint(); vRender(); k4Render(); i18nUi(); i18nApply(); uiSky();
+$('fogOn').onchange = e => { snap(); const F = fogEnsure(); F.on = e.target.checked; if (!F.on && tool === 'fog') setTool('sel'); changed(); fogUi(); };
+$('fogR').oninput = e => { $('fogRV').textContent = e.target.value; };
+const fogTool = m => { if (tool === 'fog' && FOG.mode === m) { setTool('sel'); fogUi(); return; } setTool('fog'); FOG.mode = m; hint(); fogUi(); };
+$('fogRev').onclick = () => fogTool(1); $('fogHide').onclick = () => fogTool(0);
+$('fogSel').onclick = () => { const f = sel != null && feat(sel); if (!f || !f.p) { fogUi(tr('Pirmiausia pažymėkite objektą žemėlapyje.')); return; } snap(); const ps = f.t === 'pt' ? [f.p[0]] : f.p; if (ps.length === 1) fogAdd(1, ps[0], fogR()); else fogLine(ps, fogR(), 1); changed(); fogUi(); };
+$('fogTrip').onclick = () => { if (!TRIP || !TRIP.pts) { fogUi(tr('Pirmiausia suplanuokite kelionę (skiltis „Kelionė“).')); return; } snap(); fogLine(TRIP.pts, fogR(), 1); changed(); fogUi(); };
+$('fogAll').onclick = () => { snap(); const F = fogEnsure(); F.ops = [[1, Math.round(W / 2), Math.round(H / 2), Math.round(Math.hypot(W, H) * 2)]]; changed(); fogUi(); };
+$('fogNone').onclick = () => { snap(); fogEnsure().ops = []; changed(); fogUi(); };
+$('fogPl').onchange = e => { FOG_PL = e.target.checked; sel = null; uiProps(); tripUi(); draw(); fogUi(); };
+fogUi();
 tripUi(); $('trFrom').onfocus = $('trTo').onfocus = () => tripUi(); $('trTo').onchange = () => { $('trTo').dataset.set = 1; };
 $('trGo').onclick = tripRun; $('trSwap').onclick = () => { const v = $('trFrom').value; $('trFrom').value = $('trTo').value; $('trTo').value = v; if (TRIP) tripRun(); };
 $('trClr').onclick = () => { TRIP = null; $('trOut').textContent = ''; draw(); };
