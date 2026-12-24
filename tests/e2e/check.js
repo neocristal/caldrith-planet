@@ -662,6 +662,30 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Miesto vaizde – kvietimas „Redaguoti planą“, atidaro redaktorių; ženklų mygtukuose matyti ikonos', vis && on && th.n > 20 && th.inside === th.n && th.drawn === th.n && errs.length === 0, JSON.stringify({ vis, on, th }) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 30. Miesto plano aplinka: reljefas, upeliai, keliukai iki sodybų, kelrodžiai, metų laikas ir oras; variantų istorija
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => openCityView(S.feats.filter(f => isCity(f)).find(f => cityType(f) === 'city') || S.feats.find(f => isCity(f)))); await p.waitForTimeout(400);
+    const env = await p.evaluate(() => { const E = cityEnvOf(cityData, cityF), D = cityData, ov = [];
+      // keliukai ir upeliai neužlipa ant pastatų (išskyrus sodybą, kurioje keliukas prasideda)
+      for (const L of E.lanes) for (const q of L.slice(2, -1)) for (const it of D.items) if (Math.hypot(it.x - q[0], it.y - q[1]) < cedR(it) + 2 && Math.hypot(it.x - L[0][0], it.y - L[0][1]) > 20) ov.push('lane');
+      for (const B of E.brooks) for (const q of B) for (const it of D.items) if (Math.hypot(it.x - q[0], it.y - q[1]) < cedR(it) + 4) ov.push('brook');
+      for (const s of E.signs) for (const it of D.items) if (Math.hypot(it.x - s.x, it.y - s.y) < cedR(it) + 12) ov.push('sign');
+      return { hills: E.hills.length, lanes: E.lanes.length, signs: E.signs.length, sl: E.signs.map(s => s.l1).join('|'), ov: ov.length }; });
+    const px = async () => p.evaluate(() => { const c = $('cityCv'), d = c.getContext('2d').getImageData(c.width * 0.05 | 0, c.height * 0.3 | 0, 40, 40).data; let r = 0, g = 0, bl = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; bl += d[i + 2]; } const n = d.length / 4; return [r / n | 0, g / n | 0, bl / n | 0]; });
+    await p.selectOption('#cvSea', ''); await p.waitForTimeout(200); const sum = await px();
+    await p.selectOption('#cvSea', 'winter'); await p.selectOption('#cvWx', 'snow'); await p.waitForTimeout(200); const win = await px();
+    await p.selectOption('#cvSea', 'autumn'); await p.selectOption('#cvWx', 'rain'); await p.waitForTimeout(200);
+    const sv = await p.evaluate(() => ({ sea: cityRec(cityF).sea, wx: cityRec(cityF).wx, glob: (S.carto || {}).season || '' }));
+    await p.evaluate(() => { cityData.labels = (cityData.labels || []).concat([{ x: 300, y: 300, t: 'Testas', s: 18 }]); cedCommit(); });
+    for (let i = 0; i < 5; i++) { await p.click('#cvNext'); await p.waitForTimeout(150); }
+    const vr = await p.evaluate(() => { const r = cityRec(cityF); return { n: r.vars.length, vi: r.vi, btn: document.querySelectorAll('[data-cvv]').length }; });
+    await p.click('[data-cvv="0"]'); await p.waitForTimeout(250);
+    const back = await p.evaluate(() => (cityData.labels || []).some(l => l.t === 'Testas'));
+    ok('Miesto planas: kalvos, keliukai iki sodybų, kelrodžiai su kryptimi; niekas neužlipa ant pastatų', env.hills >= 3 && env.lanes >= 1 && env.signs >= 1 && env.ov === 0 && env.sl.length > 2, JSON.stringify(env));
+    ok('Miesto planas: metų laikas ir oras keičia vaizdą, saugomi su miestu (žemėlapio metų laikas nepakinta)', win[2] > sum[2] + 15 && sv.sea === 'autumn' && sv.wx === 'rain' && sv.glob === '', JSON.stringify({ sum, win, sv }));
+    ok('Miesto variantai: pirmasis ir trys paskesni, grįžus – rankiniai pakeitimai išlieka', vr.n === 4 && vr.vi === 3 && vr.btn === 4 && back && errs.length === 0, JSON.stringify({ vr, back }) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

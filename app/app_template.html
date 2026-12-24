@@ -90,6 +90,7 @@ footer b{color:var(--text);font-weight:500}
 #ncDlg{position:fixed;inset:0;background:rgba(10,15,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:14}
 #ncDlg.open{display:flex}
 #ncDlg .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;width:min(760px,100%);height:min(86vh,900px);display:flex;flex-direction:column}
+.cvOpts{margin:12px 0 0;display:grid;gap:6px}.cvOpts .row{display:flex;gap:8px;align-items:center;justify-content:space-between}.cvOpts select{max-width:60%}.cvVars{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.cvVars button{min-width:34px;padding:3px 6px}.cvVars button.on{background:var(--accent);color:#1b1408;border-color:var(--accent)}
 .cvHint{margin:14px 0 0;padding:10px 12px;border:1px solid var(--accent);border-radius:8px;background:rgba(240,180,60,.08)}.cvHint button{margin-top:8px;width:100%;background:var(--accent);color:#1b1408;border-color:var(--accent);font-weight:600}
 .ncRow{display:flex;gap:10px;align-items:center;padding:5px;border:1px solid var(--line);border-radius:6px;margin:4px 0;background:var(--panel2)}
 .ncRow.ok{border-color:#2e8b57}
@@ -1075,33 +1076,51 @@ function openCityView(f, keep) {
   const ll = lonlat(f.p[0][0], f.p[0][1]);
   $('cityInfo').innerHTML = '<h2 style="margin:0 0 4px;font:600 16px var(--map);color:var(--accent)"></h2><div class="small num">' + Math.abs(ll[1]).toFixed(2) + '° ' + (ll[1] >= 0 ? 'Š' : 'P') + ', ' + Math.abs(ll[0]).toFixed(2) + '° ' + (ll[0] >= 0 ? 'R' : 'V') + '</div><dl style="margin:0"></dl>' + (rows.slice(1).every(q => !q[1] || q[0] === 'Geografija') ? '<p class="small">Aprašymo dar nėra. Spauskite „Aprašyti miestą“.</p>' : '') + (CVMODE === 'env' ? '' : '<div class="cvHint"><b>✎ Miestą galite koreguoti patys</b><br><span class="small">Pastatai, pilis, medžiai, gatvės, upės, ežerai ir užrašai – pridėti, tempti, pasukti, ištrinti.</span><button id="cvHintGo" class="primary">✎ Redaguoti planą</button></div>');
   if ($('cvHintGo')) $('cvHintGo').onclick = () => $('cvEditPlan').click();
+  if (CVMODE !== 'env') {                       // metų laikas, oras ir variantai
+    const r = cityRec(f), box = document.createElement('div'); box.className = 'cvOpts';
+    const opt = (L, v) => L.map(([k, t]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(tr(t)) + '</option>').join('');
+    box.innerHTML = '<div class="row"><label for="cvSea">' + tr('Metų laikas') + '</label><select id="cvSea">' + opt(CSEA_OPTS, r.sea == null ? 'map' : r.sea) + '</select></div><div class="row"><label for="cvWx">' + tr('Oras') + '</label><select id="cvWx">' + opt(CWX_OPTS, r.wx || '') + '</select></div>';
+    const vs = r.vars || []; if (vs.length > 1) { const vb = document.createElement('div'); vb.className = 'cvVars'; vb.innerHTML = '<span class="small">' + tr('Variantai') + ':</span> ' + vs.map((v, i) => '<button data-cvv="' + i + '"' + (i === (r.vi || 0) ? ' class="on"' : '') + ' title="' + esc(tr(i ? 'Vėlesnis variantas' : 'Pirmasis variantas')) + '">' + (i + 1) + (v.plan && v.plan.edited ? ' ✎' : '') + '</button>').join(''); box.append(vb); }
+    $('cityInfo').insertBefore(box, $('cityInfo').querySelector('.cvHint'));
+    $('cvSea').onchange = e => { r.sea = e.target.value === 'map' ? null : e.target.value; if (r.sea == null) delete r.sea; changed(); drawCity(); };
+    $('cvWx').onchange = e => { if (e.target.value) r.wx = e.target.value; else delete r.wx; changed(); drawCity(); };
+    box.querySelectorAll('[data-cvv]').forEach(b => b.onclick = () => cityVarGo(f, +b.dataset.cvv)); }
   $('cityInfo').querySelector('h2').textContent = f.n || 'Be pavadinimo';
   const dl = $('cityInfo').querySelector('dl'); for (const [k, v] of rows) if (v) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
   $('cityView').classList.add('on'); $('cvEditPlan').style.display = CVMODE === 'env' ? 'none' : ''; if (CED.on) cedPanel(); drawEnvOrCity();
 }
-function drawCity() {
+function drawCity() { const CC = S.carto || (S.carto = {}), sv0 = CC.season; try { drawCity0(); } finally { if (sv0 === undefined) delete CC.season; else CC.season = sv0; } }
+function drawCity0() {
   const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = PRINT_DPR || window.devicePixelRatio || 1, D = cityData; if (!D || !box.width) return;
   c.width = Math.round(box.width * d); c.height = Math.round(box.height * d); c.style.width = box.width + 'px'; c.style.height = box.height + 'px';
   const x = c.getContext('2d'), sc = Math.min(box.width / D.W, box.height / D.H); x.setTransform(d * sc, 0, 0, d * sc, (box.width - D.W * sc) / 2 * d, (box.height - D.H * sc) / 2 * d);
   x.save(); x.beginPath(); x.rect(0, 0, D.W, D.H); x.clip();
-  x.fillStyle = '#eadcb7'; x.fillRect(0, 0, D.W, D.H);
-  const n2 = rng(7), tex = x.createRadialGradient(D.cx, D.cy, 100, D.cx, D.cy, 800); tex.addColorStop(0, '#f2e7c9'); tex.addColorStop(1, '#dcc99c'); x.fillStyle = tex; x.fillRect(0, 0, D.W, D.H);
-  for (const fl of D.fields) { x.save(); x.translate(fl.x, fl.y); x.rotate(fl.a); x.fillStyle = n2() < 0.5 ? '#dccf8a' : '#c9cf8f'; x.strokeStyle = '#8a7a4a'; x.lineWidth = 1; x.fillRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h); x.strokeRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h); x.beginPath(); for (let k = -fl.h / 2 + 5; k < fl.h / 2; k += 5) { x.moveTo(-fl.w / 2, k); x.lineTo(fl.w / 2, k); } x.globalAlpha = 0.35; x.stroke(); x.restore(); }
-  if (D.water) { const a = D.water.a, ux = Math.cos(a), uy = Math.sin(a), bx = D.cx + ux * D.water.d, by = D.cy + uy * D.water.d; x.beginPath(); x.moveTo(bx - uy * 2000, by + ux * 2000); x.lineTo(bx + uy * 2000, by - ux * 2000); x.lineTo(bx + uy * 2000 + ux * 2000, by - ux * 2000 + uy * 2000); x.lineTo(bx - uy * 2000 + ux * 2000, by + ux * 2000 + uy * 2000); x.closePath(); x.fillStyle = '#9cc7e0'; x.fill(); x.strokeStyle = '#3f6f8c'; x.lineWidth = 2.5; x.stroke(); }
+  const sea = citySea(cityF), P = CPAL[sea] || CPAL[''], E = cityEnvOf(D, cityF); S.carto.season = sea === 'spring' ? '' : sea;   // medžių piešiniai pagal metų laiką
+  drawCityGround(x, D, cityF, P, E);
+  const n2 = rng(7);
+  for (const [fi, fl] of D.fields.entries()) { if (E.hide.has(fi)) { n2(); continue; } x.save(); x.translate(fl.x, fl.y); x.rotate(fl.a); x.fillStyle = P.field[Math.floor(n2() * 4)]; x.strokeStyle = P.furrow; x.lineWidth = 1; x.fillRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h); x.strokeRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h); x.beginPath(); for (let k = -fl.h / 2 + 5; k < fl.h / 2; k += 5) { x.moveTo(-fl.w / 2, k); x.lineTo(fl.w / 2, k); } x.globalAlpha = 0.35; x.stroke(); x.restore(); }
+  if (D.water) { const a = D.water.a, ux = Math.cos(a), uy = Math.sin(a), bx = D.cx + ux * D.water.d, by = D.cy + uy * D.water.d; x.beginPath(); x.moveTo(bx - uy * 2000, by + ux * 2000); x.lineTo(bx + uy * 2000, by - ux * 2000); x.lineTo(bx + uy * 2000 + ux * 2000, by - ux * 2000 + uy * 2000); x.lineTo(bx - uy * 2000 + ux * 2000, by + ux * 2000 + uy * 2000); x.closePath(); x.fillStyle = P.water; x.fill(); x.strokeStyle = P.edge; x.lineWidth = 2.5; x.stroke(); }
   const smooth = (P, close) => { x.beginPath(); const n = P.length; if (n < 2) return; x.moveTo(close ? (P[n - 1][0] + P[0][0]) / 2 : P[0][0], close ? (P[n - 1][1] + P[0][1]) / 2 : P[0][1]);
     for (let i = close ? 0 : 1; i < (close ? n : n - 1); i++) { const q = P[i], r = P[(i + 1) % n]; x.quadraticCurveTo(q[0], q[1], (q[0] + r[0]) / 2, (q[1] + r[1]) / 2); } if (!close) x.lineTo(P[n - 1][0], P[n - 1][1]); else x.closePath(); };
-  for (const L of D.lakes || []) { smooth(L, true); x.fillStyle = '#9cc7e0'; x.fill(); x.strokeStyle = '#3f6f8c'; x.lineWidth = 3; x.stroke(); x.save(); x.clip(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.2; smooth(L.map(q => [q[0] + (D.cx - q[0]) * 0.06, q[1] + (D.cy - q[1]) * 0.06]), true); x.stroke(); x.restore(); }
-  for (const R of D.rivers || []) { x.lineCap = 'round'; x.lineJoin = 'round'; smooth(R.p || R, false); x.strokeStyle = '#3f6f8c'; x.lineWidth = (R.w || 22) + 5; x.stroke(); x.strokeStyle = '#9cc7e0'; x.lineWidth = R.w || 22; x.stroke(); }
-  if (D.river) { x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); D.river.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.strokeStyle = '#3f6f8c'; x.lineWidth = 30; x.stroke(); x.strokeStyle = '#9cc7e0'; x.lineWidth = 25; x.stroke(); }
-  for (const rd of D.roads) { x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(D.cx, D.cy); rd.forEach(q => x.lineTo(q[0], q[1])); x.strokeStyle = '#9b8558'; x.lineWidth = 15; x.stroke(); x.strokeStyle = '#d8c49a'; x.lineWidth = 11; x.stroke();
+  for (const L of D.lakes || []) { smooth(L, true); x.fillStyle = P.water; x.fill(); x.strokeStyle = P.edge; x.lineWidth = 3; x.stroke(); x.save(); x.clip(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.2; smooth(L.map(q => [q[0] + (D.cx - q[0]) * 0.06, q[1] + (D.cy - q[1]) * 0.06]), true); x.stroke(); x.restore(); }
+  for (const R of D.rivers || []) { x.lineCap = 'round'; x.lineJoin = 'round'; smooth(R.p || R, false); x.strokeStyle = P.edge; x.lineWidth = (R.w || 22) + 5; x.stroke(); x.strokeStyle = P.water; x.lineWidth = R.w || 22; x.stroke(); }
+  if (D.river) { x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); D.river.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.strokeStyle = P.edge; x.lineWidth = 30; x.stroke(); x.strokeStyle = P.water; x.lineWidth = 25; x.stroke(); }
+  for (const L of E.ponds) { smooth(L, true); x.fillStyle = P.water; x.fill(); x.strokeStyle = P.edge; x.lineWidth = 2.2; x.stroke(); }
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const B of E.brooks) { smooth(B, false); x.strokeStyle = P.edge; x.lineWidth = 5; x.stroke(); x.strokeStyle = P.water; x.lineWidth = 2.8; x.stroke(); }
+  for (const L of E.lanes) { smooth(L, false); x.strokeStyle = P.road[0]; x.lineWidth = 5.5; x.stroke(); x.strokeStyle = P.road[1]; x.lineWidth = 3.2; x.stroke(); }
+  for (const B of E.brooks) for (const L of E.lanes.concat((D.roads || []).map(rd => [[D.cx, D.cy]].concat(rd)), D.streets || [])) for (let i = 1; i < B.length; i++) for (let k = 1; k < L.length; k++) { const X = segX(B[i - 1], B[i], L[k - 1], L[k]); if (X) { x.save(); x.translate(X[0], X[1]); x.rotate(Math.atan2(L[k][1] - L[k - 1][1], L[k][0] - L[k - 1][0])); x.fillStyle = '#b08a5a'; x.strokeStyle = '#5e4a32'; x.lineWidth = 1; x.fillRect(-7, -5, 14, 10); x.strokeRect(-7, -5, 14, 10); x.restore(); } }
+  for (const rd of D.roads) { x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(D.cx, D.cy); rd.forEach(q => x.lineTo(q[0], q[1])); x.strokeStyle = P.road[0]; x.lineWidth = 15; x.stroke(); x.strokeStyle = P.road[1]; x.lineWidth = 11; x.stroke();
     if (D.river) for (let i = 1; i < rd.length; i++) for (let k = 1; k < D.river.length; k++) { const X = segX(rd[i - 1], rd[i], D.river[k - 1], D.river[k]); if (X) { x.save(); x.translate(X[0], X[1]); x.rotate(Math.atan2(rd[i][1] - rd[i - 1][1], rd[i][0] - rd[i - 1][0])); x.fillStyle = '#b9a78a'; x.strokeStyle = '#5e4a32'; x.lineWidth = 2; x.fillRect(-24, -10, 48, 20); x.strokeRect(-24, -10, 48, 20); x.restore(); } } }
-  for (const rd of D.streets || []) { x.lineCap = 'round'; x.lineJoin = 'round'; smooth(rd, false); x.strokeStyle = '#9b8558'; x.lineWidth = 11; x.stroke(); x.strokeStyle = '#d8c49a'; x.lineWidth = 7.5; x.stroke();
+  for (const rd of D.streets || []) { x.lineCap = 'round'; x.lineJoin = 'round'; smooth(rd, false); x.strokeStyle = P.road[0]; x.lineWidth = 11; x.stroke(); x.strokeStyle = P.road[1]; x.lineWidth = 7.5; x.stroke();
     for (const R of [D.river].concat((D.rivers || []).map(o => o.p || o)).filter(Boolean)) for (let i = 1; i < rd.length; i++) for (let k = 1; k < R.length; k++) { const X = segX(rd[i - 1], rd[i], R[k - 1], R[k]); if (X) { x.save(); x.translate(X[0], X[1]); x.rotate(Math.atan2(rd[i][1] - rd[i - 1][1], rd[i][0] - rd[i - 1][0])); x.fillStyle = '#b9a78a'; x.strokeStyle = '#5e4a32'; x.lineWidth = 1.5; x.fillRect(-16, -7, 32, 14); x.strokeRect(-16, -7, 32, 14); x.restore(); } } }
-  x.beginPath(); x.arc(D.cx, D.cy, 54, 0, 7); x.fillStyle = '#d6c7a0'; x.fill(); x.strokeStyle = '#9b8558'; x.lineWidth = 2; x.stroke();
+  x.beginPath(); x.arc(D.cx, D.cy, 54, 0, 7); x.fillStyle = P.plaza || '#d6c7a0'; x.fill(); x.strokeStyle = P.road[0]; x.lineWidth = 2; x.stroke();
   if (D.ring) { x.lineJoin = 'round'; x.beginPath(); let pen = false; for (let i = 0; i <= D.ring.length; i++) { const q = D.ring[i % D.ring.length]; if (q[2]) { pen = false; continue; } pen ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); pen = true; }
     if (D.wall === 'stone') { x.strokeStyle = '#6f675a'; x.lineWidth = 13; x.stroke(); x.strokeStyle = '#bdb4a2'; x.lineWidth = 8; x.stroke(); x.setLineDash([4, 4]); x.strokeStyle = '#6f675a'; x.lineWidth = 2; x.stroke(); x.setLineDash([]); }
     else { x.strokeStyle = '#5e4128'; x.lineWidth = 8; x.setLineDash([3, 2]); x.stroke(); x.setLineDash([]); } }
-  for (const it of D.items) { if (it.a) { x.save(); x.translate(it.x, it.y); x.rotate(it.a); drawSym(x, it.k, 0, 0, 1.69 * it.sz, it.v); x.restore(); } else drawSym(x, it.k, it.x, it.y, 1.69 * it.sz, it.v); }
+  const seaTree = { winter: 'snowfir', autumn: 'autumn' }[sea], tk = k => seaTree && SYM[seaTree] && (k === 'forest' || k === 'img_forest') ? seaTree : k;   // medžiai pagal metų laiką
+  for (const it of D.items) { const k = tk(it.k); if (it.a) { x.save(); x.translate(it.x, it.y); x.rotate(it.a); drawSym(x, k, 0, 0, 1.69 * it.sz, it.v); x.restore(); } else drawSym(x, k, it.x, it.y, 1.69 * it.sz, it.v); }
+  drawCitySigns(x, E);
   for (const lb of D.labels || []) { x.font = 'italic 600 ' + (lb.s || 18) + 'px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(lb.x, lb.y); if (lb.a) x.rotate(lb.a); x.lineWidth = 4; x.strokeStyle = 'rgba(255,248,230,.9)'; x.strokeText(lb.t, 0, 0); x.fillStyle = '#3a2a18'; x.fillText(lb.t, 0, 0); x.restore(); }
   // pavadinti pastatai – numeriai ir legenda (kaip senuose miestų planuose)
   const named = D.items.filter(it => it.n); if (named.length) {
@@ -1109,12 +1128,153 @@ function drawCity() {
     x.font = '14px Georgia,serif'; const lh = 19, wmax = Math.min(330, Math.max(...named.map((it, i) => x.measureText((i + 1) + '. ' + it.n).width)) + 26), hh = named.length * lh + 34, bx = D.W - wmax - 18, by = D.H - hh - 18;
     x.fillStyle = 'rgba(245,236,212,.94)'; x.fillRect(bx, by, wmax, hh); x.strokeStyle = '#5a4630'; x.lineWidth = 1.5; x.strokeRect(bx, by, wmax, hh); x.fillStyle = '#2b2015'; x.textAlign = 'left'; x.textBaseline = 'top'; x.font = '600 15px Georgia,serif'; x.fillText(tr('Svarbios vietos'), bx + 12, by + 9);
     x.font = '14px Georgia,serif'; named.forEach((it, i) => x.fillText((i + 1) + '. ' + it.n, bx + 12, by + 30 + i * lh, wmax - 20)); }
+  drawWeather(x, D.W, D.H, cityWx(cityF), sea, (cityF ? cityF.id : 1) * 17 + 3);
   if (CED.on) cedOverlay(x);
   // pavadinimas, šiaurė, mastelis
   const nm = (cityF && nameOf(cityF)) || ''; if (nm) { x.font = '600 34px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'top'; try { x.letterSpacing = '6px'; } catch (e) {} x.lineWidth = 6; x.strokeStyle = 'rgba(255,248,230,.9)'; x.strokeText(nm.toUpperCase(), D.W / 2, 22); x.fillStyle = '#2b2015'; x.fillText(nm.toUpperCase(), D.W / 2, 22); try { x.letterSpacing = '0px'; } catch (e) {} }
   x.fillStyle = '#2b2015'; x.font = '600 18px Georgia,serif'; x.textAlign = 'center'; x.fillText('Š', D.W - 60, 26); x.beginPath(); x.moveTo(D.W - 60, 50); x.lineTo(D.W - 52, 80); x.lineTo(D.W - 60, 72); x.lineTo(D.W - 68, 80); x.closePath(); x.fill();
   const m = 200; x.strokeStyle = '#2b2015'; x.lineWidth = 2; x.beginPath(); x.moveTo(40, D.H - 40); x.lineTo(40 + m, D.H - 40); x.moveTo(40, D.H - 46); x.lineTo(40, D.H - 34); x.moveTo(40 + m, D.H - 46); x.lineTo(40 + m, D.H - 34); x.stroke(); x.font = '14px system-ui,sans-serif'; x.textAlign = 'left'; x.fillText('≈ 500 m', 40, D.H - 50);
   x.restore(); x.strokeStyle = '#5a4630'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, D.W - 3, D.H - 3);
+}
+/* ---------- miesto plano aplinka: reljefas (kalvos, kalnai), upeliai, tvenkiniai, miškų žemė, pelkės, keliukai iki sodybų,
+   kelrodžiai kelių galuose; metų laikas ir oras. Skaičiuojama piešiant (pagal sėklą ir pasaulio žemėlapį), su planu nesaugoma. ---------- */
+const CPAL = {
+  spring: { base: ['#e9edd2', '#d2dfa6'], patch: ['rgba(120,160,70,.1)', 'rgba(255,255,235,.24)'], field: ['#c3d98c', '#d5e3a1', '#b89f72', '#cfe09f'], furrow: '#8a7a4a', road: ['#9b8558', '#d8c49a'], water: '#9cc7e0', edge: '#3f6f8c', hill: ['#b7c08a', '#7f8a55'], wood: 'rgba(80,125,55,.22)', marsh: '#6f8f5a' },
+  '': { base: ['#efe7c2', '#d9d49c'], patch: ['rgba(140,160,70,.09)', 'rgba(255,250,225,.2)'], field: ['#dccf8a', '#c9cf8f', '#e2cf7c', '#b9c77c'], furrow: '#8a7a4a', road: ['#9b8558', '#d8c49a'], water: '#9cc7e0', edge: '#3f6f8c', hill: ['#cfc08a', '#8d7c4f'], wood: 'rgba(90,120,55,.2)', marsh: '#6f8a5a' },
+  autumn: { base: ['#eddcb0', '#d6bb80'], patch: ['rgba(190,115,45,.14)', 'rgba(140,110,55,.13)'], field: ['#d4b36a', '#b38a5c', '#c98a4a', '#a98660'], furrow: '#6f5636', road: ['#8f7650', '#cdb588'], water: '#8fb6c9', edge: '#3f6278', hill: ['#c9a76e', '#86643a'], wood: 'rgba(175,100,40,.22)', marsh: '#7d7a4e', plaza: '#d3bd94' },
+  winter: { base: ['#f7f7f3', '#e2e7ec'], patch: ['rgba(170,185,200,.18)', 'rgba(255,255,255,.45)'], field: ['#f5f5f1', '#eef0f2', '#e8ebee', '#f2f2ee'], furrow: '#c4c9d0', road: ['#a49a8a', '#e6e0d6'], water: '#d7e7f0', edge: '#7d98aa', hill: ['#dfe4ea', '#9aa4b0'], wood: 'rgba(110,130,145,.15)', marsh: '#a9b4b8', ice: 1, plaza: '#e8e5de' } };
+const CSEA_OPTS = [['map', 'Pagal žemėlapį'], ['spring', 'Pavasaris'], ['', 'Vasara'], ['autumn', 'Ruduo'], ['winter', 'Žiema']];
+const CWX_OPTS = [['', 'Giedra'], ['cloud', 'Debesuota'], ['rain', 'Lietus'], ['fog', 'Rūkas'], ['snow', 'Sninga'], ['storm', 'Audra']];
+function citySea(f) { const r = f && S.cities && S.cities[f.id], s = r && r.sea; return s != null && s !== 'map' ? s : ((S.carto || {}).season || ''); }
+const cityWx = f => (f && S.cities && S.cities[f.id] && S.cities[f.id].wx) || '';
+const CENV = new WeakMap();
+const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'], CMP_S = ['Š', 'ŠR', 'R', 'PR', 'P', 'PV', 'V', 'ŠV'];
+function cityExitTarget(f, b) {               // kas toliau keliu ta kryptimi: artimiausia gyvenvietė, kita valstybė ar jūra
+  const p = f.p[0], kpu = kmPerUnit(); let best = null, bs = 1e9;
+  for (const g of S.feats) { if (g === f || !isCity(g)) continue; const q = g.p[0], d = Math.hypot(q[0] - p[0], q[1] - p[1]) * kpu; if (d < 2 || d > 4000) continue;
+    const da = Math.abs((((bearing(p, q) - b) % 6.2832) + 9.4248) % 6.2832 - 3.1416); if (da > 0.7) continue; const s = d * (1 + da * 2.2); if (s < bs) { bs = s; best = { n: nameOf(g) || tr(CTYPE[cityType(g)] || 'Miestas'), km: Math.round(d), kind: cityType(g) }; } }
+  // kryptis žemėlapio koordinatėmis, atitinkanti azimutą
+  let th = 0, bd = 9; for (let k = 0; k < 72; k++) { const t = k / 72 * 6.2832, da = Math.abs((((bearing(p, [p[0] + Math.cos(t), p[1] + Math.sin(t)]) - b) % 6.2832) + 9.4248) % 6.2832 - 3.1416); if (da < bd) { bd = da; th = t; } }
+  const own = stateAt(p), O = buildOcc(), step = Math.max(6, (best ? best.km : 600) / 60), su = step / kpu; let st = null, sea = 0;
+  for (let i = 1; i <= 60 && !st; i++) { const q = [p[0] + Math.cos(th) * su * i, p[1] + Math.sin(th) * su * i], n = stateAt(q); if (n && n !== own) st = { n: n.trim(), km: Math.round(i * step), state: 1 }; else if (!sea && O.water(q[0], q[1]) === 'sea') sea = Math.round(i * step); }
+  if (best) return best;
+  if (st && (!sea || st.km <= sea)) return st;
+  return sea ? { sea: 1, km: sea } : best;
+}
+function cityEnvOf(D, f) {
+  const key = [f ? f.id : 0, D.items.length, D.fields.length, (D.roads || []).length, (D.streets || []).length, (D.lakes || []).length, (D.rivers || []).length, S.feats.length, TER.ver || 0, D.cx, D.cy, D.edited ? JSON.stringify(D.items).length : 0].join(':');
+  const c = CENV.get(D); if (c && c.key === key) return c;
+  const R = rng(((cityRec(f || { id: 0 }).seed || 1) * 31 + 7) | 0), W0 = D.W, H0 = D.H, cx = D.cx, cy = D.cy, Rw = D.Rw || 200, E = { key, hills: [], brooks: [], ponds: [], woods: [], marsh: [], lanes: [], hide: new Set(), signs: [], sides: [] };
+  // aplinkos danga pagal pasaulio žemėlapį: 16 krypčių aplink miestą
+  try { if (f) { const G = routeGrid(), cls = tripClasses(G), p = f.p[0];
+    for (let k = 0; k < 16; k++) { const t = k / 16 * 6.2832, q = [p[0] + Math.cos(t) * G.C * 1.6, p[1] + Math.sin(t) * G.C * 1.6], gi = Math.max(0, Math.min(G.gw - 1, Math.floor(q[0] / G.C))), gj = Math.max(0, Math.min(G.gh - 1, Math.floor(q[1] / G.C))), b = bearing(p, q);
+      E.sides.push({ a: Math.atan2(-Math.cos(b), Math.sin(b)), c: cls[gj * G.gw + gi] }); }
+    const gi = Math.floor(p[0] / G.C), gj = Math.floor(p[1] / G.C); E.here = cls[gj * G.gw + gi]; } } catch (e) {}
+  const inW = (x, y) => D.water && ((x - cx) * Math.cos(D.water.a) + (y - cy) * Math.sin(D.water.a)) > D.water.d;
+  const riv = [D.river].concat((D.rivers || []).map(o => o.p || o)).filter(Boolean);
+  const nearPoly = (P, x, y, d) => { for (let i = 1; i < P.length; i++) if (segDist(x, y, P[i - 1], P[i])[0] < d) return true; return false; };
+  const roadsAll = (D.roads || []).map(rd => [[cx, cy]].concat(rd)).concat(D.streets || []);
+  const inField = (x, y, m) => D.fields.findIndex(fl => { const dx = x - fl.x, dy = y - fl.y, c = Math.cos(-fl.a), s = Math.sin(-fl.a), u = dx * c - dy * s, v = dx * s + dy * c; return Math.abs(u) < fl.w / 2 + m && Math.abs(v) < fl.h / 2 + m; });
+  const busy = (x, y, r, o) => { o = o || {}; if (x < 10 || y < 10 || x > W0 - 10 || y > H0 - 10 || inW(x, y)) return true; if (Math.hypot(x - cx, y - cy) < Rw * 1.1) return true;
+    if (D.items.some(it => it !== o.skip && Math.hypot(it.x - x, it.y - y) < cedR(it) + r)) return true; if (!o.fields && inField(x, y, r * 0.5) >= 0) return true;
+    if (!o.roads && roadsAll.some(P => nearPoly(P, x, y, r + 8))) return true; if (riv.some(P => nearPoly(P, x, y, r + 14))) return true; if ((D.lakes || []).some(L => inPoly(L, x, y))) return true; return false; };
+  const sideOf = a => { let b = null, bd = 9; for (const s of E.sides) { const d = Math.abs((((s.a - a) % 6.2832) + 9.4248) % 6.2832 - 3.1416); if (d < bd) { bd = d; b = s; } } return b ? b.c : 2; };
+  // kalvos ir kalnai – kur pasaulio žemėlapyje aplink kalvos ar kalnai, ir keletas švelnių kalvelių bet kur
+  const hillAt = (n, pred, big) => { for (let t = 0, k = 0; t < n * 60 && k < n; t++) { const a = R() * 6.2832, d = Rw * 1.35 + R() * Math.max(W0, H0) * 0.5, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d; if (!pred(a)) continue;
+    const s = big ? 40 + R() * 26 : 22 + R() * 20; if (busy(x, y, s * 0.9) || E.hills.some(h => Math.hypot(h.x - x, h.y - y) < (h.s + s) * 0.95)) continue; E.hills.push({ x, y, s, m: big ? 1 : 0, v: R() }); k++; } };
+  const hasM = E.sides.some(s => s.c === 6), hasH = E.sides.some(s => s.c === 3) || E.here === 3;
+  if (hasM) hillAt(9, a => sideOf(a) === 6, true);
+  hillAt(hasH ? 22 : 11, a => !hasH || sideOf(a) === 3 || sideOf(a) === 6 || E.here === 3, false);
+  // pelkės
+  if (E.sides.some(s => s.c === 8) || E.here === 8) for (let t = 0, k = 0; t < 400 && k < 26; t++) { const a = R() * 6.2832, d = Rw * 1.3 + R() * 420, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d; if ((E.here === 8 || sideOf(a) === 8) && !busy(x, y, 8)) { E.marsh.push([x, y, R()]); k++; } }
+  // tvenkinys (jei plane nėra ežero)
+  if (!(D.lakes || []).length && R() < 0.7) for (let t = 0; t < 120; t++) { const a = R() * 6.2832, d = Rw * 1.35 + R() * 360, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, r = 16 + R() * 14; if (busy(x, y, r + 10)) continue;
+    const P = []; for (let i = 0; i < 12; i++) { const u = i / 12 * 6.2832, rr = r * (0.75 + R() * 0.5); P.push([x + Math.cos(u) * rr * 1.3, y + Math.sin(u) * rr]); } if (P.some(q => inField(q[0], q[1], 6) >= 0 || D.items.some(it => Math.hypot(it.x - q[0], it.y - q[1]) < cedR(it) + 6) || roadsAll.some(L => nearPoly(L, q[0], q[1], 12)))) continue; E.ponds.push(P); break; }
+  // upeliai: nuo plano krašto ar kalvos – į upę, ežerą, tvenkinį ar jūrą; neužlipa ant pastatų ir laukų
+  const goals = riv.map(P => P).concat((D.lakes || []).concat(E.ponds).map(L => L)), goalD = (x, y) => { let m = 1e9; for (const P of riv) for (const q of P) m = Math.min(m, Math.hypot(q[0] - x, q[1] - y)); for (const L of (D.lakes || []).concat(E.ponds)) for (const q of L) m = Math.min(m, Math.hypot(q[0] - x, q[1] - y)); if (D.water) { const dd = D.water.d - ((x - cx) * Math.cos(D.water.a) + (y - cy) * Math.sin(D.water.a)); m = Math.min(m, Math.max(0, dd)); } return m; };
+  for (let t = 0; t < 40 && E.brooks.length < 2; t++) {
+    const fromHill = E.hills.length && R() < 0.5, h = fromHill ? E.hills[Math.floor(R() * E.hills.length)] : null, edge = Math.floor(R() * 4);
+    let x = h ? h.x + h.s * 0.6 : edge === 0 ? 12 : edge === 1 ? W0 - 12 : 30 + R() * (W0 - 60), y = h ? h.y + h.s * 0.4 : edge === 2 ? 12 : edge === 3 ? H0 - 12 : 30 + R() * (H0 - 60);
+    const P = [[x, y]], hasGoal = goals.length || D.water, hid = []; let ang = hasGoal ? 0 : Math.atan2(cy - y, cx - x) + (R() - 0.5), ok = true, ph = R() * 9;
+    for (let i = 0; i < 160; i++) {
+      if (hasGoal) { let bx = 0, by = 0, bm = 1e9; for (const da of [-0.6, -0.3, 0, 0.3, 0.6]) { const a2 = ang + da, nx = x + Math.cos(a2) * 12, ny = y + Math.sin(a2) * 12, g = goalD(nx, ny); if (g < bm) { bm = g; bx = a2; by = g; } } if (i === 0) { let b2 = 0, m2 = 1e9; for (let k = 0; k < 16; k++) { const a2 = k / 16 * 6.2832, g = goalD(x + Math.cos(a2) * 40, y + Math.sin(a2) * 40); if (g < m2) { m2 = g; b2 = a2; } } ang = b2; } else ang = bx; if (by < 10) { P.push([x + Math.cos(ang) * 10, y + Math.sin(ang) * 10]); break; } }
+      ang += Math.sin(i * 0.45 + ph) * 0.22; x += Math.cos(ang) * 12; y += Math.sin(ang) * 12;
+      if (x < 0 || y < 0 || x > W0 || y > H0) { P.push([x, y]); break; }
+      { const fi = inField(x, y, 4); if (fi >= 0) hid.push(fi); }
+      if (Math.hypot(x - cx, y - cy) < Rw * 1.12 || D.items.some(it => Math.hypot(it.x - x, it.y - y) < cedR(it) + 7) || E.hills.some(hh => hh !== h && Math.hypot(hh.x - x, hh.y - y) < hh.s * 0.8) || E.brooks.some(B => B.some(q => Math.hypot(q[0] - x, q[1] - y) < 40))) { ok = false; break; }
+      P.push([x, y]); }
+    if (ok && P.length > 14 && hid.length < 4) { E.brooks.push(P); hid.forEach(i => E.hide.add(i)); } }
+  // miško žemė po medžių grupėmis
+  for (const it of D.items) if (/forest|conifer|tree|autumn|snowfir|jungle|mystic/.test(it.k) && !/plaza/.test(it.k) && Math.hypot(it.x - cx, it.y - cy) > Rw * 0.9) E.woods.push([it.x, it.y + 4, 26 * it.sz]);
+  // keliukai iki sodybų už sienų (ar toli nuo gatvių)
+  const isHouse = it => /house|barn|cottage|village|townhouse|row_|manor|inn|granary|smithy|watermill|mill/.test(it.k);
+  const roadPts = []; for (const P of roadsAll) for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10)); for (let k = 0; k <= n; k++) roadPts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+  const lanePts = [];
+  const houses = D.items.filter(it => isHouse(it) && Math.hypot(it.x - cx, it.y - cy) > Rw * (D.wall === 'none' ? 0.7 : 1.04)).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+  for (const h of houses) {
+    const sx = h.x, sy = h.y + 9 * h.sz, cand = roadPts.concat(lanePts).map(q => [Math.hypot(q[0] - sx, q[1] - sy), q]).sort((a, b) => a[0] - b[0]);
+    if (!cand.length || cand[0][0] < 16 * h.sz) continue;
+    for (const [d, q] of cand.slice(0, 40).filter((c, i) => i % 4 === 0).slice(0, 8)) {
+      if (d > 360) break; const mx = (sx + q[0]) / 2 + (R() - 0.5) * d * 0.25, my = (sy + q[1]) / 2 + (R() - 0.5) * d * 0.25, P = [];
+      for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; P.push([u * u * sx + 2 * u * t * mx + t * t * q[0], u * u * sy + 2 * u * t * my + t * t * q[1]]); }
+      const bad = P.some(([x, y], k) => k > 1 && k < 12 && (D.items.some(it => it !== h && Math.hypot(it.x - x, it.y - y) < cedR(it) + 3) || inW(x, y) || (D.lakes || []).concat(E.ponds).some(L => inPoly(L, x, y)) || E.hills.some(hh => Math.hypot(hh.x - x, hh.y - y) < hh.s * 0.7)));
+      if (bad) continue;
+      for (const [x, y] of P) { const fi = inField(x, y, 2); if (fi >= 0) E.hide.add(fi); }
+      E.lanes.push(P); for (const p of P) lanePts.push(p); break; } }
+  // kelrodžiai ten, kur kelias išeina už plano
+  if (f) { const used = [];
+    (D.roads || []).forEach((rd, ri) => { if (!rd.length) return; const q = rd[rd.length - 1]; if (Math.min(q[0], q[1], W0 - q[0], H0 - q[1]) > 70) return;
+      const a = Math.atan2(q[1] - cy, q[0] - cx), b = Math.atan2(Math.cos(a), -Math.sin(a)), tgt = cityExitTarget(f, b), oct = ((Math.round(b / (Math.PI / 4)) % 8) + 8) % 8, scr8 = ((Math.round((a + Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8;
+      // vieta šalia kelio, ~80–200 px nuo krašto, neužlipa ant pastatų ir kitų kelrodžių
+      let pos = null; for (let back = 6; back < rd.length && back < 22 && !pos; back += 2) { const p1 = rd[rd.length - 1 - back], p0 = rd[Math.max(0, rd.length - 2 - back)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], dl = Math.hypot(dx, dy) || 1;
+        for (const sd of [1, -1]) { const x = p1[0] - dy / dl * 26 * sd, y = p1[1] + dx / dl * 26 * sd; if (x < 30 || y < 40 || x > W0 - 30 || y > H0 - 30) continue; if (D.items.some(it => Math.hypot(it.x - x, it.y - y) < cedR(it) + 16) || used.some(u => Math.hypot(u[0] - x, u[1] - y) < 120)) continue; pos = [x, y, sd]; break; } }
+      if (!pos) return; used.push(pos);
+      const kind = ['post', 'stone', 'rune', 'post2'][((f.id * 7 + ri * 13) >>> 0) % 4];
+      let l1, l2; if (!tgt) { l1 = tr('Nežinomos žemės'); l2 = ''; } else if (tgt.sea) { l1 = tr('Į jūrą'); l2 = '~' + tgt.km + ' km'; } else if (tgt.state) { l1 = tr('Į valstybę') + ' ' + tgt.n; l2 = '~' + tgt.km + ' km'; } else { l1 = tgt.n; l2 = tgt.km + ' km'; }
+      E.signs.push({ x: pos[0], y: pos[1], kind, a, arrow: ARROWS[scr8], dir: tr(CMP_S[oct]), l1, l2 }); }); }
+  CENV.set(D, E); return E;
+}
+function drawCityGround(x, D, f, P, E) {       // pagrindas, žolės lopai, kalvos, miško žemė, pelkės
+  const W0 = D.W, H0 = D.H, R = rng(11), g = x.createRadialGradient(D.cx, D.cy, 80, D.cx, D.cy, Math.max(W0, H0) * 0.75); g.addColorStop(0, P.base[0]); g.addColorStop(1, P.base[1]); x.fillStyle = g; x.fillRect(0, 0, W0, H0);
+  for (let i = 0; i < 70; i++) { const px = R() * W0, py = R() * H0, r = 40 + R() * 120; const gg = x.createRadialGradient(px, py, 0, px, py, r); gg.addColorStop(0, P.patch[i % 2]); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(px - r, py - r, 2 * r, 2 * r); }
+  for (const [wx, wy, r] of E.woods) { const gg = x.createRadialGradient(wx, wy, 0, wx, wy, r * 1.6); gg.addColorStop(0, P.wood); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.beginPath(); x.ellipse(wx, wy, r * 1.6, r * 1.2, 0, 0, 7); x.fill(); }
+  // kalvos: senoviškai – kauburys su šešėlio brūkšneliais pietryčių pusėje; kalnai – viršūnės su šešėliu
+  for (const h of E.hills.slice().sort((a, b) => a.y - b.y)) { const s = h.s;
+    if (h.m) { x.beginPath(); x.moveTo(h.x - s, h.y + s * 0.45); x.lineTo(h.x - s * 0.15, h.y - s * 0.75); x.lineTo(h.x + s * 0.2, h.y - s * 0.35); x.lineTo(h.x + s * 0.45, h.y - s * 0.6); x.lineTo(h.x + s, h.y + s * 0.45); x.closePath(); x.fillStyle = P.hill[0]; x.fill(); x.strokeStyle = P.hill[1]; x.lineWidth = 1.6; x.stroke();
+      x.save(); x.clip(); x.strokeStyle = P.hill[1]; x.lineWidth = 0.9; for (let k = 0; k < 9; k++) { const t = k / 9; x.beginPath(); x.moveTo(h.x - s * 0.15 + t * s * 0.6, h.y - s * 0.7 + t * s * 0.3); x.lineTo(h.x + s * 0.05 + t * s * 0.95, h.y + s * 0.45); x.stroke(); } x.restore();
+      if (P.ice || s > 38) { x.beginPath(); x.moveTo(h.x - s * 0.15, h.y - s * 0.75); x.lineTo(h.x - s * 0.42, h.y - s * 0.3); x.lineTo(h.x - s * 0.1, h.y - s * 0.42); x.lineTo(h.x + s * 0.05, h.y - s * 0.52); x.closePath(); x.fillStyle = 'rgba(255,255,255,.85)'; x.fill(); } }
+    else { const hump = (hx, hy, w, ht) => { x.beginPath(); x.moveTo(hx - w, hy); x.bezierCurveTo(hx - w * 0.55, hy - ht * 1.25, hx + w * 0.45, hy - ht * 1.3, hx + w, hy); x.quadraticCurveTo(hx, hy + ht * 0.12, hx - w, hy); x.closePath();
+        const g = x.createLinearGradient(hx - w, hy - ht, hx + w, hy); g.addColorStop(0, P.base[0]); g.addColorStop(0.45, P.hill[0]); g.addColorStop(1, P.hill[1]); x.fillStyle = g; x.globalAlpha = 0.85; x.fill(); x.globalAlpha = 1;
+        x.strokeStyle = P.hill[1]; x.lineWidth = 1.4; x.beginPath(); x.moveTo(hx - w, hy); x.bezierCurveTo(hx - w * 0.55, hy - ht * 1.25, hx + w * 0.45, hy - ht * 1.3, hx + w, hy); x.stroke();
+        x.save(); x.beginPath(); x.moveTo(hx - w, hy); x.bezierCurveTo(hx - w * 0.55, hy - ht * 1.25, hx + w * 0.45, hy - ht * 1.3, hx + w, hy); x.closePath(); x.clip(); x.lineWidth = 0.8; for (let k = 0; k < 8; k++) { const u = hx + w * (0.02 + k * 0.12); x.beginPath(); x.moveTo(u, hy - ht * 1.1); x.lineTo(u + w * 0.1, hy); x.stroke(); } x.restore(); };
+      const n = 1 + Math.floor(h.v * 3); if (n > 1) hump(h.x - s * 0.55, h.y + s * 0.08, s * 0.55, s * 0.38); if (n > 2) hump(h.x + s * 0.6, h.y + s * 0.12, s * 0.5, s * 0.32); hump(h.x, h.y, s * 0.75, s * 0.55); } }
+  x.strokeStyle = P.marsh; x.lineWidth = 1; for (const [mx, my, v] of E.marsh) { for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(mx + k * 3, my); x.lineTo(mx + k * 4, my - 6 - (k & 1) * 2); x.stroke(); } x.beginPath(); x.moveTo(mx - 9, my + 1); x.lineTo(mx + 9, my + 1); x.stroke(); if (v > 0.6) { x.beginPath(); x.moveTo(mx - 6, my + 4); x.lineTo(mx + 6, my + 4); x.stroke(); } }
+}
+function drawCitySigns(x, E) {                 // kelrodžiai: medinis stulpas su lentele, akmeninis riboženklis, runų akmuo
+  for (const s of E.signs) { x.save(); x.translate(s.x, s.y); const right = Math.cos(s.a) >= 0;
+    if (s.kind === 'post' || s.kind === 'post2') { x.fillStyle = '#6b4a2b'; x.strokeStyle = '#3b2614'; x.lineWidth = 1; x.fillRect(-2, -20, 4, 24); x.strokeRect(-2, -20, 4, 24);
+      const brd = (yy, dir) => { x.beginPath(); const w = 22; if (dir) { x.moveTo(-3, yy - 4); x.lineTo(w - 5, yy - 4); x.lineTo(w, yy); x.lineTo(w - 5, yy + 4); x.lineTo(-3, yy + 4); } else { x.moveTo(3, yy - 4); x.lineTo(-w + 5, yy - 4); x.lineTo(-w, yy); x.lineTo(-w + 5, yy + 4); x.lineTo(3, yy + 4); } x.closePath(); x.fillStyle = '#a8794a'; x.fill(); x.stroke(); x.strokeStyle = 'rgba(60,35,15,.5)'; x.beginPath(); x.moveTo(dir ? 1 : -1, yy); x.lineTo(dir ? 14 : -14, yy); x.stroke(); x.strokeStyle = '#3b2614'; };
+      brd(-15, right); if (s.kind === 'post2') brd(-6, !right); }
+    else if (s.kind === 'stone') { x.beginPath(); x.moveTo(-7, 4); x.lineTo(-7, -10); x.quadraticCurveTo(0, -20, 7, -10); x.lineTo(7, 4); x.closePath(); x.fillStyle = '#b9b3a6'; x.fill(); x.strokeStyle = '#5d574c'; x.lineWidth = 1.2; x.stroke(); x.strokeStyle = '#6f695e'; x.lineWidth = 0.8; for (const yy of [-9, -5, -1]) { x.beginPath(); x.moveTo(-4, yy); x.lineTo(4, yy); x.stroke(); } }
+    else { x.beginPath(); x.moveTo(-6, 5); x.lineTo(-8, -8); x.lineTo(-4, -22); x.lineTo(3, -24); x.lineTo(8, -12); x.lineTo(7, 5); x.closePath(); x.fillStyle = '#a7a59c'; x.fill(); x.strokeStyle = '#4f4d47'; x.lineWidth = 1.2; x.stroke();
+      x.strokeStyle = '#8b3a26'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-4, 2); x.bezierCurveTo(-8, -10, 2, -14, -1, -19); x.bezierCurveTo(4, -21, 6, -12, 4, 2); x.stroke(); x.strokeStyle = '#3c3a35'; x.lineWidth = 0.8; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(-1 + k * 1.2, -6 - k * 3); x.lineTo(1 + k * 1.2, -8 - k * 3); x.stroke(); } }
+    // užrašas: kryptis ir kur veda
+    x.font = '600 14px Georgia,serif'; const t1 = s.arrow + ' ' + s.l1, t2 = s.dir + (s.l2 ? ' · ' + s.l2 : ''); const w = Math.min(190, Math.max(x.measureText(t1).width, (x.font = 'italic 12px Georgia,serif', x.measureText(t2).width)) + 16);
+    const bx = right ? -w - 14 : 14, by = -26; x.fillStyle = 'rgba(248,240,218,.93)'; x.strokeStyle = '#6a5436'; x.lineWidth = 1; x.beginPath(); x.rect(bx, by, w, 36); x.fill(); x.stroke();
+    x.fillStyle = '#2b2015'; x.textAlign = 'left'; x.textBaseline = 'top'; x.font = '600 14px Georgia,serif'; x.fillText(t1, bx + 8, by + 3, w - 14); x.font = 'italic 12px Georgia,serif'; x.fillStyle = '#4a3a26'; x.fillText(t2, bx + 8, by + 20, w - 14);
+    x.restore(); }
+}
+function drawWeather(x, W0, H0, wx, sea, seed) {   // oras: debesuota, lietus, rūkas, sniegas, audra
+  const R = rng(seed || 5);
+  if (sea === 'winter') { x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, 0, W0, H0); }
+  if (!wx) return;
+  if (wx === 'cloud' || wx === 'rain' || wx === 'storm') { x.fillStyle = wx === 'storm' ? 'rgba(45,55,70,.26)' : 'rgba(90,100,115,.14)'; x.fillRect(0, 0, W0, H0);
+    for (let i = 0; i < 10; i++) { const px = R() * W0, py = R() * H0, r = 120 + R() * 200, g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, wx === 'storm' ? 'rgba(30,35,45,.22)' : 'rgba(70,80,95,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r); } }
+  if (wx === 'rain' || wx === 'storm') { x.strokeStyle = wx === 'storm' ? 'rgba(170,190,210,.55)' : 'rgba(110,135,160,.45)'; x.lineWidth = 1; x.beginPath(); const n = wx === 'storm' ? 900 : 550; for (let i = 0; i < n; i++) { const px = R() * W0, py = R() * H0, l = 10 + R() * 12; x.moveTo(px, py); x.lineTo(px - l * 0.35, py + l); } x.stroke(); }
+  if (wx === 'storm') { let px = W0 * (0.25 + R() * 0.5), py = 0; x.strokeStyle = 'rgba(255,250,210,.9)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px, py); while (py < H0 * 0.45) { px += (R() - 0.5) * 40; py += 20 + R() * 25; x.lineTo(px, py); } x.stroke(); }
+  if (wx === 'fog') { const g = x.createRadialGradient(W0 / 2, H0 / 2, Math.min(W0, H0) * 0.15, W0 / 2, H0 / 2, Math.max(W0, H0) * 0.7); g.addColorStop(0, 'rgba(240,240,236,.25)'); g.addColorStop(1, 'rgba(236,236,232,.8)'); x.fillStyle = g; x.fillRect(0, 0, W0, H0);
+    for (let i = 0; i < 9; i++) { const yy = R() * H0; const g2 = x.createLinearGradient(0, yy - 30, 0, yy + 30); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(0.5, 'rgba(250,250,248,.35)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g2; x.fillRect(0, yy - 30, W0, 60); } }
+  if (wx === 'snow') { x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(0, 0, W0, H0); x.fillStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < 700; i++) { const px = R() * W0, py = R() * H0, r = 0.8 + R() * 2; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } }
 }
 /* ---------- miesto plano redaktorius: pastatai, medžiai, gatvės, upės, ežerai, užrašai; rankiniai pakeitimai saugomi su miestu ---------- */
 const CED = { on: false, tool: 'sel', sym: 'img_house_timber', sz: 1.1, sel: null, drag: null, draft: null, undo: [], mouse: null, last: null };
@@ -4118,10 +4278,13 @@ $('caSnap').onchange = e => { snap(); S.cityGeo = e.target.checked; changed(); }
 $('caGo').onclick = () => uiCityAudit(auditCities(false));
 $('caFix').onclick = () => { uiCityAudit(auditCities(true)); uiProps(); };
 $('cvBack').onclick = () => { if (CED.on) { CED.on = false; $('cvEditPlan').classList.remove('on'); $('cityCv').style.cursor = ''; } $('cityView').classList.remove('on'); draw(); };
-$('cvNext').onclick = () => { if (!cityF) return; const r = cityRec(cityF), b = $('cvNext');
-  if (CVMODE !== 'env' && r.plan && r.plan.edited && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = tr('Tikrai? Rankiniai pakeitimai dings'); setTimeout(() => { delete b.dataset.sure; b.textContent = tr('Kitas variantas'); }, 3000); return; }
-  delete b.dataset.sure; b.textContent = tr('Kitas variantas'); snap(); if (CVMODE !== 'env') { delete r.plan; CED.undo = []; CED.sel = null; }
-  if (CVMODE === 'env') { r.envSeed = (r.envSeed || 1) + 1; changed(); openEnvView(cityF); } else { r.seed = (r.seed || 1) + 7777; changed(); openCityView(cityF); } };
+/* miesto plano variantai: pirmasis ir trys paskesni saugomi; tarp jų galima perjungti (rankiniai pakeitimai lieka su variantu) */
+function cityVarSync(r) { r.vars = r.vars || [{ seed: r.seed || 1 }]; const v = r.vars[r.vi || 0]; v.seed = r.seed || 1; if (r.plan) v.plan = r.plan; else delete v.plan; }
+function cityVarNew(f) { const r = cityRec(f); cityVarSync(r); const seed = Math.max(...r.vars.map(v => v.seed || 1)) + 7777; r.vars.push({ seed }); if (r.vars.length > 4) r.vars.splice(1, 1); r.vi = r.vars.length - 1; r.seed = seed; delete r.plan; }
+function cityVarGo(f, i) { const r = cityRec(f); cityVarSync(r); const v = r.vars[i]; if (!v) return; snap(); r.vi = i; r.seed = v.seed; if (v.plan) r.plan = v.plan; else delete r.plan; CED.undo = []; CED.sel = null; cityData = null; changed(); openCityView(f); }
+$('cvNext').onclick = () => { if (!cityF) return; const r = cityRec(cityF);
+  snap(); if (CVMODE !== 'env') { cityVarNew(cityF); CED.undo = []; CED.sel = null; cityData = null; }
+  if (CVMODE === 'env') { r.envSeed = (r.envSeed || 1) + 1; changed(); openEnvView(cityF); } else { changed(); openCityView(cityF); } };
 $('cvMode').onclick = () => { if (!cityF) return; if (CED.on) { CED.on = false; $('cvEditPlan').classList.remove('on'); $('cityCv').style.cursor = ''; } if (CVMODE === 'env') { CVMODE = 'city'; openCityView(cityF, true); } else openEnvView(cityF); };
 $('cpEnv').onclick = () => { const f = feat(sel); if (f) openEnvView(f); };
 $('cvEdit').onclick = () => cityF && openCityDlg(cityF);

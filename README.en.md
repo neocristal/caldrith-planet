@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.28.2**:
+Current version – **1.29.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -22,7 +22,8 @@ Current version – **1.28.2**:
 - **events and timeline** – battles, uprisings, floods with dates, war zone status history, the map at a chosen year;
 - **city name check** – each city's name next to a clipping from the scan, to correct and confirm;
 - **hex data** – terrain, resources, ruler and a note for every hex, with colouring and a summary by state;
-- **backups** – backups of the shared map (JSON or SQLite) to GitHub and restore into the server ([BACKUP.md](BACKUP.md), in Lithuanian).
+- **backups** – backups of the shared map (JSON or SQLite) to GitHub and restore into the server ([BACKUP.md](BACKUP.md), in Lithuanian);
+- **a living town plan** – hills, brooks, lanes to farmsteads, signposts with the direction and the next town, season and weather, four saved variants.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -59,7 +60,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (145) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (147) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -83,6 +84,7 @@ All screenshots taken during development (145) – [docs/screenshots](docs/scree
 - [Journey planning](#journey-planning)
 - [Terra incognita (for players)](#terra-incognita-for-players)
 - [Cities: plan and description](#cities-plan-and-description)
+  - [Plan surroundings, season and weather](#plan-surroundings-season-and-weather)
   - [Editing the town plan](#editing-the-town-plan)
 - [Cartography](#cartography)
 - [Placement check (nothing overlaps)](#placement-check-nothing-overlaps)
@@ -401,6 +403,28 @@ When you select a city (capital, city, town, village, port, fortress or quarter 
 Descriptions are saved together with the map (project JSON, field `cities`). **SQLite**: in the editor “Export → Cities (SQLite .sql)” („Eksportuoti → Miestai (SQLite .sql)“) or `python tools/cities_to_sqlite.py projektas.json caldrith.db`.
 
 
+### Plan surroundings, season and weather
+
+Around the town there is a landscape instead of a flat colour:
+
+- **hills and mountains** – drawn as old-style mounds with hatched shading; where the world map has hills or mountains around the town, there are more and bigger ones;
+- **brooks** – from the hills or the edge of the plan into a river, lake, pond or the sea, with footbridges across roads; a **pond** if the plan has no lake; **marshes** if there are swamps around the town;
+- **woodland ground** under groups of trees;
+- **lanes to every farmstead** outside the walls – from the nearest road, street or other lane, going around buildings;
+- **signposts** where a road leaves the plan: a wooden post with boards, a stone milestone or a Viking rune stone. The board shows the direction (an arrow and the compass point) and where the road leads: the nearest town or village in that direction with its distance, another state, or the sea.
+
+On the right, below the city data:
+
+- **Season** – from the map, spring, summer, autumn or winter. The grass, fields (green, ripe, stubble, ploughed, snow-covered), water, roads, the square, trees (autumn colours, snowy firs) and roofs change.
+- **Weather** – clear, cloudy, rain, fog, snowing or storm (with lightning).
+
+Both settings are saved with the town and are included in PNG and PDF.
+
+**Variants.** “Another variant” no longer discards the previous plan: the **first** and the **next three** variants are kept, with all manual changes (✎). The “1 2 3 4” buttons on the right switch between them.
+
+![The town plan in autumn](docs/screenshots/146_city_autumn.webp)
+![The same town in winter](docs/screenshots/147_city_winter_snow.webp)
+
 ### Editing the town plan
 
 In the town plan window, the **“✎ Edit plan”** button (at the top, or in the “✎ You can edit the city yourself” box on the right, below the city data) opens the editor. The generated plan can be changed however you like – as in old town maps:
@@ -680,7 +704,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (881), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (903), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -794,7 +818,7 @@ Tools (Python; 11 tests, including the server API, backup and restore):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 113 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan):
+Editor in the browser (Playwright; 116 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
 
 ```bash
 python3 tools/serve.py
