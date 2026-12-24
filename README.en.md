@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.25.0**:
+Current version – **1.26.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -18,7 +18,8 @@ Current version – **1.25.0**:
 - **journey planning** – the fastest route on foot, on horseback, by cart or by ship, with days and overnight stops;
 - **terra incognita** – players see only explored places, which the game master reveals;
 - **town plan editing** – buildings, castle, trees, streets, rivers, lakes, labels, numbered notable places;
-- **a state for a whole island in one click** and shared borders edited for both states at once.
+- **a state for a whole island in one click** and shared borders edited for both states at once;
+- **events and timeline** – battles, uprisings, floods with dates, war zone status history, the map at a chosen year.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -55,7 +56,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (141) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (142) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -74,6 +75,7 @@ All screenshots taken during development (141) – [docs/screenshots](docs/scree
 - [States and war zones](#states-and-war-zones)
 - [Physical map (layer)](#physical-map-layer)
 - [Ocean currents](#ocean-currents)
+- [Events and timeline](#events-and-timeline)
 - [Journey planning](#journey-planning)
 - [Terra incognita (for players)](#terra-incognita-for-players)
 - [Cities: plan and description](#cities-plan-and-description)
@@ -304,6 +306,27 @@ The layer is switched on and off with the eye icon, and its intensity with **“
 - Each current gets a name after the nearest region or state (e.g. “Warm Aradija Current” („Šiltoji Aradijos srovė“)); if there is nothing nearby, an invented one.
 - Arrows show the direction of flow; the name is written along the current.
 - **“+ Warm current” / “+ Cold current”** („+ Šilta srovė“ / „+ Šalta srovė“) – draw by hand (drag in the direction of flow). After selecting a current, you can switch it between warm and cold and change its name.
+
+## Events and timeline
+
+In the **“Events and timeline”** („Įvykiai ir laiko juosta“) section:
+
+- **New event:**
+  - choose a type (⚔️ battle, ✊ uprising, 🌊 flood, ☠️ plague, 🔥 fire, 👑 coronation, 📜 treaty, 🏰 founding, 🧭 discovery, 🐉 monster, 🌋 earthquake, ⭐ other);
+  - enter the year and name, click **“+ Place on the map”** and click the spot;
+  - the event appears in the “Events” layer.
+- **Time for any object:**
+  - select a town, state, road or an old marker (e.g. “Battle of Britalija”) and, in the “Selected object” section, enter **from** and **to** which year it existed;
+  - for a **war zone** – a **status history**: “+ Status from year” adds a row (occupied → battles under way → reclaimed).
+- **“Show the map at a date”:**
+  - a slider and a year field; ▶ plays the time;
+  - the map shows only what existed that year: towns and states from founding to fall, war zones with that year’s status (also in the legend);
+  - events (battles, floods…) stay visible for a few years after them (in the settings, 5 by default);
+  - the current year is shown on the map under the cartouche; the **year label** (e.g. “AD”, “IC”, “after the Flood”) can be changed.
+- **The event list** – all dated objects by year; those active in the chosen year are highlighted; clicking one shows the place on the map and selects the object.
+- Works in every view; dates are saved with the project (and in the shared server map).
+
+![Timeline](docs/screenshots/142_timeline.webp)
 
 ## Journey planning
 
@@ -621,7 +644,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (791), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (822), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -732,7 +755,7 @@ Tools (Python):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 104 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast):
+Editor in the browser (Playwright; 107 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline):
 
 ```bash
 python3 tools/serve.py

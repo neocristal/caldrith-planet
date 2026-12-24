@@ -2,6 +2,25 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.26.0] – 2026-12-24
+
+### Pridėta
+- **Įvykiai ir laiko juosta** – nauja skiltis:
+  - **naujas įvykis:** 12 tipų (mūšis, sukilimas, potvynis, maras, gaisras, karūnavimas, sutartis, įkūrimas, atradimas, pabaisa, žemės drebėjimas, kita), metai, pavadinimas; dedamas spustelėjus žemėlapyje į sluoksnį „Įvykiai“;
+  - **laikas bet kuriam objektui** („Pažymėtas objektas“ → „Laikas“: nuo–iki);
+  - **karo zonų būklių istorija:** metai ir būklė (užimta, vyksta mūšiai, atgauta), eilutės pridedamos, keičiamos, šalinamos;
+  - **„Rodyti žemėlapį pagal datą“:**
+    - slankiklis, metų laukelis, ▶ paleidimas;
+    - rodoma tik tai, kas tais metais buvo; karo zonos – su tų metų būkle (ir legendoje);
+    - akimirkos įvykiai matomi kelerius metus (nustatoma, numatyta 5);
+    - metai žemėlapyje po kartušu, keičiama metų žymė;
+  - **įvykių sąrašas** pagal metus: vykstantys paryškinti, spustelėjus – parodo vietą ir pažymi objektą;
+  - neatsiradę ar išnykę objektai nespaudžiami.
+- 3 nauji naršyklės patikrinimai (iš viso 107). Ekrano vaizdas 142.
+
+### Pakeista
+- README, README.en.md, ROADMAP („Įvykių sluoksnis“ ir „Karo zonų laiko juosta“ pažymėti atlikti).
+
 ## [1.25.0] – 2026-12-24
 
 ### Pridėta

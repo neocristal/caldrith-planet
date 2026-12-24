@@ -599,6 +599,24 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Bendros sienos taškas tempiamas abiem valstybėms', af[0] && af[1] && errs.length === 0, JSON.stringify(af) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 25. Įvykiai ir laiko juosta: naujas įvykis, objektų laikas, karo zonos būklių istorija, rodymas pagal datą
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => { setView('flat'); fit(); const c = S.feats.find(f => isCity(f)); c.d = { from: 1200, to: null };
+      ensureRegion('war'); const q = c.p[0]; S.feats.push({ id: S.nid++, l: 'war', t: 'poly', p: [[q[0] - 300, q[1] - 200], [q[0] + 300, q[1] - 200], [q[0] + 300, q[1] + 200], [q[0] - 300, q[1] + 200]], n: 'Karas', st: 'occupied', hist: [{ y: 1240, st: 'occupied' }, { y: 1250, st: 'battle' }, { y: 1255, st: 'retaken' }], d: { from: 1240, to: 1270 } }); changed(); tlUi(); window.__c = c.id; });
+    await p.selectOption('#evType', 'plague'); await p.fill('#evYear', '1251'); await p.fill('#evName', 'Maras'); await p.click('#evPut');
+    const q = await p.evaluate(() => { const c = scr(feat(window.__c).p[0]), b = cv.getBoundingClientRect(); return [c[0] + b.left + 70, c[1] + b.top - 50]; }); await p.mouse.click(q[0], q[1]);
+    const ev = await p.evaluate(() => { const f = S.feats.find(f => f.l === 'events'); return f && [f.n, f.ic, f.d.from, lay('events') && lay('events').name]; });
+    ok('Naujas įvykis: tipas, metai, pavadinimas, sluoksnis „Įvykiai“', ev && ev[0] === 'Maras' && ev[1] === '☠️' && ev[2] === 1251, JSON.stringify(ev));
+    await p.check('#tlOn');
+    const at = async y => { await p.fill('#tlYN', String(y)); await p.press('#tlYN', 'Enter'); await p.waitForTimeout(120); return p.evaluate(() => { const m = byLayer(); return [(m.events || []).length, (m.war || []).map(f => f.st).join(), (m[feat(window.__c).l] || []).some(f => f.id === window.__c)]; }); };
+    const r = { 1190: await at(1190), 1245: await at(1245), 1252: await at(1252), 1260: await at(1260), 1280: await at(1280) };
+    ok('Laiko juosta: įvykis rodomas savo metais, karo zonos būklė pagal istoriją, miestas – nuo įkūrimo', r[1190][2] === false && r[1245][1] === 'occupied' && r[1252][0] === 1 && r[1252][1] === 'battle' && r[1260][1] === 'retaken' && r[1260][0] === 0 && r[1280][1] === '' && r[1280][2] === true, JSON.stringify(r));
+    // karo zonos istorija skydelyje: pridėti būklę
+    await p.uncheck('#tlOn'); await p.evaluate(() => { sel = S.feats.find(f => f.l === 'war').id; uiProps(); }); await p.click('#pHAdd');
+    const h = await p.evaluate(() => S.feats.find(f => f.l === 'war').hist.map(x => x.y + ':' + x.st).join());
+    ok('Karo zonos būklių istorija redaguojama, be klaidų', /1256:occupied/.test(h) && errs.length === 0, h + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {
