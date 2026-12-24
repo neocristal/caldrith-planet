@@ -617,6 +617,12 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Karo zonos būklių istorija redaguojama, be klaidų', /1256:occupied/.test(h) && errs.length === 0, h + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 26. Favicon: kompaso rožė (SVG) ir piktograma telefonui
+  { const { ctx, p, errs } = await fresh(b);
+    const fv = await p.evaluate(async () => { const r = []; for (const sel of ['link[rel=icon]', 'link[rel=apple-touch-icon]']) { const l = document.querySelector(sel); if (!l) { r.push(0); continue; } const im = new Image(); im.src = l.href; try { await im.decode(); r.push(im.naturalWidth); } catch (e) { r.push(-1); } } return r; });
+    ok('Favicon (kompaso rožė) ir telefono piktograma įsikrauna', fv[0] > 0 && fv[1] === 180 && errs.length === 0, JSON.stringify(fv));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

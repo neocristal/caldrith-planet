@@ -16,7 +16,7 @@ out = os.path.join(ROOT, "dist", f"caldrith-planet-{ver}" + ("-lite" if "--no-ma
 if "--web" in sys.argv:                     # svetainės paketas: viskas šaknyje, tinka įkelti per FTP ar į Netlify
     out = os.path.join(ROOT, "dist", f"caldrith-web-{ver}.zip"); os.makedirs(os.path.dirname(out), exist_ok=True)
     web = [("app/index.html", "index.html"), ("app/icons/atlas.webp", "icons/atlas.webp"), ("app/icons/city_atlas.webp", "icons/city_atlas.webp"),
-           ("app/icons/manifest.json", "icons/manifest.json"), ("deploy/web/.htaccess", ".htaccess"), ("deploy/web/_headers", "_headers"),
+           ("app/icons/manifest.json", "icons/manifest.json"), ("app/favicon.svg", "favicon.svg"), ("app/apple-touch-icon.png", "apple-touch-icon.png"), ("deploy/web/.htaccess", ".htaccess"), ("deploy/web/_headers", "_headers"),
            ("deploy/web/nginx-caldrith.conf", "nginx-caldrith.conf"), ("deploy/web/embed-example.html", "embed-example.html"), ("WEB.md", "WEB.md"), ("LICENSE", "LICENSE")]
     if "--no-maps" not in sys.argv: web += [(os.path.join("maps/4k", f), os.path.join("maps/4k", f)) for f in sorted(os.listdir(os.path.join(ROOT, "maps/4k")))]
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
@@ -25,7 +25,7 @@ if "--web" in sys.argv:                     # svetainės paketas: viskas šaknyj
             with open(os.path.join(ROOT, src), "rb") as fh: z.writestr(zi, fh.read(), compress_type=zipfile.ZIP_STORED if src.endswith(".webp") else zipfile.ZIP_DEFLATED)
     print(out, round(os.path.getsize(out) / 1048576, 1), "MB,", len(web), "failai"); sys.exit(0)
 os.makedirs(os.path.dirname(out), exist_ok=True)
-files = ["app/index.html", "app/icons/atlas.webp", "app/icons/city_atlas.webp", "app/icons/manifest.json",
+files = ["app/index.html", "app/favicon.svg", "app/apple-touch-icon.png", "app/icons/atlas.webp", "app/icons/city_atlas.webp", "app/icons/manifest.json",
          "tools/serve.py", "deploy/install.sh", "deploy/caldrith.service", "Dockerfile", "SERVER.md", "LICENSE"]
 if "--no-maps" not in sys.argv:
     files += sorted(os.path.join("maps/4k", f) for f in os.listdir(os.path.join(ROOT, "maps/4k")))
