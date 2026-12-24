@@ -1,0 +1,43 @@
+name: CodeQL
+
+# Kodo skenavimas (Security → Code scanning): JavaScript (redaktorius, testai, įrankiai), Python (serveris, įrankiai), GitHub Actions.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 4 * * 1'      # kas pirmadienį
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # įkelti rezultatus į „Code scanning“
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python]
+    steps:
+      - name: Atsisiųsti kodą (repozitorija SHA-256 formato – actions/checkout jos nepalaiko)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin "$GITHUB_REF" && break; sleep $((i * 10)); done   # PR – refs/pull/N/merge, main – refs/heads/main
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

@@ -4,7 +4,7 @@ _English version: [README.en.md](README.en.md)_
 
 Fantastinio pasaulio **Caldrith** (EnGarde) vektorinis žemėlapio redaktorius ir gaublys. Ranka pieštas skenuotas žemėlapis paverstas vektoriais (krantai, ežerai, sienos, upės, kalnai, pavadinimai), o redaktorius leidžia jį taisyti, piešti naujas teritorijas, dėlioti reljefą, miestus, kelius, valstybes ir karo zonas ir peržiūrėti viską plokščiame žemėlapyje, pasaulio žemėlapyje ar ant sukamo gaublio.
 
-Dabartinė versija – **1.26.1**:
+Dabartinė versija – **1.26.2**:
 - **tapyta viduramžių kartografija** – akvarelės sausuma, kalnų grandinės ir miškų masyvai, kurių artinant daugėja;
 - ranka piešto skeno **upės, kalnai, sienos ir 70 miestų**;
 - **4K WebP** žemėlapiai;
@@ -773,6 +773,8 @@ node tests/e2e/check.js http://localhost:31101/
 
 Kitoje naršyklėje: `BROWSER=firefox` arba `BROWSER=webkit` prieš komandą. GitHub Actions paleidžia visas tris naršykles ir dar patikrina, ar `app/index.html` sutampa su `app_template.html` (perstatytas per `build.py`).
 
+**Saugumas.** CodeQL (`.github/workflows/codeql.yml`) po kiekvieno pakeitimo ir kas savaitę skenuoja JavaScript, Python ir GitHub Actions kodą (*Security → Code scanning*); darbo eigų `GITHUB_TOKEN` teisės apribotos iki būtinų. Kaip pranešti apie spragą ir ką saugo serveris – [SECURITY.md](SECURITY.md).
+
 ## Duomenų formatas
 
 Redaktoriaus būsena (projekto JSON):
@@ -805,7 +807,7 @@ Redaktoriaus būsena (projekto JSON):
 - Pavadinimai ir 70 miestų vardų perskaityti iš skeno rankiniu būdu (`tools/scan_features.py`, `CITIES`), todėl kai kurie gali būti netikslūs.
 - Vertimus atliko AI, žmogus jų netikrino. Kai kurie sakiniai sudaryti iš dalių, todėl vietomis žodžių tvarka nenatūrali; pataisyti galima skiltyje „Kalbos ir tekstai“.
 - Tapytas žemėlapis piešiamas lėčiau nei ikonos (serveryje be vaizdo plokštės ~0,1 s kadrui).
-- Duomenys saugomi naršyklėje ir (pasirinktinai) faile kompiuteryje; bendro redagavimo debesyje nėra.
+- Duomenys saugomi naršyklėje ir (pasirinktinai) faile kompiuteryje; bendras žemėlapis, kurį visi mato ir redaguoja, veikia tik paleidus serverį (`tools/serve.py`), ne statiniame talpinime. Vienu metu redaguojant, pakeitimai nesujungiami – vėlesnis įrašymas aptinka konfliktą.
 - Metų laikas keičiamas visam žemėlapiui.
 
 Kas planuojama – `ROADMAP.md`, kas padaryta – `CHANGELOG.md`.

@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.26.1**:
+Current version – **1.26.2**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -771,6 +771,8 @@ node tests/e2e/check.js http://localhost:31101/
 
 In another browser: `BROWSER=firefox` or `BROWSER=webkit` before the command. GitHub Actions runs all three browsers and also checks that `app/index.html` matches `app_template.html` (rebuilt with `build.py`).
 
+**Security.** CodeQL (`.github/workflows/codeql.yml`) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
+
 ## Data format
 
 Editor state (project JSON):
@@ -803,7 +805,7 @@ Editor state (project JSON):
 - The names and the 70 city names were read from the scan by hand (`tools/scan_features.py`, `CITIES`), so some may be inaccurate.
 - The translations were made by AI and have not been reviewed by a human. Some sentences are assembled from parts, so the word order is unnatural in places; this can be fixed in the “Languages and texts” section.
 - The painted map renders more slowly than icons (~0.1 s per frame on a server without a GPU).
-- Data is stored in the browser and (optionally) in a file on your computer; there is no shared cloud editing.
+- Data is stored in the browser and (optionally) in a file on your computer; a shared map that everyone sees and edits works only with the server (`tools/serve.py`), not on static hosting. Simultaneous edits are not merged – a later save detects the conflict.
 - The season applies to the whole map.
 
 What is planned – `ROADMAP.md` (in Lithuanian); what has been done – `CHANGELOG.md` (in Lithuanian).

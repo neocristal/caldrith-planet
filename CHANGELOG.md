@@ -2,28 +2,37 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
-## [Neišleista]
+## [1.26.2] – 2026-12-24
 
-### Pakeista
-- README, README.en.md ir WEB.md: svetainės paketo turinyje paminėti `favicon.svg` ir `apple-touch-icon.png`.
-
-### Patikrinta
-- 1.26.1 sujungta į `main` be GitHub CI (GitHub paskyra užblokuota dėl mokėjimo problemos); vietoje praėjo 108 naršyklės ir 10 Python patikrinimų.
-
-## [Neišleista]
+### Saugumas
+- **Kodo skenavimo (CodeQL) įspėjimai ištaisyti:**
+  - `actions/missing-workflow-permissions` (2, vidutinis): `tests.yml` dabar riboja `GITHUB_TOKEN` iki `contents: read`;
+  - `js/file-system-race` (`tools/render_4k.js`): `plan.json` skaitomas ir kuriamas be „patikrink, tada daryk“ lenktynių (`flag: 'wx'`).
+- **`dist.yml`:**
+  - rašymo teisė (`contents: write`) palikta tik darbui, kuris prisega ZIP prie laidos;
+  - laidos pavadinimas komandai perduodamas aplinkos kintamuoju, ne tiesiai į komandą.
+- **Nauja darbo eiga `codeql.yml`:** CodeQL skenuoja JavaScript, Python ir GitHub Actions po kiekvieno pakeitimo `main` šakoje, kiekviename PR ir kas pirmadienį; rezultatai – *Security → Code scanning*.
+- **`SECURITY.md` atnaujintas:**
+  - palaikoma versija – 1.26.x;
+  - aprašyta serverio apsauga: keliai, raktas, pastovaus laiko palyginimas, dydžio riba, atsarginės versijos, systemd ir Docker be teisių, HTTPS.
+- Patikrinta vietoje su CodeQL 2.27.7 (numatytasis ir išplėstinis „security-extended“ rinkiniai): po pataisymų – 0 įspėjimų.
 
 ### Pakeista
 - **SERVER.md:**
   - naujas skyrius „4. Atnaujinti į naują versiją“ (Docker – perkurti vaizdą, systemd – iš naujo `install.sh`, rankiniu būdu);
   - Docker paleidimas su tomu `caldrith-data` ir `CALDRITH_TOKEN`;
-  - pataisytas pasenęs teiginys, kad serveris „nieko neįrašo“ (bendras žemėlapis yra nuo 1.18.0).
-- README ir README.en.md – trumpai, kaip atnaujinti serverį.
+  - pataisytas pasenęs teiginys, kad serveris „nieko neįrašo“.
+- **README ir README.en.md:**
+  - kaip atnaujinti serverį;
+  - skyrelis „Saugumas“;
+  - pataisytas pasenęs teiginys, kad „bendro redagavimo nėra“;
+  - svetainės pakete paminėti `favicon.svg` ir `apple-touch-icon.png`.
 
 ### Pataisyta
-- Naršyklės testai WebKit (Safari) naršyklėje: išskleidus „Failai“ grupę, viršutinė juosta pakeičia aukštį, o WebKit drobę perskaičiuoja vėliau. Dėl to nepavykdavo patikrinimai „Po 4K piešimo ekrano vaizdas nepakitęs“ ir „Ctrl+ / Ctrl− / Ctrl+0“. Testas dabar palaukia perskaičiavimo; programos elgsena nepakito.
+- **Naršyklės testai WebKit (Safari) naršyklėje:** išskleidus „Failai“ grupę, WebKit drobę perskaičiuoja vėliau, todėl nepavykdavo du patikrinimai. Testas dabar palaukia perskaičiavimo; programos elgsena nepakito.
 
 ### Patikrinta
-- GitHub Actions vėl veikia (mokėjimo problema išspręsta): „dist“ sukuria ZIP paketus; „Testai“ tikrina Chromium, Firefox ir WebKit.
+- GitHub Actions vėl veikia (mokėjimo problema išspręsta): „dist“ kuria ZIP paketus, „Testai“ tikrina Chromium, Firefox ir WebKit.
 
 ## [1.26.1] – 2026-12-24
 
