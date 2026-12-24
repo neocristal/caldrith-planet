@@ -29,10 +29,11 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
-          git init -q .
+          git init -q --object-format=sha256 .
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
-          for i in 1 2 3 4; do git fetch -q --depth 1 origin "$GITHUB_SHA" && break; sleep $((i * 10)); done
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin "$GITHUB_REF" && break; sleep $((i * 10)); done   # PR – refs/pull/N/merge, main – refs/heads/main
           git checkout -q FETCH_HEAD
+          git log -1 --format='%H %s'
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
