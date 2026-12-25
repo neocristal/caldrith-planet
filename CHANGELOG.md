@@ -26,6 +26,7 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 ### Pakeista
 - README ir README.en.md: skyrius „Saugumas“ – AI Scan, svetimų duomenų pabėgimas, serverio užklausų ribos.
 - Pirmoji GitHub laida – [v1.30.0](https://github.com/neocristal/caldrith-planet/releases/tag/v1.30.0) (darbo eiga „Sukurti laidą“) su trimis ZIP paketais.
+- Laida [v1.30.1](https://github.com/neocristal/caldrith-planet/releases/tag/v1.30.1) su šiais saugumo pataisymais ir trimis ZIP paketais: serveris su 4K žemėlapiais, serveris be jų, svetainė.
 
 ## [1.30.0] – 2026-12-24
 
