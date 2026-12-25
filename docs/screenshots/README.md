@@ -153,3 +153,5 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 147 | [147_city_winter_snow.webp](147_city_winter_snow.webp) | Tas pats miestas žiemą, sninga: apsnigti stogai, laukai ir eglės, užšalęs tvenkinys |
 | 148 | [148_underground_city.webp](148_underground_city.webp) | Požemiai po Kapernik (1 lygis): rūsiai, kripta su karstais, cisterna, slapti išėjimai už sienų, tunelis į Raveno; miesto plano šešėlis orientacijai |
 | 149 | [149_dungeon_caves.webp](149_dungeon_caves.webp) | Atskiri požemiai, 6 lygis iš 6: urvai, vingiuotos perėjos, lobynas |
+| 150 | [150_env_autumn.webp](150_env_autumn.webp) | Kapernik apylinkės rudenį: rudeniniai miškai, ražienos ir arimai |
+| 151 | [151_env_winter_snow.webp](151_env_winter_snow.webp) | Tos pačios apylinkės žiemą, sninga: apsnigta žemė ir laukai, užšalę vandenys |

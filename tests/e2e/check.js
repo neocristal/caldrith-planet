@@ -736,6 +736,19 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Saugumas: pavojingi duomenys žemėlapyje (spalvos, pavadinimai, laukai) nevykdomi kaip HTML', r.xss === 0 && r.imgs === 0, JSON.stringify(r) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 34. Apylinkių žemėlapis pagal metų laiką ir orą (bendri su miesto planu)
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => openEnvView(S.feats.filter(f => isCity(f)).find(f => cityType(f) === 'city') || S.feats.find(f => isCity(f)))); await p.waitForTimeout(500);
+    const px = () => p.evaluate(() => { const c = $('cityCv'), d = c.getContext('2d').getImageData(c.width * 0.45 | 0, c.height * 0.8 | 0, 60, 30).data; let r = 0, g = 0, bl = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; bl += d[i + 2]; } const n = d.length / 4; return [r / n | 0, g / n | 0, bl / n | 0]; });
+    const has = await p.evaluate(() => !!$('cvSea') && !!$('cvWx') && !document.querySelector('[data-cvv]'));
+    await p.selectOption('#cvSea', ''); await p.selectOption('#cvWx', ''); await p.waitForTimeout(200); const sum = await px();
+    await p.selectOption('#cvSea', 'winter'); await p.waitForTimeout(200); const win = await px();
+    await p.selectOption('#cvSea', 'autumn'); await p.selectOption('#cvWx', 'rain'); await p.waitForTimeout(200); const aut = await px();
+    await p.click('#cvMode'); await p.waitForTimeout(300);
+    const city = await p.evaluate(() => ({ mode: CVMODE, sea: $('cvSea') && $('cvSea').value, wx: $('cvWx') && $('cvWx').value, glob: (S.carto || {}).season || '' }));
+    ok('Apylinkės: metų laikas ir oras keičia vaizdą, bendri su miesto planu, žemėlapio metų laikas nepakinta', has && win[2] > sum[2] + 25 && aut[0] - aut[2] > sum[0] - sum[2] && city.mode === 'city' && city.sea === 'autumn' && city.wx === 'rain' && city.glob === '' && errs.length === 0, JSON.stringify({ has, sum, win, aut, city }) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

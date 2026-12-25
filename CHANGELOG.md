@@ -2,6 +2,21 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.31.0] – 2026-12-25
+
+### Pridėta
+- **Apylinkių žemėlapis pagal metų laiką ir orą** – tie patys „Metų laikas“ ir „Oras“ kaip miesto plane (bendri miestui ir jo apylinkėms, saugomi su miestu):
+  - sausumos atspalvis – pavasarį gaivus, rudenį auksinis, žiemą apsnigtas;
+  - laukai – žali, prinokę, ražienos ir arimai, žiemą balti;
+  - vanduo – žiemą užšalęs, keliai žiemą apsnigti;
+  - kalnai ir miškai – rudenį rudeniniai, žiemą apsnigti;
+  - sodybos ir kaimai – pagal metų laiką;
+  - oras – debesuota, lietus, rūkas, sninga, audra.
+- Naujas naršyklės patikrinimas (iš viso 122). Ekrano vaizdai 150–151.
+
+### Pakeista
+- ROADMAP: „Apylinkių žemėlapis pagal metų laiką ir orą“ pažymėtas atliktu.
+
 ## [1.30.1] – 2026-12-25
 
 ### Saugumas (GitHub „Code scanning“ AI Scan įspėjimai #1–#11)

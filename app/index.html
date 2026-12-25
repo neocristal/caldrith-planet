@@ -1079,14 +1079,14 @@ function openCityView(f, keep) {
   const ll = lonlat(f.p[0][0], f.p[0][1]);
   $('cityInfo').innerHTML = '<h2 style="margin:0 0 4px;font:600 16px var(--map);color:var(--accent)"></h2><div class="small num">' + Math.abs(ll[1]).toFixed(2) + '° ' + (ll[1] >= 0 ? 'Š' : 'P') + ', ' + Math.abs(ll[0]).toFixed(2) + '° ' + (ll[0] >= 0 ? 'R' : 'V') + '</div><dl style="margin:0"></dl>' + (rows.slice(1).every(q => !q[1] || q[0] === 'Geografija') ? '<p class="small">Aprašymo dar nėra. Spauskite „Aprašyti miestą“.</p>' : '') + (CVMODE === 'env' ? '' : '<div class="cvHint"><b>✎ Miestą galite koreguoti patys</b><br><span class="small">Pastatai, pilis, medžiai, gatvės, upės, ežerai ir užrašai – pridėti, tempti, pasukti, ištrinti.</span><button id="cvHintGo" class="primary">✎ Redaguoti planą</button></div>');
   if ($('cvHintGo')) $('cvHintGo').onclick = () => $('cvEditPlan').click();
-  if (CVMODE !== 'env') {                       // metų laikas, oras ir variantai
+  {                                             // metų laikas ir oras (bendri miestui ir apylinkėms), variantai – tik miesto plane
     const r = cityRec(f), box = document.createElement('div'); box.className = 'cvOpts';
     const opt = (L, v) => L.map(([k, t]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(tr(t)) + '</option>').join('');
     box.innerHTML = '<div class="row"><label for="cvSea">' + esc(tr('Metų laikas')) + '</label><select id="cvSea">' + opt(CSEA_OPTS, r.sea == null ? 'map' : r.sea) + '</select></div><div class="row"><label for="cvWx">' + esc(tr('Oras')) + '</label><select id="cvWx">' + opt(CWX_OPTS, r.wx || '') + '</select></div>';
-    const vs = r.vars || []; if (vs.length > 1) { const vb = document.createElement('div'); vb.className = 'cvVars'; vb.innerHTML = '<span class="small">' + esc(tr('Variantai')) + ':</span> ' + vs.map((v, i) => '<button data-cvv="' + i + '"' + (i === (r.vi || 0) ? ' class="on"' : '') + ' title="' + esc(tr(i ? 'Vėlesnis variantas' : 'Pirmasis variantas')) + '">' + (i + 1) + (v.plan && v.plan.edited ? ' ✎' : '') + '</button>').join(''); box.append(vb); }
+    const vs = CVMODE === 'env' ? [] : r.vars || []; if (vs.length > 1) { const vb = document.createElement('div'); vb.className = 'cvVars'; vb.innerHTML = '<span class="small">' + esc(tr('Variantai')) + ':</span> ' + vs.map((v, i) => '<button data-cvv="' + i + '"' + (i === (r.vi || 0) ? ' class="on"' : '') + ' title="' + esc(tr(i ? 'Vėlesnis variantas' : 'Pirmasis variantas')) + '">' + (i + 1) + (v.plan && v.plan.edited ? ' ✎' : '') + '</button>').join(''); box.append(vb); }
     $('cityInfo').insertBefore(box, $('cityInfo').querySelector('.cvHint'));
-    $('cvSea').onchange = e => { r.sea = e.target.value === 'map' ? null : e.target.value; if (r.sea == null) delete r.sea; changed(); drawCity(); };
-    $('cvWx').onchange = e => { if (e.target.value) r.wx = e.target.value; else delete r.wx; changed(); drawCity(); };
+    $('cvSea').onchange = e => { r.sea = e.target.value === 'map' ? null : e.target.value; if (r.sea == null) delete r.sea; changed(); drawEnvOrCity(); };
+    $('cvWx').onchange = e => { if (e.target.value) r.wx = e.target.value; else delete r.wx; changed(); drawEnvOrCity(); };
     box.querySelectorAll('[data-cvv]').forEach(b => b.onclick = () => cityVarGo(f, +b.dataset.cvv)); }
   $('cityInfo').querySelector('h2').textContent = f.n || 'Be pavadinimo';
   const dl = $('cityInfo').querySelector('dl'); for (const [k, v] of rows) if (v) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
@@ -1572,16 +1572,18 @@ function envGen(f) {
   glyphs.sort((a, b) => a[1] - b[1]);
   return { W: W0, H: H0, cx, cy, R, kpp, type, lands, lakes, rivers, roads, gen, fields, hamlets, towns, extra, bridges, glyphs, big, land };
 }
-function drawEnv() {
+function drawEnv() { const CC = S.carto || (S.carto = {}), sv0 = CC.season; try { drawEnv0(); } finally { if (sv0 === undefined) delete CC.season; else CC.season = sv0; } }
+function drawEnv0() {
   const c = $('cityCv'), box = $('cityWrap').getBoundingClientRect(), d = PRINT_DPR || window.devicePixelRatio || 1, D = envData; if (!D || !box.width) return;
   c.width = Math.round(box.width * d); c.height = Math.round(box.height * d); c.style.width = box.width + 'px'; c.style.height = box.height + 'px';
   const x = c.getContext('2d'), sc = Math.min(box.width / D.W, box.height / D.H); x.setTransform(d * sc, 0, 0, d * sc, (box.width - D.W * sc) / 2 * d, (box.height - D.H * sc) / 2 * d);
   x.save(); x.beginPath(); x.rect(0, 0, D.W, D.H); x.clip();
   const path = (P, closed) => { x.beginPath(); P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); if (closed) x.closePath(); };
-  x.fillStyle = '#a9c4bf'; x.fillRect(0, 0, D.W, D.H);
+  const seaS = citySea(cityF), SP0 = CPAL[seaS] || CPAL[''], win = seaS === 'winter'; S.carto.season = seaS === 'spring' ? '' : seaS;   // metų laikas – kaip miesto plane
+  x.fillStyle = win ? '#b9ccd0' : '#a9c4bf'; x.fillRect(0, 0, D.W, D.H);
   x.strokeStyle = 'rgba(60,100,110,.25)'; x.lineWidth = 1.2; for (let y = 20; y < D.H; y += 34) for (let u = (y * 7) % 90; u < D.W; u += 90) { x.beginPath(); x.moveTo(u, y); x.quadraticCurveTo(u + 8, y - 5, u + 16, y); x.quadraticCurveTo(u + 24, y + 5, u + 32, y); x.stroke(); }
   const LP = new Path2D(); for (const P of D.lands) { P.forEach((q, i) => i ? LP.lineTo(q[0], q[1]) : LP.moveTo(q[0], q[1])); LP.closePath(); }
-  const sea = '#a9c4bf', ink = '#1f3540'; x.lineJoin = 'round';
+  const sea = win ? '#b9ccd0' : '#a9c4bf', ink = '#1f3540'; x.lineJoin = 'round';
   for (const [w, col] of [[34, mix(sea, ink, 0.1)], [28, sea], [20, mix(sea, ink, 0.2)], [14, sea], [7, mix(sea, ink, 0.35)]]) { x.lineWidth = w; x.strokeStyle = col; x.stroke(LP); }
   // sausuma: akvarelė pagal klimatą (stambus tinklelis išlyginamas) ir vietiniai atspalviai
   const g = document.createElement('canvas'), gw = 70, gh = 48; g.width = gw; g.height = gh; const gx = g.getContext('2d'), im = gx.createImageData(gw, gh), kmU = kmPerUnit(), p0 = cityF.p[0];
@@ -1589,21 +1591,30 @@ function drawEnv() {
     const t = 0.93 + 0.12 * fbm(u / 90, v / 90, 0.5, 2, 31); for (let k = 0; k < 3; k++) im.data[(j * gw + i) * 4 + k] *= t; }
   gx.putImageData(im, 0, 0);
   x.save(); x.clip(LP); x.imageSmoothingEnabled = true; x.drawImage(g, 0, 0, D.W, D.H);
-  for (const fl of D.fields) { x.save(); x.translate(fl.x, fl.y); x.rotate(fl.a); x.fillStyle = fl.c < 0.35 ? '#e2cf7c' : fl.c < 0.65 ? '#b9c77c' : fl.c < 0.85 ? '#c9a86a' : '#9fbf6a'; x.fillRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h);
+  const tint = { winter: 'rgba(250,251,253,.62)', autumn: 'rgba(196,124,52,.22)', spring: 'rgba(150,200,95,.16)' }[seaS]; if (tint) { x.fillStyle = tint; x.fillRect(0, 0, D.W, D.H); }   // sausumos atspalvis pagal metų laiką
+  for (const fl of D.fields) { x.save(); x.translate(fl.x, fl.y); x.rotate(fl.a); x.fillStyle = SP0.field[fl.c < 0.35 ? 2 : fl.c < 0.65 ? 3 : fl.c < 0.85 ? 1 : 0]; x.fillRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h);
     x.strokeStyle = 'rgba(80,90,40,.55)'; x.lineWidth = 1.2; x.strokeRect(-fl.w / 2, -fl.h / 2, fl.w, fl.h); x.strokeStyle = 'rgba(90,70,30,.25)'; x.lineWidth = 0.8; for (let s = -fl.w / 2 + 4; s < fl.w / 2; s += 5) { x.beginPath(); x.moveTo(s, -fl.h / 2); x.lineTo(s, fl.h / 2); x.stroke(); } x.restore(); }
   x.restore();
   x.strokeStyle = '#3b2a1c'; x.lineWidth = 2; x.stroke(LP);
-  for (const P of D.lakes) { path(P, true); x.fillStyle = '#9fbfbd'; x.fill(); x.strokeStyle = '#3f5a5a'; x.lineWidth = 1.6; x.stroke(); }
+  for (const P of D.lakes) { path(P, true); x.fillStyle = win ? '#dce9ef' : '#9fbfbd'; x.fill(); x.strokeStyle = win ? '#7d98aa' : '#3f5a5a'; x.lineWidth = 1.6; x.stroke(); }
   x.lineCap = 'round';
-  for (const rv of D.rivers) { path(rv.p); x.strokeStyle = '#2f5f78'; x.lineWidth = 9 * rv.w; x.stroke(); x.strokeStyle = '#7fb1cc'; x.lineWidth = 6 * rv.w; x.stroke(); }
-  for (const rd of D.roads.concat(D.gen)) { path(rd.p); x.strokeStyle = '#6b4a2a'; x.lineWidth = rd.trail ? 2 : 5; if (rd.trail) x.setLineDash([5, 5]); x.stroke(); if (!rd.trail) { x.strokeStyle = '#d9c38f'; x.lineWidth = 2.6; x.stroke(); } x.setLineDash([]); }
+  for (const rv of D.rivers) { path(rv.p); x.strokeStyle = win ? '#7d98aa' : '#2f5f78'; x.lineWidth = 9 * rv.w; x.stroke(); x.strokeStyle = win ? '#dce9ef' : '#7fb1cc'; x.lineWidth = 6 * rv.w; x.stroke(); }
+  for (const rd of D.roads.concat(D.gen)) { path(rd.p); x.strokeStyle = '#6b4a2a'; x.lineWidth = rd.trail ? 2 : 5; if (rd.trail) x.setLineDash([5, 5]); x.stroke(); if (!rd.trail) { x.strokeStyle = win ? '#ece6da' : '#d9c38f'; x.lineWidth = 2.6; x.stroke(); } x.setLineDash([]); }
   for (const b of D.bridges) { x.save(); x.translate(b.x, b.y); x.rotate(b.a); x.fillStyle = '#8a6a44'; x.fillRect(-9, -5, 18, 10); x.strokeStyle = '#3b2a1c'; x.lineWidth = 1.5; x.strokeRect(-9, -5, 18, 10); x.restore(); }
-  const SP = terSprites(); x.imageSmoothingEnabled = true; for (const [u, v, s, k] of D.glyphs) x.drawImage(SP[k], u - s / 2, v - s * 0.94, s, s);
-  for (const e of D.extra) drawSym(x, e.k, e.x, e.y, 1.3, 1);
+  { const SP = terSprites(), gtint = { winter: 'rgba(250,251,253,.55)', autumn: 'rgba(214,118,34,.58)', spring: 'rgba(120,190,80,.14)' }[seaS];   // kalnai ir miškai: žiemą apsnigti, rudenį rudeniniai
+    if (!gtint) { x.imageSmoothingEnabled = true; for (const [u, v, s, k] of D.glyphs) x.drawImage(SP[k], u - s / 2, v - s * 0.94, s, s); }
+    else { const L = document.createElement('canvas'); L.width = c.width; L.height = c.height; const lx = L.getContext('2d'); lx.setTransform(x.getTransform()); lx.imageSmoothingEnabled = true;
+      for (const [u, v, s, k] of D.glyphs) lx.drawImage(SP[k], u - s / 2, v - s * 0.94, s, s);
+      lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop'; lx.fillStyle = gtint; lx.fillRect(0, 0, L.width, L.height);
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(L, 0, 0); x.restore(); } }
+  const seaTree = { winter: 'snowfir', autumn: 'autumn' }[seaS], tk = k => seaTree && SYM[seaTree] && /^(forest|img_forest|conifer)$/.test(k) ? seaTree : k;   // medžiai pagal metų laiką
+  for (const e of D.extra) drawSym(x, tk(e.k), e.x, e.y, 1.3, 1);
   for (const h of D.hamlets) drawSym(x, SYM[h.k] ? h.k : 'village', h.x, h.y, 1.15, (h.x * 7 | 0) % 12);
   x.font = '600 15px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'top'; x.lineWidth = 3.5; x.strokeStyle = 'rgba(246,238,214,.92)'; x.fillStyle = '#2b1d10';
   for (const t of D.towns) { if (t.x < -20 || t.x > D.W + 20 || t.y < -20 || t.y > D.H + 20) continue; drawSym(x, t.f.ic.slice(4), t.x, t.y, 1.7, t.f.id); const n = nameOf(t.f); if (n) { x.strokeText(n, t.x, t.y + 24); x.fillText(n, t.x, t.y + 24); } }
   const ck = cityF.ic ? cityF.ic.slice(4) : 'town'; drawSym(x, ck, D.cx, D.cy, D.big / 13, cityF.id);
+  drawWeather(x, D.W, D.H, cityWx(cityF), seaS, (cityF.id || 1) * 23 + 9);   // oras – kaip miesto plane
+  x.lineWidth = 3.5; x.strokeStyle = 'rgba(246,238,214,.92)'; x.fillStyle = '#2b1d10'; x.textAlign = 'center';
   // pavadinimas, šiaurė, mastelis, rėmelis
   const nm = nameOf(cityF) || ''; x.textBaseline = 'top'; x.font = '600 30px Georgia,serif'; try { x.letterSpacing = '5px'; } catch (e) {}
   const title = (nm ? nm.toUpperCase() + ' · ' : '') + tr('apylinkės'); x.lineWidth = 6; x.strokeText(title, D.W / 2, 22); x.fillText(title, D.W / 2, 22); try { x.letterSpacing = '0px'; } catch (e) {}
