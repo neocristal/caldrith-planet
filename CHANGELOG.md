@@ -2,6 +2,20 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.30.0] – 2026-12-24
+
+### Pridėta
+- **Požemiai po miestais** (miesto plane – „⛏ Požemiai“; iki 2 lygių):
+  - 1 lygis – rūsiai po svarbiais pastatais (kripta po bažnyčia, slėptuvė po pilimi ar dvaru, kalėjimas po bokštu, sandėliai, rūsiai), cisterna po aikšte, koridoriai ir slapti išėjimai už sienų; blankus miesto plano šešėlis orientacijai;
+  - 2 lygis – katakombos, kriptos, kalėjimas, šventykla; laiptai tarp lygių sutampa;
+  - **tuneliai į kitus miestus** – abipusiai, iki plano krašto to miesto kryptimi, su kryptimi ir atstumu.
+- **Atskiri požemiai** prie bet kurio žemėlapio ženklo („⛏ Požemiai“ prie pažymėto ženklo; iki 6 lygių): kambariai ir salės, giliau – urvai su netaisyklingais kraštais ir vingiuotomis perėjomis, kasyklose – šachtos; giliausiame lygyje – lobynas.
+- **Požemių redaktorius**, kiekvienas lygis atskirai:
+  - kambariai (tempiant; neužlipa vienas ant kito; rūšis ir pavadinimas – numeruojami legendoje), koridoriai, 15 ženklų, užrašai;
+  - trynimas, atšaukimas (Ctrl+Z), lygių skaičius, kitas variantas.
+- Legenda plane (kambarių rūšys ir ženklai), PNG ir PDF eksportas (`pozemiai_<lygis>_lygis_<vardas>`).
+- 3 nauji naršyklės patikrinimai (iš viso 120). Ekrano vaizdai 148–149.
+
 ## [1.29.1] – 2026-12-24
 
 ### Pridėta

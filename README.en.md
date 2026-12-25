@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.29.1**:
+Current version – **1.30.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -23,7 +23,8 @@ Current version – **1.29.1**:
 - **city name check** – each city's name next to a clipping from the scan, to correct and confirm;
 - **hex data** – terrain, resources, ruler and a note for every hex, with colouring and a summary by state;
 - **backups** – backups of the shared map (JSON or SQLite) to GitHub and restore into the server ([BACKUP.md](BACKUP.md), in Lithuanian);
-- **a living town plan** – hills, brooks, lanes to farmsteads, signposts with the direction and the next town, season and weather, four saved variants.
+- **a living town plan** – hills, brooks, lanes to farmsteads, signposts with the direction and the next town, season and weather, four saved variants;
+- **underground** – below towns (up to 2 levels) with secret exits and tunnels to other towns, standalone (up to 6 levels), editable.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
 
@@ -60,7 +61,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (147) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (149) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -79,6 +80,7 @@ All screenshots taken during development (147) – [docs/screenshots](docs/scree
 - [States and war zones](#states-and-war-zones)
 - [Physical map (layer)](#physical-map-layer)
 - [Ocean currents](#ocean-currents)
+- [Underground](#underground)
 - [Hexes](#hexes)
 - [Events and timeline](#events-and-timeline)
 - [Journey planning](#journey-planning)
@@ -312,6 +314,31 @@ The layer is switched on and off with the eye icon, and its intensity with **“
 - Each current gets a name after the nearest region or state (e.g. “Warm Aradija Current” („Šiltoji Aradijos srovė“)); if there is nothing nearby, an invented one.
 - Arrows show the direction of flow; the name is written along the current.
 - **“+ Warm current” / “+ Cold current”** („+ Šilta srovė“ / „+ Šalta srovė“) – draw by hand (drag in the direction of flow). After selecting a current, you can switch it between warm and cold and change its name.
+
+## Underground
+
+In old times cellars and tunnels were dug beneath towns, leading out beyond the walls. The editor can generate an underground and let you edit it.
+
+**Below a town** (in the town plan – **“⛏ Underground”**) – up to **2 levels**:
+
+- level 1 – cellars under important buildings (a crypt under the church, a vault under the castle or manor, a prison under a tower, storerooms, the inn's cellar), a cistern under the square, corridors joining them and **secret exits beyond the walls**; a faint shadow of the town plan helps with orientation;
+- level 2 – catacombs, crypts, a prison, a shrine; the stairs down and up line up;
+- **tunnels to other towns** – on the right, “Tunnels to other towns” → choose a town → “Connect”. The tunnel runs to the edge of the plan in that town's direction, with a label (direction, distance); the link works both ways – it also shows in the other town's underground.
+
+**Standalone underground** (select any map symbol – ruins, a mountain, a mine, a fortress – and press **“⛏ Underground”**) – up to **6 levels**: rooms, halls, crypts; deeper down – caves with irregular edges and winding passages; in mines – shafts and mine carts; the deepest level has a treasury.
+
+**Editing** – each level separately (the “1 2 …” buttons, “Levels” – how many):
+
+- **Select and drag** – rooms, corridors, symbols, labels; Delete – remove; Ctrl+Z – undo;
+- **Room** – drag a rectangle (a room never overlaps another); for the selected room – its kind and name (numbered in the legend);
+- **Corridor** – click points, double-click or Enter to finish;
+- **Symbol** – stairs, doors, secret doors, chest, coffin, well, trap, altar, statue, grate, bones, barrels, mine cart, exit;
+- **Label**, **Delete**, **Another variant** (regenerate).
+
+The legend (room kinds and symbols) is drawn on the plan – no labels next to symbols. The underground is saved with the map and exports to PNG and PDF.
+
+![Underground below a town](docs/screenshots/148_underground_city.webp)
+![Standalone underground – caves](docs/screenshots/149_dungeon_caves.webp)
 
 ## Hexes
 
@@ -704,7 +731,7 @@ In the **“Languages and texts”** („Kalbos ir tekstai“) section you can:
 
 Changes are saved in this browser (`localStorage`, key `engarde_i18n`), separately from the map, so they survive editor updates.
 
-Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (907), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
+Translations in the repository – `i18n/<kalba>.json`. The key is the Lithuanian text; `i18n/keys.json` is the list of all texts (961), `i18n/names.json` – the map names. `build.py` embeds the translations into `app/index.html`. What is drawn on the map is translated too: the legend, the projection description, the coordinate letters (Š/P/R/V → N/S/E/W, etc.).
 
 | English | Japanese |
 |---|---|
@@ -818,7 +845,7 @@ Tools (Python; 11 tests, including the server API, backup and restore):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 117 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
+Editor in the browser (Playwright; 120 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
 
 ```bash
 python3 tools/serve.py

@@ -693,6 +693,37 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Atsarginė kopija: „⭳ Atsisiųsti atsarginę kopiją“ – visas žemėlapis, failas su data', /^caldrith_kopija_\d{4}-\d\d-\d\d_\d{4}\.json$/.test(dl.suggestedFilename()) && j.feats.length === n && Array.isArray(j.layers) && errs.length === 0, dl.suggestedFilename() + ' ' + j.feats.length + '/' + n + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 32. Požemiai: po miestu (≤2 lygiai) su slaptais išėjimais ir tuneliu į kitą miestą; atskiri (≤6 lygiai); redagavimas, niekas neužlipa
+  { const { ctx, p, errs } = await fresh(b);
+    await p.evaluate(() => openCityView(S.feats.filter(f => isCity(f)).find(f => cityType(f) === 'city') || S.feats.find(f => isCity(f)))); await p.waitForTimeout(300);
+    await p.click('#cvUnder'); await p.waitForTimeout(300);
+    const u = await p.evaluate(() => { const r = dngData.rec, L = r.levels[0], ov = [];
+      for (let i = 0; i < L.rooms.length; i++) for (let j = i + 1; j < L.rooms.length; j++) if (dRect(L.rooms[i], L.rooms[j], 0)) ov.push('room');
+      for (let i = 0; i < L.marks.length; i++) for (let j = i + 1; j < L.marks.length; j++) if (Math.hypot(L.marks[i].x - L.marks[j].x, L.marks[i].y - L.marks[j].y) < 14) ov.push('mark');
+      return { lv: r.levels.length, rooms: L.rooms.length, exits: L.marks.filter(m => m.k === 'exit').length, secret: L.cor.filter(c => c.secret).length, down: L.marks.some(m => m.k === 'down'), up2: r.levels[1] ? r.levels[1].marks.some(m => m.k === 'up') : null, max: $('dgDepth').options.length, ov: ov.length }; });
+    await p.click('#dgLink'); await p.waitForTimeout(200);
+    const tl = await p.evaluate(() => { const g = dngLinks()[0]; return { n: dngLinks().length, back: g && (S.cities[g.id] || {}).under ? 1 : 0, tun: dngTunnels(dLevel()).length }; });
+    // redagavimas: naujas kambarys tempiant, ženklas, užrašas; kambarys ant kito – atmetamas
+    const pt = async (x, y) => p.evaluate(([x, y]) => { const c = $('cityCv'), b = c.getBoundingClientRect(), L = dLevel(), sc = Math.min(b.width / L.W, b.height / L.H); return [b.left + (b.width - L.W * sc) / 2 + x * sc, b.top + (b.height - L.H * sc) / 2 + y * sc]; }, [x, y]);
+    const free = await p.evaluate(() => { const L = dLevel(); for (let y = 80; y < 860; y += 20) for (let x = 40; x < 1300; x += 20) { const r = { x, y, w: 70, h: 50 }; if (dngRoomFree(r)) return [x, y]; } return null; });
+    await p.click('[data-dtool="room"]'); const a = await pt(free[0], free[1]), z = await pt(free[0] + 70, free[1] + 50);
+    await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move(z[0], z[1], { steps: 6 }); await p.mouse.up();
+    const n1 = await p.evaluate(() => dLevel().rooms.length);
+    const r0 = await p.evaluate(() => { const r = dLevel().rooms[0]; return [r.x + 5, r.y + 5]; }); await p.click('[data-dtool="room"]'); const b1 = await pt(r0[0], r0[1]), b2 = await pt(r0[0] + 60, r0[1] + 40);
+    await p.mouse.move(b1[0], b1[1]); await p.mouse.down(); await p.mouse.move(b2[0], b2[1], { steps: 6 }); await p.mouse.up();
+    const n2 = await p.evaluate(() => dLevel().rooms.length);
+    await p.click('[data-dtool="mark"]'); await p.click('[data-dmk="altar"]'); const m1 = await pt(free[0] + 35, free[1] + 25); await p.mouse.click(m1[0], m1[1]);
+    const ed = await p.evaluate(() => ({ altar: dLevel().marks.some(m => m.k === 'altar'), edited: !!dLevel().edited, saved: !!cityRec(cityF).under.levels[0].edited }));
+    // atskiri požemiai: iki 6 lygių
+    await p.evaluate(() => { const f = S.feats.find(f => f.t === 'pt' && !isCity(f)); dngOpen(f, 'dng'); }); await p.waitForTimeout(200);
+    await p.selectOption('#dgDepth', '6'); await p.waitForTimeout(200);
+    const w = await p.evaluate(() => { const r = dngData.rec; return { lv: r.levels.length, max: $('dgDepth').options.length, stairs: r.levels.slice(0, -1).every((L, i) => { const d = L.marks.find(m => m.k === 'down'), u2 = r.levels[i + 1].marks.find(m => m.k === 'up'); return d && u2 && Math.hypot(d.x - u2.x, d.y - u2.y) < 1; }), treasure: r.levels[5].rooms.some(q => q.k === 'treasure') }; });
+    await p.click('[data-dlv="5"]'); await p.waitForTimeout(150);
+    ok('Požemiai po miestu: ≤2 lygiai, rūsiai, slapti išėjimai, laiptai tarp lygių, niekas neužlipa', u.lv >= 1 && u.max === 2 && u.rooms >= 4 && u.exits >= 1 && u.secret === u.exits && (u.lv < 2 || (u.down && u.up2)) && u.ov === 0, JSON.stringify(u));
+    ok('Požemiai: tunelis į kitą miestą (abipusis), redagavimas – kambarys, ženklas; kambarys ant kito atmetamas', tl.n === 1 && tl.tun === 1 && n1 === u.rooms + 1 && n2 === n1 && ed.altar && ed.edited && ed.saved, JSON.stringify({ tl, n1, n2, ed }));
+    ok('Atskiri požemiai: iki 6 lygių, laiptai sutampa tarp lygių, apačioje – lobynas', w.lv === 6 && w.max === 6 && w.stairs && w.treasure && errs.length === 0, JSON.stringify(w) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {
