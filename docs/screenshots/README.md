@@ -151,3 +151,5 @@ Visi kūrimo metu padaryti ekrano vaizdai, chronologine tvarka (2026-12-12–13)
 | 145 | [145_hexes.webp](145_hexes.webp) | Šešiakampių duomenys: spalvinimas pagal dangą, pažymėtas šešiakampis (kalnai, geležis, auksas), valstybės suvestinė |
 | 146 | [146_city_autumn.webp](146_city_autumn.webp) | Miesto planas rudenį: kalvos, upelis į tvenkinį, keliukai iki sodybų, kelrodžiai (runų akmuo, medinis stulpas) su kryptimi ir kitu miestu |
 | 147 | [147_city_winter_snow.webp](147_city_winter_snow.webp) | Tas pats miestas žiemą, sninga: apsnigti stogai, laukai ir eglės, užšalęs tvenkinys |
+| 148 | [148_underground_city.webp](148_underground_city.webp) | Požemiai po Kapernik (1 lygis): rūsiai, kripta su karstais, cisterna, slapti išėjimai už sienų, tunelis į Raveno; miesto plano šešėlis orientacijai |
+| 149 | [149_dungeon_caves.webp](149_dungeon_caves.webp) | Atskiri požemiai, 6 lygis iš 6: urvai, vingiuotos perėjos, lobynas |
