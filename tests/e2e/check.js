@@ -705,7 +705,7 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     const tl = await p.evaluate(() => { const g = dngLinks()[0]; return { n: dngLinks().length, back: g && (S.cities[g.id] || {}).under ? 1 : 0, tun: dngTunnels(dLevel()).length }; });
     // redagavimas: naujas kambarys tempiant, ženklas, užrašas; kambarys ant kito – atmetamas
     const pt = async (x, y) => p.evaluate(([x, y]) => { const c = $('cityCv'), b = c.getBoundingClientRect(), L = dLevel(), sc = Math.min(b.width / L.W, b.height / L.H); return [b.left + (b.width - L.W * sc) / 2 + x * sc, b.top + (b.height - L.H * sc) / 2 + y * sc]; }, [x, y]);
-    const free = await p.evaluate(() => { const L = dLevel(); for (let y = 80; y < 860; y += 20) for (let x = 40; x < 1300; x += 20) { const r = { x, y, w: 70, h: 50 }; if (dngRoomFree(r)) return [x, y]; } return null; });
+    const free = await p.evaluate(() => { for (let y = 80; y < 860; y += 20) for (let x = 40; x < 1300; x += 20) { const r = { x, y, w: 70, h: 50 }; if (dngRoomFree(r)) return [x, y]; } return null; });
     await p.click('[data-dtool="room"]'); const a = await pt(free[0], free[1]), z = await pt(free[0] + 70, free[1] + 50);
     await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move(z[0], z[1], { steps: 6 }); await p.mouse.up();
     const n1 = await p.evaluate(() => dLevel().rooms.length);
