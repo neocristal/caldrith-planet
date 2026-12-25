@@ -16,6 +16,11 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
 - Legenda plane (kambarių rūšys ir ženklai), PNG ir PDF eksportas (`pozemiai_<lygis>_lygis_<vardas>`).
 - 3 nauji naršyklės patikrinimai (iš viso 120). Ekrano vaizdai 148–149.
 
+### Pakeista
+- **GitHub Actions veiksmai atnaujinti** (Dependabot PR #40–#44): `actions/setup-python` 5 → 7, `actions/setup-node` 4 → 7, `actions/upload-artifact` 4 → 7, `actions/configure-pages` 5 → 6, `actions/deploy-pages` 4 → 5 – nebėra „Node.js 20 is deprecated“ perspėjimų; patikrinta, kad „dist“ ZIP paketai kuriami.
+- SECURITY.md: palaikoma versija – 1.30.x.
+- CodeQL: ištaisytos paskutinės kokybės pastabos (nenaudojami kintamieji); vietoje su CodeQL 2.27.7 – 0 įspėjimų visuose rinkiniuose (numatytasis, išplėstinis saugumo, „security-and-quality“) JavaScript, Python ir GitHub Actions kodui.
+
 ## [1.29.1] – 2026-12-24
 
 ### Pridėta

@@ -4,8 +4,8 @@
 
 | Versija | Palaikoma |
 |---|---|
-| 1.28.x | ✅ |
-| < 1.28 | ❌ (atnaujinkite į naujausią – žr. [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją)) |
+| 1.30.x | ✅ |
+| < 1.30 | ❌ (atnaujinkite į naujausią – žr. [SERVER.md](SERVER.md#4-atnaujinti-į-naują-versiją)) |
 
 ## Kaip pranešti apie spragą
 
