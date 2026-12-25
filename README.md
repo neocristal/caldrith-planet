@@ -859,7 +859,7 @@ node tests/e2e/check.js http://localhost:31101/
 
 Kitoje naršyklėje: `BROWSER=firefox` arba `BROWSER=webkit` prieš komandą. GitHub Actions paleidžia visas tris naršykles ir dar patikrina, ar `app/index.html` sutampa su `app_template.html` (perstatytas per `build.py`).
 
-**Saugumas.** CodeQL (`.github/workflows/codeql.yml`, išplėstinis saugumo rinkinys) po kiekvieno pakeitimo ir kas savaitę skenuoja JavaScript, Python ir GitHub Actions kodą (*Security → Code scanning*); darbo eigų `GITHUB_TOKEN` teisės apribotos iki būtinų. Kaip pranešti apie spragą ir ką saugo serveris – [SECURITY.md](SECURITY.md).
+**Saugumas.** CodeQL (`.github/workflows/codeql.yml`, išplėstinis saugumo rinkinys) po kiekvieno pakeitimo ir kas savaitę skenuoja JavaScript, Python ir GitHub Actions kodą (*Security → Code scanning*); darbo eigų `GITHUB_TOKEN` teisės apribotos iki būtinų. Pull request'us dar tikrina GitHub AI Scan; jo rasti įspėjimai (XSS, serverio lenktynių sąlyga ir išteklių ribos) ištaisyti 1.30.1. Redaktorius visus svetimus duomenis (importuotus ar iš bendro žemėlapio) įrašo kaip tekstą arba pabėgtus, serveris vienu metu aptarnauja iki 32 užklausų su 30 s laiko riba. Kaip pranešti apie spragą ir ką saugo serveris – [SECURITY.md](SECURITY.md).
 
 ## Duomenų formatas
 

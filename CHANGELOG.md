@@ -23,6 +23,10 @@ Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijo
   - naršyklėje – pavojingi duomenys (`"><img onerror=…>` spalvose, pavadinimuose, laukuose) nevykdomi;
   - Python – `snapshot()`, užklausų riba, saugus įterpimas. Iš viso 121 naršyklės ir 13 Python patikrinimų.
 
+### Pakeista
+- README ir README.en.md: skyrius „Saugumas“ – AI Scan, svetimų duomenų pabėgimas, serverio užklausų ribos.
+- Pirmoji GitHub laida – [v1.30.0](https://github.com/neocristal/caldrith-planet/releases/tag/v1.30.0) (darbo eiga „Sukurti laidą“) su trimis ZIP paketais.
+
 ## [1.30.0] – 2026-12-24
 
 ### Pridėta

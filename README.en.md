@@ -857,7 +857,7 @@ node tests/e2e/check.js http://localhost:31101/
 
 In another browser: `BROWSER=firefox` or `BROWSER=webkit` before the command. GitHub Actions runs all three browsers and also checks that `app/index.html` matches `app_template.html` (rebuilt with `build.py`).
 
-**Security.** CodeQL (`.github/workflows/codeql.yml`, the extended security suite) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
+**Security.** CodeQL (`.github/workflows/codeql.yml`, the extended security suite) scans the JavaScript, Python and GitHub Actions code after every change and weekly (*Security → Code scanning*); the workflows' `GITHUB_TOKEN` permissions are limited to what is needed. Pull requests are also checked by GitHub AI Scan; the alerts it found (XSS, a race condition and resource limits in the server) were fixed in 1.30.1. The editor writes all outside data (imported or from the shared map) as text or escaped, and the server handles up to 32 requests at a time with a 30 s timeout. How to report a vulnerability and what the server protects – [SECURITY.md](SECURITY.md) (in Lithuanian).
 
 ## Data format
 
