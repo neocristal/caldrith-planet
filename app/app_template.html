@@ -1082,8 +1082,8 @@ function openCityView(f, keep) {
   if (CVMODE !== 'env') {                       // metų laikas, oras ir variantai
     const r = cityRec(f), box = document.createElement('div'); box.className = 'cvOpts';
     const opt = (L, v) => L.map(([k, t]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(tr(t)) + '</option>').join('');
-    box.innerHTML = '<div class="row"><label for="cvSea">' + tr('Metų laikas') + '</label><select id="cvSea">' + opt(CSEA_OPTS, r.sea == null ? 'map' : r.sea) + '</select></div><div class="row"><label for="cvWx">' + tr('Oras') + '</label><select id="cvWx">' + opt(CWX_OPTS, r.wx || '') + '</select></div>';
-    const vs = r.vars || []; if (vs.length > 1) { const vb = document.createElement('div'); vb.className = 'cvVars'; vb.innerHTML = '<span class="small">' + tr('Variantai') + ':</span> ' + vs.map((v, i) => '<button data-cvv="' + i + '"' + (i === (r.vi || 0) ? ' class="on"' : '') + ' title="' + esc(tr(i ? 'Vėlesnis variantas' : 'Pirmasis variantas')) + '">' + (i + 1) + (v.plan && v.plan.edited ? ' ✎' : '') + '</button>').join(''); box.append(vb); }
+    box.innerHTML = '<div class="row"><label for="cvSea">' + esc(tr('Metų laikas')) + '</label><select id="cvSea">' + opt(CSEA_OPTS, r.sea == null ? 'map' : r.sea) + '</select></div><div class="row"><label for="cvWx">' + esc(tr('Oras')) + '</label><select id="cvWx">' + opt(CWX_OPTS, r.wx || '') + '</select></div>';
+    const vs = r.vars || []; if (vs.length > 1) { const vb = document.createElement('div'); vb.className = 'cvVars'; vb.innerHTML = '<span class="small">' + esc(tr('Variantai')) + ':</span> ' + vs.map((v, i) => '<button data-cvv="' + i + '"' + (i === (r.vi || 0) ? ' class="on"' : '') + ' title="' + esc(tr(i ? 'Vėlesnis variantas' : 'Pirmasis variantas')) + '">' + (i + 1) + (v.plan && v.plan.edited ? ' ✎' : '') + '</button>').join(''); box.append(vb); }
     $('cityInfo').insertBefore(box, $('cityInfo').querySelector('.cvHint'));
     $('cvSea').onchange = e => { r.sea = e.target.value === 'map' ? null : e.target.value; if (r.sea == null) delete r.sea; changed(); drawCity(); };
     $('cvWx').onchange = e => { if (e.target.value) r.wx = e.target.value; else delete r.wx; changed(); drawCity(); };
@@ -1354,7 +1354,7 @@ function cedPanel() {
   for (const [k, t] of CED_TOOLS) html += '<button data-ct="' + k + '"' + (CED.tool === k ? ' class="on"' : '') + '>' + esc(tr(t)) + '</button>';
   html += '</div><p class="small" style="margin:6px 0">' + esc(tr(CED_HINT[CED.tool])) + '</p>';
   if (CED.tool === 'put' || CED.tool === 'tree') {
-    html += '<div class="row"><label for="cedSz">' + esc(tr('Dydis')) + '</label><input type="range" id="cedSz" min="0.4" max="3" step="0.1" value="' + CED.sz + '"></div><div id="cedPal">';
+    html += '<div class="row"><label for="cedSz">' + esc(tr('Dydis')) + '</label><input type="range" id="cedSz" min="0.4" max="3" step="0.1" value="' + esc(CED.sz) + '"></div><div id="cedPal">';
     for (const [g, list] of CED_PAL) { const ks = list.split(' ').map(cedKey).filter(Boolean); if (!ks.length || (CED.tool === 'tree' && g !== 'Medžiai ir gamta')) continue; html += '<div class="small" style="margin:6px 0 2px">' + esc(tr(g)) + '</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px">';
       for (const k of [...new Set(ks)]) html += '<button data-cs="' + esc(k) + '" title="' + esc(tr((SYM[k] && SYM[k][0]) || k)) + '" style="padding:1px;height:40px;background:#f0e5c9;border-color:' + (CED.sym === k ? 'var(--accent);outline:2px solid var(--accent)' : '#b9ab86') + '"><canvas width="68" height="68" style="width:34px;height:34px;pointer-events:none"></canvas></button>';
       html += '</div>'; }
@@ -1363,9 +1363,9 @@ function cedPanel() {
     const nm = h.t === 'items' ? (h.o.n || '') : h.t === 'labels' ? (h.o.t || '') : (h.o.n || '');
     html += '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:6px"><div class="small">' + esc(tr({ items: 'Pastatas', labels: 'Užrašas', streets: 'Gatvė', roads: 'Pagrindinė gatvė', rivers: 'Upė', river: 'Upė', lakes: 'Ežeras' }[h.t])) + (h.t === 'items' ? ' · ' + esc(tr((SYM[h.o.k] && SYM[h.o.k][0]) || h.o.k)) : '') + '</div>';
     if (h.t === 'items' || h.t === 'labels') html += '<div class="row"><label for="cedName">' + esc(tr(h.t === 'items' ? 'Pavadinimas' : 'Tekstas')) + '</label><input type="text" id="cedName" value="' + esc(nm) + '" placeholder="' + esc(tr(h.t === 'items' ? 'pvz. Rotušė – bus legendoje' : 'Užrašas')) + '"></div>';
-    if (h.t === 'items') html += '<div class="row"><label for="cedISz">' + esc(tr('Dydis')) + '</label><input type="range" id="cedISz" min="0.4" max="3.5" step="0.1" value="' + h.o.sz + '"></div>';
-    if (h.t === 'labels') html += '<div class="row"><label for="cedLSz">' + esc(tr('Dydis')) + '</label><input type="range" id="cedLSz" min="10" max="48" step="1" value="' + (h.o.s || 18) + '"></div>';
-    if (h.t === 'rivers') html += '<div class="row"><label for="cedRW">' + esc(tr('Plotis')) + '</label><input type="range" id="cedRW" min="6" max="60" step="1" value="' + (h.o.w || 22) + '"></div>';
+    if (h.t === 'items') html += '<div class="row"><label for="cedISz">' + esc(tr('Dydis')) + '</label><input type="range" id="cedISz" min="0.4" max="3.5" step="0.1" value="' + esc(h.o.sz) + '"></div>';
+    if (h.t === 'labels') html += '<div class="row"><label for="cedLSz">' + esc(tr('Dydis')) + '</label><input type="range" id="cedLSz" min="10" max="48" step="1" value="' + esc(h.o.s || 18) + '"></div>';
+    if (h.t === 'rivers') html += '<div class="row"><label for="cedRW">' + esc(tr('Plotis')) + '</label><input type="range" id="cedRW" min="6" max="60" step="1" value="' + esc(h.o.w || 22) + '"></div>';
     html += '<div class="row">' + (h.t === 'items' || h.t === 'labels' ? '<button id="cedRotL" title="[">↺</button><button id="cedRotR" title="]">↻</button>' : '') + '<button id="cedDel">🗑 ' + esc(tr('Ištrinti')) + '</button></div></div>'; }
   const n = cityData.items.filter(it => it.n).length;
   html += '<div class="row" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><button id="cedUndo"' + (CED.undo.length ? '' : ' disabled') + '>↶ ' + esc(tr('Atšaukti')) + '</button><button id="cedReset" title="' + esc(tr('Išmesti rankinius pakeitimus ir vėl sugeneruoti planą')) + '">' + esc(tr('Atkurti sugeneruotą')) + '</button><button id="cedDone" class="on">' + esc(tr('Baigti')) + '</button></div>';
@@ -1798,19 +1798,19 @@ function dngPanel() {
   if (!dngData) return; const { kind, rec } = dngData, L = dLevel(), max = kind === 'under' ? 2 : 6, P = $('cityInfo');
   const T = [['sel', 'Žymėti ir tampyti'], ['room', 'Kambarys'], ['cor', 'Koridorius'], ['mark', 'Ženklas'], ['label', 'Užrašas'], ['del', 'Trinti']];
   let h = '<h2 style="margin:0 0 6px;font:600 16px var(--map);color:var(--accent)">' + esc(tr('Požemiai')) + '</h2>';
-  h += '<div class="row"><label for="dgDepth">' + tr('Lygių') + '</label><select id="dgDepth">' + Array.from({ length: max }, (_, i) => '<option' + (i + 1 === rec.levels.length ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select></div>';
-  h += '<div class="cvVars"><span class="small">' + tr('Lygis') + ':</span> ' + rec.levels.map((l, i) => '<button data-dlv="' + i + '"' + (i === DNG.lv ? ' class="on"' : '') + '>' + (i + 1) + (l.edited ? ' ✎' : '') + '</button>').join('') + '</div>';
+  h += '<div class="row"><label for="dgDepth">' + esc(tr('Lygių')) + '</label><select id="dgDepth">' + Array.from({ length: max }, (_, i) => '<option' + (i + 1 === rec.levels.length ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select></div>';
+  h += '<div class="cvVars"><span class="small">' + esc(tr('Lygis')) + ':</span> ' + rec.levels.map((l, i) => '<button data-dlv="' + i + '"' + (i === DNG.lv ? ' class="on"' : '') + '>' + (i + 1) + (l.edited ? ' ✎' : '') + '</button>').join('') + '</div>';
   h += '<div class="tools" style="display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px">' + T.map(([k, t]) => '<button data-dtool="' + k + '"' + (DNG.tool === k ? ' class="on"' : '') + '>' + esc(tr(t)) + '</button>').join('') + '</div>';
   const hint = { sel: 'Spustelėkite kambarį, ženklą, koridorių ar užrašą ir tempkite. Delete – ištrinti.', room: 'Tempkite stačiakampį – naujas kambarys (neužlipa ant kitų).', cor: 'Spaudinėkite taškus, dukart spustelėkite arba Enter – baigti.', mark: 'Pasirinkite ženklą ir spustelėkite plane.', label: 'Spustelėkite plane – naujas užrašas.', del: 'Spustelėkite, ką ištrinti.' }[DNG.tool];
   h += '<p class="small" style="margin:0 0 8px">' + esc(tr(hint)) + (DNG.note ? '<br><b>' + esc(DNG.note) + '</b>' : '') + '</p>';
   if (DNG.tool === 'mark') h += '<div style="display:flex;flex-wrap:wrap;gap:4px">' + Object.keys(DMARK).filter(k => k !== 'tunnel').map(k => '<button data-dmk="' + k + '" title="' + esc(tr(DMARK[k])) + '" style="padding:1px;height:36px;width:40px;background:#efe4c6;border-color:' + (DNG.mk === k ? 'var(--accent);outline:2px solid var(--accent)' : '#b9ab86') + '"><canvas width="68" height="60" style="width:34px;height:30px"></canvas></button>').join('') + '</div>';
   const s = DNG.sel; if (s && (s.t === 'rooms' || s.t === 'labels')) {
-    if (s.t === 'rooms') h += '<div class="row" style="margin-top:8px"><label for="dgKind">' + tr('Rūšis') + '</label><select id="dgKind">' + Object.keys(DKIND).map(k => '<option value="' + k + '"' + (s.o.k === k ? ' selected' : '') + '>' + esc(tr(DKIND[k][0])) + '</option>').join('') + '</select></div>';
+    if (s.t === 'rooms') h += '<div class="row" style="margin-top:8px"><label for="dgKind">' + esc(tr('Rūšis')) + '</label><select id="dgKind">' + Object.keys(DKIND).map(k => '<option value="' + k + '"' + (s.o.k === k ? ' selected' : '') + '>' + esc(tr(DKIND[k][0])) + '</option>').join('') + '</select></div>';
     h += '<div class="row"><label for="dgName">' + tr(s.t === 'rooms' ? 'Pavadinimas' : 'Tekstas') + '</label><input id="dgName" value="' + esc(s.t === 'rooms' ? s.o.n || '' : s.o.t || '') + '" placeholder="' + esc(tr(s.t === 'rooms' ? 'pvz. Vyskupo kripta' : 'Užrašas')) + '"></div>'; }
   if (kind === 'under') { const links = dngLinks(), f = dngData.f, p = f.p[0], cand = S.feats.filter(g => g !== f && isCity(g) && !links.includes(g)).map(g => [g, Math.hypot(g.p[0][0] - p[0], g.p[0][1] - p[1])]).sort((a, b) => a[1] - b[1]).slice(0, 20);
-    h += '<div class="dgSep"></div><div class="small" style="margin:0 0 4px">' + tr('Tuneliai į kitus miestus') + '</div>' + links.map(g => '<div class="row" style="margin:2px 0"><span style="flex:1">⇢ ' + esc(nameOf(g) || '') + '</span><button data-dun="' + g.id + '" title="' + esc(tr('Pašalinti tunelį')) + '">✕</button></div>').join('');
-    h += '<div class="row"><select id="dgLinkTo" style="flex:1">' + cand.map(([g, d]) => '<option value="' + g.id + '">' + esc(nameOf(g) || '') + ' · ' + Math.round(d * kmPerUnit()) + ' km</option>').join('') + '</select><button id="dgLink">' + tr('Sujungti') + '</button></div>'; }
-  h += '<div class="dgSep"></div><div class="row"><button id="dgUndo"' + (DNG.undo.length ? '' : ' disabled') + '>↶ ' + tr('Atšaukti') + '</button><button id="dgRegen" title="' + esc(tr('Sugeneruoti visus lygius iš naujo')) + '">' + tr('Kitas variantas') + '</button></div>';
+    h += '<div class="dgSep"></div><div class="small" style="margin:0 0 4px">' + esc(tr('Tuneliai į kitus miestus')) + '</div>' + links.map(g => '<div class="row" style="margin:2px 0"><span style="flex:1">⇢ ' + esc(nameOf(g) || '') + '</span><button data-dun="' + g.id + '" title="' + esc(tr('Pašalinti tunelį')) + '">✕</button></div>').join('');
+    h += '<div class="row"><select id="dgLinkTo" style="flex:1">' + cand.map(([g, d]) => '<option value="' + g.id + '">' + esc(nameOf(g) || '') + ' · ' + Math.round(d * kmPerUnit()) + ' km</option>').join('') + '</select><button id="dgLink">' + esc(tr('Sujungti')) + '</button></div>'; }
+  h += '<div class="dgSep"></div><div class="row"><button id="dgUndo"' + (DNG.undo.length ? '' : ' disabled') + '>↶ ' + esc(tr('Atšaukti')) + '</button><button id="dgRegen" title="' + esc(tr('Sugeneruoti visus lygius iš naujo')) + '">' + esc(tr('Kitas variantas')) + '</button></div>';
   P.innerHTML = h;
   P.querySelectorAll('[data-dlv]').forEach(b => b.onclick = () => { DNG.lv = +b.dataset.dlv; DNG.sel = null; DNG.draft = null; dngPanel(); drawDungeon(); });
   P.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => { DNG.tool = b.dataset.dtool; DNG.draft = null; DNG.note = ''; dngPanel(); drawDungeon(); });
@@ -3833,9 +3833,9 @@ function tripRun() {
   if (!fa || !fb || fa === fb) { out.textContent = tr('Pasirinkite dvi skirtingas gyvenvietes.'); return; }
   const R = tripPlan(fa.p[0], fb.p[0], mode); if (R.err) { TRIP = null; draw(); out.textContent = tr(R.err); return; }
   TRIP = Object.assign(R, { from: nameOf(fa), to: nameOf(fb) }); draw();
-  const parts = Object.entries(R.by).filter(e => e[1] > 0.5).sort((p, q) => q[1] - p[1]).map(([c, km]) => tr(TERR[c] ? TERR[c][0] : c) + ' ' + Math.round(km / R.km * 100) + ' %');
-  let h = '<b>' + esc(TRIP.from) + ' → ' + esc(TRIP.to) + '</b>: ' + kmTxt(R.km) + ', ' + dNum(R.days) + ' ' + tr('d.') + ' ' + tr(TRIP_MODE[mode]) + (parts.length ? '<br>' + parts.join(', ') : '');
-  if (R.stops.length) { h += '<ol style="margin:6px 0 0;padding-left:20px">'; for (const s of R.stops.slice(0, 60)) h += '<li>' + kmTxt(s.km) + ' · ' + (mode === 'ship' ? tr('jūroje') : s.stay ? tr('nakvynė:') + ' ' + esc(s.stay) : s.kind ? tr('nakvynė kaime') : tr('nakvynė lauke')) + '</li>'; h += '</ol>'; if (R.stops.length > 60) h += '…'; }
+  const parts = Object.entries(R.by).filter(e => e[1] > 0.5).sort((p, q) => q[1] - p[1]).map(([c, km]) => esc(tr(TERR[c] ? TERR[c][0] : c)) + ' ' + Math.round(km / R.km * 100) + ' %');
+  let h = '<b>' + esc(TRIP.from) + ' → ' + esc(TRIP.to) + '</b>: ' + kmTxt(R.km) + ', ' + dNum(R.days) + ' ' + esc(tr('d.')) + ' ' + esc(tr(TRIP_MODE[mode])) + (parts.length ? '<br>' + parts.join(', ') : '');
+  if (R.stops.length) { h += '<ol style="margin:6px 0 0;padding-left:20px">'; for (const s of R.stops.slice(0, 60)) h += '<li>' + kmTxt(s.km) + ' · ' + (mode === 'ship' ? esc(tr('jūroje')) : s.stay ? esc(tr('nakvynė:')) + ' ' + esc(s.stay) : s.kind ? esc(tr('nakvynė kaime')) : tr('nakvynė lauke')) + '</li>'; h += '</ol>'; if (R.stops.length > 60) h += '…'; }
   out.innerHTML = h;
 }
 function drawTrip() {
@@ -4031,7 +4031,7 @@ function hxUi() {
     let h = '<div class="small">Q' + g.q + ' R' + g.r + '</div>';
     h += '<div class="row"><label for="hxT">' + esc(tr('Danga')) + '</label><select id="hxT" style="flex:1"><option value="">' + esc(tr('Pagal žemėlapį')) + ' (' + esc(tr(HTERR[hxAuto().get(g.k) ? hxAuto().get(g.k).t : 'water'][0])) + ')</option>' + Object.keys(HTERR).map(k => '<option value="' + k + '"' + (!g.tAuto && g.t === k ? ' selected' : '') + '>' + esc(tr(HTERR[k][0])) + '</option>').join('') + '</select></div>';
     const ownSel = g.ownAuto ? '' : g.own == null ? '__none' : typeof g.own === 'number' ? String(g.own) : '__txt';
-    h += '<div class="row"><label for="hxO">' + esc(tr('Valdytojas')) + '</label><select id="hxO" style="flex:1"><option value="">' + esc(tr('Pagal valstybės ribas')) + (g.ownAuto && g.own != null ? ' (' + esc(hxOwnName(g.own)) + ')' : '') + '</option><option value="__none"' + (ownSel === '__none' ? ' selected' : '') + '>' + esc(tr('Niekieno')) + '</option>' + states.map(f => '<option value="' + f.id + '"' + (ownSel === String(f.id) ? ' selected' : '') + '>' + esc(nameOf(f) || f.n || '?') + '</option>').join('') + '<option value="__txt"' + (ownSel === '__txt' ? ' selected' : '') + '>' + esc(tr('Kitas (įrašyti)…')) + '</option></select></div>';
+    h += '<div class="row"><label for="hxO">' + esc(tr('Valdytojas')) + '</label><select id="hxO" style="flex:1"><option value="">' + esc(tr('Pagal valstybės ribas')) + (g.ownAuto && g.own != null ? ' (' + esc(hxOwnName(g.own)) + ')' : '') + '</option><option value="__none"' + (ownSel === '__none' ? ' selected' : '') + '>' + esc(tr('Niekieno')) + '</option>' + states.map(f => '<option value="' + esc(f.id) + '"' + (ownSel === String(f.id) ? ' selected' : '') + '>' + esc(nameOf(f) || f.n || '?') + '</option>').join('') + '<option value="__txt"' + (ownSel === '__txt' ? ' selected' : '') + '>' + esc(tr('Kitas (įrašyti)…')) + '</option></select></div>';
     h += '<div class="row" id="hxOTr" style="' + (ownSel === '__txt' ? '' : 'display:none') + '"><input type="text" id="hxOT" value="' + esc(typeof g.own === 'string' ? g.own : '') + '" placeholder="' + esc(tr('pvz. Laisvasis miestas, gentis')) + '" style="flex:1"></div>';
     h += '<div class="small" style="margin-top:6px">' + esc(tr('Ištekliai')) + '</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px 8px">' + Object.keys(HRES).map(k => '<label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-hr="' + k + '"' + (g.res.includes(k) ? ' checked' : '') + '>' + HRES[k][0] + ' ' + esc(tr(HRES[k][1])) + '</label>').join('') + '</div>';
     h += '<div class="row"><textarea id="hxN" rows="2" placeholder="' + esc(tr('Pastaba (pvz. kas čia gyvena, kas nutiko)')) + '" style="flex:1;background:var(--ink);border:1px solid var(--line);border-radius:4px;color:var(--text);font:inherit;padding:4px 6px">' + esc(g.n) + '</textarea></div>';
@@ -4052,7 +4052,7 @@ function hxSum() {                            // suvestinė pagal valdytojus: š
   for (const k of keys) { const [q, r] = k.split(',').map(Number), g = hxGet(q, r); if (g.own == null || g.t === 'water') continue; const id = typeof g.own === 'number' ? g.own : 's:' + g.own;
     const o = by.get(id) || by.set(id, { name: hxOwnName(g.own), col: hxOwnCol(g.own), n: 0, res: {} }).get(id); o.n++; for (const x of g.res) o.res[x] = (o.res[x] || 0) + 1; }
   const box = $('hxSum'); if (!by.size) { box.innerHTML = '<p class="small" style="margin:4px 0">' + esc(tr('Valstybių su šešiakampiais dar nėra.')) + '</p>'; return; }
-  box.innerHTML = [...by.values()].sort((a, b) => b.n - a.n).map(o => '<div class="small" style="display:flex;gap:6px;align-items:center;margin:2px 0"><span style="width:10px;height:10px;border-radius:2px;background:' + o.col + ';flex:0 0 auto"></span><b>' + esc(o.name) + '</b>: ' + o.n + ' ' + esc(tr('šešiak.')) + ' (~' + km2Txt(o.n * 2.598 * (HEX * kmPerUnit()) ** 2) + ')' + (Object.keys(o.res).length ? ' · ' + Object.entries(o.res).map(([k, v]) => HRES[k][0] + v).join(' ') : '') + '</div>').join('');
+  box.innerHTML = [...by.values()].sort((a, b) => b.n - a.n).map(o => '<div class="small" style="display:flex;gap:6px;align-items:center;margin:2px 0"><span style="width:10px;height:10px;border-radius:2px;background:' + esc(safeCol(o.col)) + ';flex:0 0 auto"></span><b>' + esc(o.name) + '</b>: ' + o.n + ' ' + esc(tr('šešiak.')) + ' (~' + km2Txt(o.n * 2.598 * (HEX * kmPerUnit()) ** 2) + ')' + (Object.keys(o.res).length ? ' · ' + Object.entries(o.res).map(([k, v]) => HRES[k][0] + v).join(' ') : '') + '</div>').join('');
 }
 function finishDraft() {
   const d = draft; draft = null;
@@ -4121,16 +4121,17 @@ function setView(v) {
   $('vFlat').classList.toggle('on', v === 'flat'); $('vGlobe').classList.toggle('on', v === 'globe'); $('vWorld').classList.toggle('on', v === 'world');
   hint(); draw();
 }
+const safeCol = (c, d) => typeof c === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]{3,20})$/i.test(c.trim()) ? c.trim() : (d || '#888888');   // spalva iš duomenų – tik tikra spalva
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function uiLayers() {
   const box = $('lays'); box.innerHTML = '';
   [...S.layers].reverse().forEach(L => {
     const d = document.createElement('div'); d.className = 'lay' + (L.id === actLay ? ' act' : '');
-    d.innerHTML = `<input type="checkbox" id="lv_${L.id}" title="Rodyti" aria-label="Rodyti sluoksnį" ${L.vis ? 'checked' : ''}>
-      <input type="checkbox" id="lk_${L.id}" title="Užrakinti" aria-label="Užrakinti sluoksnį" ${L.lock ? 'checked' : ''}>
-      <input type="text" id="ln_${L.id}" aria-label="Sluoksnio pavadinimas" value="${esc(tr(L.name))}">
-      <input type="color" id="ls_${L.id}" title="Linijos ir teksto spalva" aria-label="Linijos spalva" value="${L.stroke}">
-      <input type="color" id="lf_${L.id}" title="Užpildo spalva" aria-label="Užpildo spalva" value="${L.fill}">`;
+    d.innerHTML = `<input type="checkbox" id="lv_${esc(L.id)}" title="Rodyti" aria-label="Rodyti sluoksnį" ${L.vis ? 'checked' : ''}>
+      <input type="checkbox" id="lk_${esc(L.id)}" title="Užrakinti" aria-label="Užrakinti sluoksnį" ${L.lock ? 'checked' : ''}>
+      <input type="text" id="ln_${esc(L.id)}" aria-label="Sluoksnio pavadinimas" value="${esc(tr(L.name))}">
+      <input type="color" id="ls_${esc(L.id)}" title="Linijos ir teksto spalva" aria-label="Linijos spalva" value="${esc(safeCol(L.stroke, '#000000'))}">
+      <input type="color" id="lf_${esc(L.id)}" title="Užpildo spalva" aria-label="Užpildo spalva" value="${esc(safeCol(L.fill, '#ffffff'))}">`;
     const [v, k, n, s, f] = d.querySelectorAll('input');
     v.onchange = () => { L.vis = v.checked; changed(); };
     k.onchange = () => { L.lock = k.checked; if (sel && feat(sel) && feat(sel).l === L.id) { sel = null; uiProps(); } changed(); };
@@ -4152,13 +4153,13 @@ function uiProps() {
   const kinds = { poly: 'Teritorija', line: 'Linija', text: 'Užrašas', pt: 'Žymeklis' };
   let h = `<div class="small">${kinds[f.t]}${f.t === 'poly' || f.t === 'line' ? ' · ' + f.p.length + ' tašk.' : ''}</div>
     <div class="row"><label for="pName">${f.t === 'text' ? 'Tekstas' : 'Pavadinimas'}</label><input type="text" id="pName" value="${esc(IL.lang === 'lt' ? f.n : nameOf(f))}" placeholder="${f.t === 'pt' ? 'nebūtinas' : ''}"></div>
-    <div class="row"><label for="pLay">Sluoksnis</label><select id="pLay">${S.layers.map(L => `<option value="${L.id}" ${L.id === f.l ? 'selected' : ''}>${esc(L.name)}</option>`).join('')}</select></div>`;
-  if (f.t === 'text') h += `<div class="row"><label for="pSize">Dydis</label><input type="number" id="pSize" min="10" step="10" value="${f.s || 150}"><label for="pRot" style="min-width:0">Posūkis°</label><input type="number" id="pRot" step="5" value="${f.r || 0}"></div>`;
+    <div class="row"><label for="pLay">Sluoksnis</label><select id="pLay">${S.layers.map(L => `<option value="${esc(L.id)}" ${L.id === f.l ? 'selected' : ''}>${esc(L.name)}</option>`).join('')}</select></div>`;
+  if (f.t === 'text') h += `<div class="row"><label for="pSize">Dydis</label><input type="number" id="pSize" min="10" step="10" value="${esc(f.s || 150)}"><label for="pRot" style="min-width:0">Posūkis°</label><input type="number" id="pRot" step="5" value="${esc(f.r || 0)}"></div>`;
   if (f.t === 'pt' && f.u) h += `<div class="row"><label for="pKm">Dydis, km</label><input type="number" id="pKm" min="5" step="5" value="${Math.round(kmOfU(f.u))}" style="max-width:90px"><span class="small">tikrasis skersmuo</span></div>`;
   if (f.t === 'pt') h += `<div class="row"><label for="pAng">Posūkis°</label><input type="number" id="pAng" step="5" value="${Math.round(f.a || 0)}" style="max-width:70px"><button id="pCcw" title="Pasukti prieš laikrodžio rodyklę" aria-label="Pasukti prieš laikrodžio rodyklę">↺</button><button id="pCw" title="Pasukti pagal laikrodžio rodyklę" aria-label="Pasukti pagal laikrodžio rodyklę">↻</button></div>`;
   if (f.t === 'pt') { const sy = f.ic && f.ic.startsWith('sym:');
-    h += `<div class="row"><label for="pIcon">Ženklas</label><input type="text" id="pIcon" maxlength="4" value="${sy ? '' : esc(f.ic || '')}" placeholder="${sy ? esc((SYM[f.ic.slice(4)] || ['?'])[0]) + ' (arba savas emoji)' : 'pvz. ⚔️'}"><label for="pZ" style="min-width:0">Dydis</label><input type="number" id="pZ" min="0.5" max="4" step="0.25" value="${f.z || 1}" style="max-width:64px"></div>`; }
-  if (f.t === 'poly' && f.l === 'states') h += `<div class="row"><label for="pCol">Spalva</label><input type="color" id="pCol" value="${f.c || STATE_COLS[0]}" style="flex:0 0 44px;height:24px;padding:0;background:none;border:1px solid var(--line)"></div>`;
+    h += `<div class="row"><label for="pIcon">Ženklas</label><input type="text" id="pIcon" maxlength="4" value="${sy ? '' : esc(f.ic || '')}" placeholder="${sy ? esc((SYM[f.ic.slice(4)] || ['?'])[0]) + ' (arba savas emoji)' : 'pvz. ⚔️'}"><label for="pZ" style="min-width:0">Dydis</label><input type="number" id="pZ" min="0.5" max="4" step="0.25" value="${esc(f.z || 1)}" style="max-width:64px"></div>`; }
+  if (f.t === 'poly' && f.l === 'states') h += `<div class="row"><label for="pCol">Spalva</label><input type="color" id="pCol" value="${esc(safeCol(f.c, STATE_COLS[0]))}" style="flex:0 0 44px;height:24px;padding:0;background:none;border:1px solid var(--line)"></div>`;
   if (f.t === 'line' && f.l === 'currents') h += `<div class="row"><label for="pTemp">Srovė</label><select id="pTemp"><option value="warm" ${f.temp === 'warm' ? 'selected' : ''}>Šilta</option><option value="cold" ${f.temp === 'cold' ? 'selected' : ''}>Šalta</option></select></div>`;
   if (f.t === 'poly' && f.l === 'war') h += `<div class="row"><label for="pSt">Būklė</label><select id="pSt">${Object.keys(WAR).map(k => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${WAR[k][0]}</option>`).join('')}</select></div>`;
   if (f.t === 'poly') {
@@ -4175,9 +4176,9 @@ function uiProps() {
   if (isCity(f)) { const G = cityGeoText(f);
     h += `<div class="small" style="margin-top:6px">Geografija: ${esc(G.text)}</div>` + G.issues.map(i => `<div class="small" style="color:#e0a040">⚠ ${esc(i[0])}</div>`).join('') + (G.issues.some(i => i[1]) ? '<div class="row"><button id="pGeo">Pritraukti prie vandens</button></div>' : ''); }
   const grp = f.g ? S.feats.filter(x => x.g === f.g).length : 0;
-  h += `<div class="row"><label for="pFrom">${tr('Laikas')}</label><input type="number" id="pFrom" step="1" placeholder="${tr('nuo')}" value="${f.d && f.d.from != null ? f.d.from : ''}" style="width:72px">–<input type="number" id="pTo" step="1" placeholder="${tr('iki')}" value="${f.d && f.d.to != null ? f.d.to : ''}" style="width:72px"></div>`;
-  if (f.t === 'poly' && f.l === 'war') { h += `<div class="small" style="margin-top:6px">${tr('Būklių istorija')}</div>`; (f.hist || []).forEach((q, i) => { h += `<div class="row" style="margin-top:3px"><input type="number" data-hy="${i}" value="${q.y}" step="1" style="width:72px"><select data-hs="${i}">${Object.keys(WAR).map(k => `<option value="${k}" ${q.st === k ? 'selected' : ''}>${tr(WAR[k][0])}</option>`).join('')}</select><button data-hd="${i}" title="${tr('Šalinti')}">✕</button></div>`; });
-    h += `<div class="row"><button id="pHAdd">+ ${tr('Būklė nuo metų')}</button></div>`; }
+  h += `<div class="row"><label for="pFrom">${esc(tr('Laikas'))}</label><input type="number" id="pFrom" step="1" placeholder="${esc(tr('nuo'))}" value="${esc(f.d && f.d.from != null ? f.d.from : '')}" style="width:72px">–<input type="number" id="pTo" step="1" placeholder="${esc(tr('iki'))}" value="${esc(f.d && f.d.to != null ? f.d.to : '')}" style="width:72px"></div>`;
+  if (f.t === 'poly' && f.l === 'war') { h += `<div class="small" style="margin-top:6px">${esc(tr('Būklių istorija'))}</div>`; (f.hist || []).forEach((q, i) => { h += `<div class="row" style="margin-top:3px"><input type="number" data-hy="${i}" value="${esc(q.y)}" step="1" style="width:72px"><select data-hs="${i}">${Object.keys(WAR).map(k => `<option value="${k}" ${q.st === k ? 'selected' : ''}>${esc(tr(WAR[k][0]))}</option>`).join('')}</select><button data-hd="${i}" title="${esc(tr('Šalinti'))}">✕</button></div>`; });
+    h += `<div class="row"><button id="pHAdd">+ ${esc(tr('Būklė nuo metų'))}</button></div>`; }
   h += `<div class="row"><button id="pDel">${selV >= 0 ? 'Šalinti tašką' : 'Šalinti objektą'}</button>${grp > 1 ? `<button id="pDelG">Šalinti visą brūkšnį (${grp})</button>` : ''}</div>`;
   box.innerHTML = h;
   let typing = false; const once = () => { if (!typing) { snap(); typing = true; } };

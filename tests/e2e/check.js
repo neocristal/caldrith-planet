@@ -724,6 +724,18 @@ async function fresh(browser, ctxOpts = {}, url = URL) {
     ok('Atskiri požemiai: iki 6 lygių, laiptai sutampa tarp lygių, apačioje – lobynas', w.lv === 6 && w.max === 6 && w.stairs && w.treasure && errs.length === 0, JSON.stringify(w) + ' ' + errs.join('; '));
     await ctx.close(); }
 
+  // 33. Saugumas: pavojingi duomenys iš importuoto ar bendro žemėlapio nevykdomi (sluoksnis, valstybės spalva, laukai, požemiai)
+  { const { ctx, p, errs } = await fresh(b);
+    const r = await p.evaluate(() => { window.__xss = 0; const X = '"><img src=x onerror="window.__xss=1">', L = S.layers[0];
+      L.stroke = X; L.fill = X; L.name = X; ensureRegion('states');
+      const c = S.feats.find(f => isCity(f)).p[0], R = stateFill(c); S.feats.push({ id: S.nid++, l: 'states', t: 'poly', p: R.p, n: X, c: X, d: { from: X } });
+      const t = { id: S.nid++, l: S.layers[0].id, t: 'text', p: [c], n: X, s: X, r: X }; S.feats.push(t); changed(); uiLayers();
+      sel = t.id; uiProps(); HX.sel = hexAt(c[0], c[1]); hxUi(); hxSum();
+      const st = S.feats.find(f => f.l === 'states' && f.n === X); sel = st.id; uiProps();
+      return new Promise(res => setTimeout(() => res({ xss: window.__xss, imgs: document.querySelectorAll('img[src="x"]').length }), 400)); });
+    ok('Saugumas: pavojingi duomenys žemėlapyje (spalvos, pavadinimai, laukai) nevykdomi kaip HTML', r.xss === 0 && r.imgs === 0, JSON.stringify(r) + ' ' + errs.join('; '));
+    await ctx.close(); }
+
   // 7. Failas kompiuteryje: kiekvienas pakeitimas įrašomas į pasirinktą failą (File System Access API pakeičiamas netikru failu)
   { const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
     await ctx.addInitScript(() => {

@@ -115,7 +115,13 @@ if os.path.exists(SF):
         if l["id"] in ("lines", "detail"): l["vis"] = False
     print("skenas:", len(sf.get("rivers", [])), "upės,", len(sf.get("cities", [])), "miestai,", len(mtns), "kalnų taškai")
 state = dict(W=W, H=H, ext=150, nid=nid, layers=layers, feats=feats, patches=patches, mtns=mtns, scanbox=scanbox, fixScan=1)
-html = pathlib.Path("app_template.html").read_text(encoding="utf-8").replace("/*DATA*/", "/*INIT>*/" + json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "/*<INIT*/")
+def js(obj, **kw):
+    """JSON saugiai įterpti į <script>: „</“, „<!--“ ir eilučių skirtukai U+2028/U+2029 pabėgami (duomenys negali užbaigti skripto)."""
+    return (json.dumps(obj, ensure_ascii=False, **kw).replace("</", "<\\/").replace("<!--", "<\\u0021--")
+            .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
+html = pathlib.Path("app_template.html").read_text(encoding="utf-8").replace("/*DATA*/", "/*INIT>*/" + js(state, separators=(",", ":")) + "/*<INIT*/")
 # serverio paketo failai (redaktoriaus mygtukas „Serverio paketas (ZIP)“)
 RT = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..")
 srv = {}
@@ -123,14 +129,14 @@ for f in ["tools/serve.py", "deploy/install.sh", "deploy/caldrith.service", "Doc
           "deploy/web/.htaccess", "deploy/web/_headers", "deploy/web/nginx-caldrith.conf", "deploy/web/embed-example.html"]:
     q = os.path.join(RT, f)
     if os.path.exists(q): srv[f] = pathlib.Path(q).read_text(encoding="utf-8")
-html = html.replace("/*SRVFILES*/{}", json.dumps(srv, ensure_ascii=False).replace("</", "<\\/"))
+html = html.replace("/*SRVFILES*/{}", js(srv))
 # --- vertimai: i18n/<kalba>.json (raktas – lietuviškas tekstas)
 I18 = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "..", "i18n")
 tr = {}
 if os.path.isdir(I18):
     for fn in sorted(os.listdir(I18)):
         if fn.endswith(".json") and fn not in ("keys.json", "names.json"): tr[fn[:-5]] = json.loads(pathlib.Path(os.path.join(I18, fn)).read_text(encoding="utf-8"))
-html = html.replace("/*I18N*/{}", json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
+html = html.replace("/*I18N*/{}", js(tr, separators=(",", ":")))
 NM = os.path.join(I18, "names.json")
 # skeno miestų iškarpos vardų patikrai (tools/name_crops.py)
 SN, SNI = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "scan_names.json"), os.path.join("icons", "scan_names.webp")
@@ -138,8 +144,8 @@ if os.path.exists(SN) and os.path.exists(SNI) and os.path.exists(SF):
     import base64
     sn = json.loads(pathlib.Path(SN).read_text(encoding="utf-8")); sn["img"] = "data:image/webp;base64," + base64.b64encode(pathlib.Path(SNI).read_bytes()).decode()
     sn["p"] = [c["p"] for c in json.loads(pathlib.Path(SF).read_text(encoding="utf-8")).get("cities", [])]
-    html = html.replace("/*SCANNAMES*/null", json.dumps(sn, ensure_ascii=False, separators=(",", ":")))
-html = html.replace("/*NAMES*/{}", json.dumps(json.loads(pathlib.Path(NM).read_text(encoding="utf-8")) if os.path.exists(NM) else {}, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*SCANNAMES*/null", js(sn, separators=(",", ":")))
+html = html.replace("/*NAMES*/{}", js(json.loads(pathlib.Path(NM).read_text(encoding="utf-8")) if os.path.exists(NM) else {}, separators=(",", ":")))
 print("vertimai:", ", ".join("%s %d" % (k, len(v)) for k, v in tr.items()))
 pathlib.Path("index.html").write_text(html, encoding="utf-8")
 print("index.html", len(html)//1024, "KB,", len(feats), "objektai")
