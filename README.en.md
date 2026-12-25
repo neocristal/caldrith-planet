@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.30.1**:
+Current version – **1.31.0**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -23,7 +23,7 @@ Current version – **1.30.1**:
 - **city name check** – each city's name next to a clipping from the scan, to correct and confirm;
 - **hex data** – terrain, resources, ruler and a note for every hex, with colouring and a summary by state;
 - **backups** – backups of the shared map (JSON or SQLite) to GitHub and restore into the server ([BACKUP.md](BACKUP.md), in Lithuanian);
-- **a living town plan** – hills, brooks, lanes to farmsteads, signposts with the direction and the next town, season and weather, four saved variants;
+- **a living town plan** – hills, brooks, lanes to farmsteads, signposts with the direction and the next town, season and weather (also in the surroundings), four saved variants;
 - **underground** – below towns (up to 2 levels) with secret exits and tunnels to other towns, standalone (up to 6 levels), editable.
 
 Everything runs in the browser, in a single HTML file (`app/index.html`), with no dependencies. Icons are loaded from `app/icons/`.
@@ -61,7 +61,7 @@ More – [docs/screenshots](docs/screenshots/README.md) and [maps/4k](maps/4k/).
 | ![Generated city plan](docs/screenshots/074_cv1.webp) | ![Vectorized scan](docs/screenshots/009_wd_crop.webp) |
 | City plan (**“Go to city”** („Eiti į miestą“)) | Scan vectorization |
 
-All screenshots taken during development (149) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
+All screenshots taken during development (151) – [docs/screenshots](docs/screenshots/README.md) (descriptions in Lithuanian). The latest ones are in the section [What the new map looks like](#what-the-new-map-looks-like).
 
 ## Contents
 
@@ -446,6 +446,11 @@ On the right, below the city data:
 - **Weather** – clear, cloudy, rain, fog, snowing or storm (with lightning).
 
 Both settings are saved with the town and are included in PNG and PDF.
+
+The same settings also apply to the **surroundings map**: land, fields, water, roads, mountains and forests (autumn colours, snow in winter), farmsteads and the weather.
+
+![Surroundings in autumn](docs/screenshots/150_env_autumn.webp)
+![Surroundings in winter](docs/screenshots/151_env_winter_snow.webp)
 
 **Variants.** “Another variant” no longer discards the previous plan: the **first** and the **next three** variants are kept, with all manual changes (✎). The “1 2 3 4” buttons on the right switch between them.
 
@@ -845,7 +850,7 @@ Tools (Python; 13 tests, including the server API, backup and restore):
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 121 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
+Editor in the browser (Playwright; 122 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
 
 ```bash
 python3 tools/serve.py

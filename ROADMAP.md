@@ -45,7 +45,7 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [x] **Šešiakampių duomenys** (1.28.0) – danga (automatiškai iš žemėlapio), ištekliai, valdytojas (pagal valstybes), pastaba; dažymas tempiant, spalvinimas visuose vaizduose, valstybių suvestinė.
 - [x] **Gyvas miesto planas** (1.29.0) – kalvos, upeliai, tvenkiniai, keliukai iki sodybų, kelrodžiai su kryptimi ir kitu miestu, metų laikas ir oras, keturi išsaugomi variantai.
 - [x] **Požemiai** (1.30.0) – po miestais (iki 2 lygių) ir atskiri (iki 6 lygių): tuneliai, rūsiai, slapti išėjimai už sienų, tuneliai tarp miestų; lygių perjungimas ir redagavimas.
-- [ ] **Apylinkių žemėlapis pagal metų laiką ir orą** (kaip miesto plane).
+- [x] **Apylinkių žemėlapis pagal metų laiką ir orą** (1.31.0) – kaip miesto plane: sausuma, laukai, vanduo, keliai, kalnai ir miškai, sodybos, oras.
 - [x] **Įvykių sluoksnis** (1.26.0) – įvykiai su tipais ir datomis, bet kurio objekto laikas (nuo–iki), laiko juosta su paleidimu, įvykių sąrašas.
 - [x] **„Terra incognita“ atidengimas** (1.23.0) – žaidėjų vaizdas (?player=1, ?embed=1), atidengimas teptuku, aplink objektą ir palei kelionę, uždengimas, ištirtos sausumos procentas.
 
@@ -56,4 +56,4 @@ Kas dar būtina padaryti, surikiuota pagal svarbą. Padaryti dalykai aprašyti `
 - [ ] Prieinamumas: klaviatūros naršymas paletėje, kontrastas.
 - [ ] Nustatymų skydelis (greičiai, klimato juostos, numatytieji dydžiai).
 - [x] `SECURITY.md` (1.8.0).
-- [ ] `app/index.html` išskaidyti į modulius (dabar ~470 KB vienas failas).
+- [ ] `app/index.html` išskaidyti į modulius (dabar ~1,4 MB vienas failas su įterptais duomenimis).
