@@ -4,7 +4,7 @@ _Lietuviška versija: [README.md](README.md)_
 
 A vector map editor and globe for the fantasy world **Caldrith** (EnGarde). A hand-drawn scanned map has been turned into vectors (coastlines, lakes, borders, rivers, mountains, names), and the editor lets you correct it, draw new territories, lay out relief, cities, roads, states and war zones, and view everything on a flat map, a world map or a spinning globe.
 
-Current version – **1.30.0**:
+Current version – **1.30.1**:
 - **painted medieval cartography** – watercolor land, mountain ranges and forest masses that gain detail as you zoom in;
 - **rivers, mountains, borders and 70 cities** from the hand-drawn scan;
 - **4K WebP** maps;
@@ -839,13 +839,13 @@ node tools/render_4k.js http://localhost:31101/ maps/4k
 
 ## Tests
 
-Tools (Python; 11 tests, including the server API, backup and restore):
+Tools (Python; 13 tests, including the server API, backup and restore):
 
 ```bash
 python3 -m pytest tests
 ```
 
-Editor in the browser (Playwright; 120 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
+Editor in the browser (Playwright; 121 checks: the three views, phone and two-finger zoom, import and export, old saves, versions, 20 000 symbols, saving when `localStorage` is full, states across the 180° meridian and the pole, SVG with drawings, moving the sheet center, saving to and opening from a file, cities on the coast and on a river, 4K WebP world, 2×2 zoom and ZIP, “Regenerate everything” and “Clear”, rivers based on relief, medieval parchment, scan rivers, cities and mountains, painted cartography and levels of detail, symbol sizes, proportions and label collisions at all scales, languages, rewriting texts and a new language, server package (ZIP), map labels in other languages, collapsible sections, saving while typing and renaming on the map, surroundings map, website package and URL parameters, shared map on the server, road search around obstacles, PDF for printing, journey planning, Ctrl+ zoom, sidebar and full screen, terra incognita, town plan editing, state borders along the coast, events and timeline, favicon, city name check, hex data, the prompt to edit the town plan, plan surroundings, season and weather, variants):
 
 ```bash
 python3 tools/serve.py

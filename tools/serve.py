@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP, MAPS = os.path.join(ROOT, "app"), os.path.join(ROOT, "maps")
 MAX_BODY = 40 * 1024 * 1024          # didžiausias žemėlapis, baitais
 KEEP = 30                            # kiek senų versijų laikyti
+MAX_CONN = 32                        # kiek užklausų aptarnaujama vienu metu
 LOCK = threading.Lock()
 
 
@@ -39,6 +40,16 @@ class Store:
         try:
             with open(os.path.join(self.dir, "map.json"), "rb") as f: return f.read()
         except OSError: return None
+
+    def snapshot(self):
+        """Žemėlapis ir jo versija kartu (po tuo pačiu užraktu kaip įrašymas – niekada nesumaišomos skirtingos versijos).
+        Viena kopija atmintyje kiekvienai versijai: daug vienu metu skaitančių nebeskaito failo kiekvienas atskirai."""
+        with LOCK:
+            m = self.meta()
+            c = getattr(self, "_cache", None)
+            if c and c[0] == m.get("version"): return c[1], m
+            body = self.read(); self._cache = (m.get("version"), body)
+            return body, m
 
     def write(self, body, base):
         with LOCK:
@@ -58,7 +69,28 @@ class Store:
             return 200, m
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """Gijų serveris su riba: vienu metu aptarnaujama ne daugiau kaip MAX_CONN užklausų, kitos laukia eilėje."""
+    daemon_threads = True
+    request_queue_size = 64
+
+    def __init__(self, *a, **k):
+        self._slots = threading.BoundedSemaphore(MAX_CONN)
+        super().__init__(*a, **k)
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(timeout=10):          # perkrautas – atmesti, o ne kurti vis naujas gijas
+            self.shutdown_request(request); return
+        try: super().process_request(request, client_address)
+        except Exception: self._slots.release(); raise
+
+    def process_request_thread(self, request, client_address):
+        try: super().process_request_thread(request, client_address)
+        finally: self._slots.release()
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
+    timeout = 30                                         # lėtas ar pakibęs klientas neužlaiko gijos amžinai
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                       ".webp": "image/webp", ".json": "application/json", ".js": "text/javascript"}
     store = None
@@ -97,7 +129,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if a == "/api/map/info":
             return self._json(200, dict(st.meta(), writable=bool(st.token)))
         if a == "/api/map":
-            body, m = st.read(), st.meta()
+            body, m = st.snapshot()
             if body is None: return self._json(404, {"error": "Bendras žemėlapis dar neįrašytas."})
             self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Content-Length", str(len(body)))
             self.send_header("ETag", str(m["version"])); self.end_headers(); self.wfile.write(body); return None
@@ -140,7 +172,7 @@ def main():
     ap.add_argument("--token", default=os.environ.get("CALDRITH_TOKEN", ""), help="raktas įrašymui (geriau – CALDRITH_TOKEN)")
     a = ap.parse_args()
     Handler.store = Store(a.data, a.token)
-    srv = http.server.ThreadingHTTPServer((a.host, a.port), functools.partial(Handler))
+    srv = Server((a.host, a.port), functools.partial(Handler))
     host = "localhost" if a.host in ("127.0.0.1", "0.0.0.0") else a.host
     print(f"Caldrith: http://{host}:{a.port}/  (4K: /maps/4k/)  – Ctrl+C sustabdo", flush=True)
     print(f"Bendras žemėlapis: {a.data} – " + ("įrašyti galima su raktu" if a.token else "tik skaityti (be CALDRITH_TOKEN)"), flush=True)

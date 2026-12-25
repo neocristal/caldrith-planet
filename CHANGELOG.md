@@ -2,6 +2,27 @@
 
 Formatas pagal [Keep a Changelog](https://keepachangelog.com/lt/1.1.0/), versijos – [SemVer](https://semver.org/).
 
+## [1.30.1] – 2026-12-25
+
+### Saugumas (GitHub „Code scanning“ AI Scan įspėjimai #1–#11)
+- **XSS (CWE-79), #1, #3–#9:**
+  - duomenys iš importuoto failo ar bendro serverio žemėlapio nebegali tapti HTML;
+  - pabėgami sluoksnių id ir spalvos, valstybių spalvos suvestinėje ir savybėse, skaičių laukai (dydis, posūkis, metai), plano redaktoriaus reikšmės, valdytojų sąrašas, kelionės ir požemių skydelių tekstai;
+  - spalvos tikrinamos (`safeCol`) – priimama tik tikra spalva.
+- **`build.py` (#3):**
+  - į `<script>` įterpiamas JSON (žemėlapis, vertimai, vardai, skeno vardai) pabėga `</`, `<!--`, U+2028/U+2029;
+  - duomenys nebegali užbaigti skripto.
+- **`serve.py` – lenktynių sąlyga (CWE-362, #11):**
+  - žemėlapis ir jo versija (`ETag`) skaitomi kartu, po tuo pačiu užraktu kaip įrašymas;
+  - nebegali būti atiduota viena versija su kitos numeriu.
+- **`serve.py` – neribotas išteklių naudojimas (CWE-400, #2, #10):**
+  - vienu metu aptarnaujama ne daugiau kaip 32 užklausos, kitos laukia eilėje (o ne kuriama vis nauja gija);
+  - užklausos laiko riba 30 s (lėtas klientas neužlaiko gijos);
+  - žemėlapis atmintyje laikomas vienu egzemplioriumi kiekvienai versijai, o ne skaitomas iš disko kiekvienai užklausai.
+- **Testai:**
+  - naršyklėje – pavojingi duomenys (`"><img onerror=…>` spalvose, pavadinimuose, laukuose) nevykdomi;
+  - Python – `snapshot()`, užklausų riba, saugus įterpimas. Iš viso 121 naršyklės ir 13 Python patikrinimų.
+
 ## [1.30.0] – 2026-12-24
 
 ### Pridėta

@@ -164,3 +164,26 @@ def test_backup_and_restore(tmp_path):
         assert json.loads((tmp_path / "d" / "map.json").read_text())["feats"][0]["n"] == "Engora"
     finally:
         a.shutdown(); b.shutdown()
+
+
+def test_server_snapshot_and_limits(tmp_path):
+    """Bendras žemėlapis skaitomas kartu su jo versija; serveris riboja vienalaikes užklausas ir laiką."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("serve", os.path.join(ROOT, "tools", "serve.py")); sv = importlib.util.module_from_spec(spec); spec.loader.exec_module(sv)
+    st = sv.Store(str(tmp_path), "k")
+    assert st.snapshot() == (None, {"version": 0, "savedAt": None, "size": 0})
+    m = json.dumps({"layers": [], "feats": []}).encode()
+    st.write(m, None); b1, m1 = st.snapshot(); assert b1 == m and m1["version"] == 1
+    st.write(m + b" ", None); b2, m2 = st.snapshot(); assert b2 == m + b" " and m2["version"] == 2
+    assert issubclass(sv.Server, sv.http.server.ThreadingHTTPServer) and sv.MAX_CONN >= 8 and sv.Handler.timeout
+
+
+def test_build_script_embedding_is_safe():
+    """build.py įterpia JSON į <script> taip, kad duomenys negalėtų jo užbaigti."""
+    src = pathlib.Path(ROOT, "tools", "build.py").read_text(encoding="utf-8"); i = src.index("def js"); j = src.index("\n\n\n", i); ns = {"json": json}; exec(src[i:j], ns)
+    o = {"n": "</script><script>alert(1)</script><!-- \u2028"}; t = ns["js"](o)
+    assert "</" not in t and "<!--" not in t and "\u2028" not in t and json.loads(t) == o
+    html = pathlib.Path(ROOT, "app", "index.html").read_text(encoding="utf-8")
+    init = html[html.index("/*INIT>*/"):html.index("/*<INIT*/")]
+    assert "</script" not in init.lower()
+
